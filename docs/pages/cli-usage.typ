@@ -32,6 +32,74 @@ typstyle file1.typ file2.typ
 typstyle src/ docs/
 ```
 
+== File Selection
+
+Directory inputs are discovered recursively. The standard ignore files are
+respected by default:
+
+```bash
+# Respect `.ignore`, `.gitignore`, and local excludes
+typstyle -i .
+
+# Discover ignored files too (hidden entries are still skipped)
+typstyle -i . --no-respect-ignore-files
+
+# Same selection in check mode
+typstyle --check src/
+```
+
+Explicitly named files are always formatted, even when they are ignored, hidden,
+or use another extension, and explicitly named directories are entered even when
+they are ignored:
+
+```bash
+# Explicit file overrides ignores
+typstyle -i generated/example.typ
+```
+
+Entries whose name starts with a dot are always skipped during discovery, even
+when an ignore-file negation would whitelist them. `--no-respect-ignore-files`
+turns off ignore-file filtering only: extension filtering, hidden-entry
+handling, and symlink traversal are unchanged. Ignore matching follows the
+ignore patterns without consulting Git's tracked-file index, so a tracked file
+matching an ignore pattern is still skipped. Git-specific rules require a
+repository, and global Git excludes are intentionally not read because they are
+machine-specific.
+
+Discovery errors, including a dangling escape in an ignore rule, abort the run
+with exit code `2` before any file is written; unreadable ignore files leave
+their rules unapplied without a diagnostic.
+
+Note that shell-expanded globs become explicit arguments, which override ignore
+rules: `typstyle *.typ` and `typstyle '*.typ'` are not interchangeable.
+
+=== Ignore Semantics
+
+File discovery uses `gix-ignore` for gitignore pattern matching with
+hierarchical resolution, and deliberately supports a smaller subset than Git:
+
+- `.ignore` files apply without a repository and take precedence over Git
+  sources. Ancestor lookup for an input path stops at that path's enclosing
+  repository root so machine-local `.ignore` files above it are not read.
+  `.ignore` files encountered inside the scanned tree keep applying below them,
+  including inside nested repositories.
+- `.gitignore` and `.git/info/exclude` apply inside a repository. A `.git`
+  entry or a `.jj` directory marks a repository; linked-worktree excludes are
+  resolved through the common Git directory. A symlinked `.gitignore` in the
+  working tree is not read, matching Git.
+- A symlinked input directory is resolved for rule lookup, so it observes the
+  target's ancestor rules; reported paths keep the supplied spelling.
+- Global Git excludes are not read. `core.excludesFile`, `GIT_CONFIG_GLOBAL`,
+  `~/.gitconfig`, the XDG or system Git config, and the default global ignore
+  file are ignored, so file selection does not depend on the machine.
+- Repository-local Git configuration, includes, `core.ignoreCase`, and Git's
+  index are not consulted; matching is case-sensitive.
+- `.ignore` and `.gitignore` rules are tracked as separate stacks because they
+  have different precedence and repository-boundary behavior.
+
+This is a practical subset for recursive discovery, not exact
+`git check-ignore` behavior.
+
 = Main Options
 
 == Format Control

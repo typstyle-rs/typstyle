@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- Feature(CLI): Directory discovery now respects `.ignore`, `.gitignore`, and Git's local excludes. Add `--no-respect-ignore-files` to disable ignore-file filtering during discovery; hidden entries are still skipped, and explicitly named files remain eligible for formatting. Global Git excludes are intentionally not read because they are machine-specific; repository-local Git configuration, includes, `core.ignoreCase`, and the index are not consulted. Discovery errors, including a dangling escape in an ignore rule, exit with code `2` before any file is written; unreadable ignore files leave their rules unapplied without a diagnostic.
 - Feature(CLI): Add `--math-formatting=full|preserve` to select the math formatting policy (default `full`). `preserve` copies every equation's source text verbatim, including spacing, comments, and embedded code; an enclosing layout may move the equation's opening line, but the equation's own lines are never reindented. ([#534](https://github.com/typstyle-rs/typstyle/issues/534))
   NOTE: this feature is unstable, and is subject to changes in later versions.
 - Feature: Treat block equations as combinable arguments, so a function call whose last argument is a block equation can use the compact layout instead of expanding into an indented argument list.
