@@ -163,21 +163,25 @@ impl<'a> ListStylist<'a> {
 
 impl<'a> ListStylist<'a> {
     /// Processes the children of a list node as `T` items.
+    #[inline]
     pub fn process_list<T: Format<'a>>(self, ctx: Context, list_node: &'a SyntaxNode) -> Self {
         self.process_slice_fn(ctx, list_node.children().as_slice(), format_item::<T>)
     }
 
     /// Processes a slice of nodes, converting those that can be cast to `T`.
+    #[inline]
     pub fn process_slice<T: Format<'a>>(self, ctx: Context, nodes: &'a [SyntaxNode]) -> Self {
         self.process_slice_fn(ctx, nodes, format_item::<T>)
     }
 
     /// Processes a slice of node references, converting those that can be cast to `T`.
+    #[inline]
     pub fn process_nodes<T: Format<'a>>(self, ctx: Context, nodes: &[&'a SyntaxNode]) -> Self {
         self.process_nodes_fn(ctx, nodes, format_item::<T>)
     }
 
     /// Processes the children of a node with a custom item checker.
+    #[inline]
     pub fn process_list_with(
         self,
         ctx: Context,
@@ -188,6 +192,7 @@ impl<'a> ListStylist<'a> {
     }
 
     /// Processes a slice of node references with a custom item checker.
+    #[inline]
     pub fn process_nodes_with(
         self,
         ctx: Context,
@@ -197,6 +202,7 @@ impl<'a> ListStylist<'a> {
         self.process_nodes_dyn(ctx, nodes, item_checker)
     }
 
+    #[inline(never)]
     fn process_slice_fn(
         mut self,
         ctx: Context,
@@ -206,12 +212,13 @@ impl<'a> ListStylist<'a> {
         for node in nodes {
             let item_ctx = ctx.with_mode_if(Mode::Code, self.peek_hash);
             let item = item_checker(self.printer, item_ctx, node);
-            self.step(item_ctx, node, item);
+            self.step(node, item);
         }
         self.process_windup();
         self
     }
 
+    #[inline(never)]
     fn process_nodes_fn(
         mut self,
         ctx: Context,
@@ -221,12 +228,13 @@ impl<'a> ListStylist<'a> {
         for &node in nodes {
             let item_ctx = ctx.with_mode_if(Mode::Code, self.peek_hash);
             let item = item_checker(self.printer, item_ctx, node);
-            self.step(item_ctx, node, item);
+            self.step(node, item);
         }
         self.process_windup();
         self
     }
 
+    #[inline(never)]
     fn process_slice_with(
         mut self,
         ctx: Context,
@@ -236,12 +244,13 @@ impl<'a> ListStylist<'a> {
         for node in nodes {
             let item_ctx = ctx.with_mode_if(Mode::Code, self.peek_hash);
             let item = item_checker(item_ctx, node);
-            self.step(item_ctx, node, item);
+            self.step(node, item);
         }
         self.process_windup();
         self
     }
 
+    #[inline(never)]
     fn process_nodes_dyn(
         mut self,
         ctx: Context,
@@ -251,14 +260,14 @@ impl<'a> ListStylist<'a> {
         for &node in nodes {
             let item_ctx = ctx.with_mode_if(Mode::Code, self.peek_hash);
             let item = item_checker(item_ctx, node);
-            self.step(item_ctx, node, item);
+            self.step(node, item);
         }
         self.process_windup();
         self
     }
 
     /// Adds a real item or processes the node as trivia.
-    fn step(&mut self, _ctx: Context, node: &'a SyntaxNode, item_body: Option<ArenaDoc<'a>>) {
+    fn step(&mut self, node: &'a SyntaxNode, item_body: Option<ArenaDoc<'a>>) {
         if let Some(item_body) = item_body {
             self.add_item(item_body);
             self.peek_hash = false;

@@ -55,10 +55,12 @@ impl<'a> PlainStylist<'a> {
     ///
     /// Commas are kept as separators; up to [`crate::Config::blank_lines_upper_bound`]
     /// blank lines are preserved between items; comments are collected as items.
+    #[inline]
     pub fn process_slice<T: Format<'a>>(self, ctx: Context, nodes: &'a [SyntaxNode]) -> Self {
         self.process_slice_fn(ctx, nodes, format_item::<T>)
     }
 
+    #[inline(never)]
     fn process_slice_fn(
         mut self,
         ctx: Context,

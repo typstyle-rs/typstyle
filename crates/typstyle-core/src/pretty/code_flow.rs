@@ -269,6 +269,7 @@ impl<'a> Format<'a> for ShowRule<'a> {
 
 impl<'a> PrettyPrinter<'a> {
     /// Convert a flow-like structure with given item producer.
+    #[inline]
     pub(super) fn flow(
         &'a self,
         ctx: Context,
@@ -285,6 +286,7 @@ impl<'a> PrettyPrinter<'a> {
     /// line break after a line comment is deferred to the next non-comment child.
     /// Children must retain source order and intervening trivia so attached code
     /// terminators can be distinguished from math row separators.
+    #[inline]
     pub(super) fn flow_slice(
         &'a self,
         ctx: Context,
@@ -295,6 +297,7 @@ impl<'a> PrettyPrinter<'a> {
     }
 
     // Using dyn trait object for producer to avoid monomorphization bloat.
+    #[inline(never)]
     fn flow_slice_impl(
         &'a self,
         ctx: Context,
