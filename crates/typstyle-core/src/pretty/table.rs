@@ -3,7 +3,7 @@
 
 use typst_syntax::{SyntaxKind, SyntaxNode, ast::*};
 
-use super::{Context, prelude::*, util::func_name};
+use super::{Context, Format, prelude::*, util::func_name};
 use crate::{
     PrettyPrinter,
     ext::StrExt,
@@ -13,7 +13,7 @@ use crate::{
 impl<'a> PrettyPrinter<'a> {
     /// Converts a `table` or `grid` call into an aligned grid, or returns [`None`] if
     /// it cannot be formatted as one.
-    pub(super) fn try_convert_table(
+    pub(super) fn try_table(
         &'a self,
         ctx: Context,
         table: FuncCall<'a>,
@@ -25,14 +25,14 @@ impl<'a> PrettyPrinter<'a> {
         } else {
             None
         }?;
-        Some(self.convert_table(ctx, paren_nodes, columns))
+        Some(self.table(ctx, paren_nodes, columns))
     }
 
     /// Converts the parenthesized arguments of a `table` or `grid` call into a grid.
     ///
     /// Ordinary cells are reflowed into rows of `columns` cells via [`TableCollector`];
     /// named arguments, `header`/`footer` calls, and comments occupy their own rows.
-    pub(super) fn convert_table(
+    pub(super) fn table(
         &'a self,
         ctx: Context,
         paren_nodes: &'a [SyntaxNode],
@@ -54,32 +54,32 @@ impl<'a> PrettyPrinter<'a> {
             if let Some(arg) = node.cast::<Arg>() {
                 match arg {
                     Arg::Pos(Expr::FuncCall(func_call)) if is_header_footer(func_call) => {
-                        // This func_call does not pass the escape-hatch check in `convert_expr`.
+                        // This func_call does not pass the escape-hatch check in `format`.
                         let doc = if let Some(res) = self.check_disabled(func_call.to_untyped()) {
                             res
                         } else {
-                            self.convert_expr(ctx, func_call.callee())
-                                + self.convert_args(ctx, func_call.args(), |nodes| {
-                                    self.convert_table(ctx, nodes, columns)
+                            func_call.callee().format(self, ctx)
+                                + self.args(ctx, func_call.args(), |nodes| {
+                                    self.table(ctx, nodes, columns)
                                 })
                         };
                         collector.push_row(doc);
                     }
                     Arg::Pos(expr) => {
-                        collector.push_cell(self.convert_expr(ctx, expr));
+                        collector.push_cell(expr.format(self, ctx));
                     }
                     Arg::Named(named) => {
-                        collector.push_row(self.convert_named(ctx, named));
+                        collector.push_row(named.format(self, ctx));
                     }
                     Arg::Spread(spread) => {
                         // NOTE: when spread exists, regarding it as a cell will not affect layout.
-                        collector.push_cell(self.convert_spread(ctx, spread));
+                        collector.push_cell(spread.format(self, ctx));
                     }
                 }
             } else if node.kind() == SyntaxKind::Space {
                 collector.push_newline(node.leaf_text().count_linebreaks());
             } else if node.kind() == SyntaxKind::LineComment {
-                collector.push_comment(self.convert_comment(ctx, node));
+                collector.push_comment(self.comment(node));
             };
         }
         let doc = collector.collect();

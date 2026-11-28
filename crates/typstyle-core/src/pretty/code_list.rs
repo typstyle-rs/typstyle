@@ -5,34 +5,27 @@ use itertools::Itertools;
 use typst_syntax::{SyntaxKind, SyntaxNode, ast::*};
 
 use super::{
-    Context, Mode, PrettyPrinter,
+    Context, Format, Mode, PrettyPrinter,
     layout::list::{ListStyle, ListStylist},
     prelude::*,
     style::FoldStyle,
     util::{has_comment_children, is_only_one_and},
 };
 
-impl<'a> PrettyPrinter<'a> {
+impl<'a> Format<'a> for CodeBlock<'a> {
     /// Converts a code block, `{ ... }`.
     ///
     /// A block whose body is format-disabled is converted verbatim; a block can only
     /// fold when it holds at most one expression and no comments.
-    pub(super) fn convert_code_block(
-        &'a self,
-        ctx: Context,
-        code_block: CodeBlock<'a>,
-    ) -> ArenaDoc<'a> {
-        if self
-            .attr_store
-            .is_format_disabled(code_block.body().to_untyped())
-        {
-            return self.convert_verbatim(code_block);
+    fn format_unchecked(self, p: &'a PrettyPrinter<'a>, ctx: Context) -> ArenaDoc<'a> {
+        if p.attr_store.is_format_disabled(self.body().to_untyped()) {
+            return p.verbatim(self.to_untyped());
         }
 
         let ctx = ctx.with_mode(Mode::Code);
 
         let mut nodes = vec![];
-        for child in code_block.to_untyped().children() {
+        for child in self.to_untyped().children() {
             if let Some(code) = child.cast::<Code>() {
                 nodes.extend(code.to_untyped().children());
             } else {
@@ -40,19 +33,16 @@ impl<'a> PrettyPrinter<'a> {
             }
         }
 
-        let can_fold = code_block.body().exprs().count() <= 1
-            && !has_comment_children(code_block.to_untyped());
-        ListStylist::new(self)
+        let can_fold = self.body().exprs().count() <= 1 && !has_comment_children(self.to_untyped());
+        ListStylist::new(p)
             .disallow_front_comment()
             .with_fold_style(if can_fold {
-                self.get_fold_style(ctx, code_block)
+                p.fold_style(ctx, self.to_untyped())
             } else {
                 FoldStyle::Never
             })
-            .keep_linebreak(self.config.blank_lines_upper_bound)
-            .process_iterable(ctx, nodes.into_iter(), |ctx, expr| {
-                self.convert_expr(ctx, expr)
-            })
+            .keep_linebreak(p.config.blank_lines_upper_bound)
+            .process_nodes::<Expr>(ctx, &nodes)
             .print_doc(ListStyle {
                 separator: "",
                 delim: ("{", "}"),
@@ -60,26 +50,26 @@ impl<'a> PrettyPrinter<'a> {
                 ..Default::default()
             })
     }
+}
 
+impl<'a> Format<'a> for Code<'a> {
     /// Converts the [`Expr`] children as a list, preserving the boundary trivia verbatim.
     ///
     /// Only used for partial format.
-    pub(super) fn convert_code(&'a self, ctx: Context, code: Code<'a>) -> ArenaDoc<'a> {
+    fn format_unchecked(self, p: &'a PrettyPrinter<'a>, ctx: Context) -> ArenaDoc<'a> {
         let ctx = ctx.with_mode(Mode::Code);
-        let children = code.to_untyped().children().as_slice();
+        let children = self.to_untyped().children().as_slice();
         let Some(start) = children.iter().position(|node| node.is::<Expr>()) else {
-            return self.convert_verbatim(code);
+            return p.verbatim(self.to_untyped());
         };
         let end = children.iter().rposition(|node| node.is::<Expr>()).unwrap() + 1;
         // Boundary trivia belongs to the surrounding statements. Preserve it verbatim
         // so comments and separators cannot move across the replacement boundary.
-        let doc = ListStylist::new(self)
+        let doc = ListStylist::new(p)
             .disallow_front_comment()
             .with_fold_style(FoldStyle::Never)
-            .keep_linebreak(self.config.blank_lines_upper_bound)
-            .process_iterable(ctx, children[start..end].iter(), |ctx, expr| {
-                self.convert_expr(ctx, expr)
-            })
+            .keep_linebreak(p.config.blank_lines_upper_bound)
+            .process_slice::<Expr>(ctx, &children[start..end])
             .print_doc(ListStyle {
                 separator: "",
                 delim: ("", ""),
@@ -90,23 +80,30 @@ impl<'a> PrettyPrinter<'a> {
 
         let boundary_doc = |nodes: &[SyntaxNode]| {
             let text = nodes.iter().map(SyntaxNode::full_text).join("");
-            self.arena.multiline_text(text)
+            p.arena.multiline_text(text)
         };
         boundary_doc(&children[..start]) + doc + boundary_doc(&children[end..])
     }
+}
 
-    /// Converts a parenthesized node as a single-item list of patterns.
+impl<'a> Format<'a> for Parenthesized<'a> {
+    /// Converts a parenthesized node, peeling layers whose delimiters are redundant.
     ///
-    /// The delimiters are omitted in flat layout when they are redundant (around a
-    /// literal, array, dict, destructuring, or block) and no comments are present.
-    pub(super) fn convert_parenthesized_impl(
-        &'a self,
-        ctx: Context,
-        parenthesized: Parenthesized<'a>,
-    ) -> ArenaDoc<'a> {
+    /// We do not care whether it is `Pattern` or `Expr`. It is safe to treat it as
+    /// `Pattern`, since `Pattern` can be `Expr`.
+    fn format_unchecked(self, p: &'a PrettyPrinter<'a>, ctx: Context) -> ArenaDoc<'a> {
+        let ctx = ctx.with_mode(Mode::CodeCont);
+
+        if let Pattern::Parenthesized(paren) = self.pattern()
+            && !has_comment_children(self.to_untyped())
+        {
+            // Remove a layer of paren if no comment inside.
+            return paren.format_unchecked(p, ctx);
+        }
+
         // NOTE: This is a safe cast. The parentheses for patterns are all optional.
         // For safety, we don't remove parentheses around idents. See `paren-in-key.typ`.
-        let expr = parenthesized.expr();
+        let expr = self.expr();
         let can_omit = (expr.is_literal()
             || matches!(
                 expr.to_untyped().kind(),
@@ -116,47 +113,45 @@ impl<'a> PrettyPrinter<'a> {
                     | SyntaxKind::CodeBlock
                     | SyntaxKind::ContentBlock
             ))
-            && !has_comment_children(parenthesized.to_untyped());
+            && !has_comment_children(self.to_untyped());
 
-        ListStylist::new(self)
-            .with_fold_style(self.get_fold_style(ctx, parenthesized))
-            .process_list(ctx, parenthesized.to_untyped(), |ctx, node| {
-                self.convert_pattern(ctx, node)
-            })
+        ListStylist::new(p)
+            .with_fold_style(p.fold_style(ctx, self.to_untyped()))
+            .process_list::<Pattern>(ctx, self.to_untyped())
             .print_doc(ListStyle {
                 separator: "",
                 omit_delim_flat: can_omit,
                 ..Default::default()
             })
     }
+}
 
+impl<'a> Format<'a> for Array<'a> {
     /// Converts an array, `(1, 2, 3)`.
     ///
     /// In math mode, we have `$fun(1, 2; 3, 4)$ == $fun(#(1, 2), #(3, 4))$`.
-    pub(super) fn convert_array(&'a self, ctx: Context, array: Array<'a>) -> ArenaDoc<'a> {
+    fn format_unchecked(self, p: &'a PrettyPrinter<'a>, ctx: Context) -> ArenaDoc<'a> {
         let ctx = ctx.with_mode(Mode::CodeCont);
 
         // Whether the array has parens.
         // This is also used to determine whether we need to add a trailing comma.
         // Note that we should not strip trailing commas in math.
-        let is_explicit = array
+        let is_explicit = self
             .to_untyped()
             .children()
             .next()
             .is_some_and(|child| child.kind() == SyntaxKind::LeftParen);
         let ends_with_comma = !is_explicit
-            && array
+            && self
                 .to_untyped()
                 .children()
                 .last()
                 .is_some_and(|child| child.kind() == SyntaxKind::Comma);
 
-        ListStylist::new(self)
-            .with_fold_style(self.get_fold_style(ctx, array))
-            .keep_linebreak(self.config.blank_lines_upper_bound)
-            .process_list(ctx, array.to_untyped(), |ctx, node| {
-                self.convert_array_item(ctx, node)
-            })
+        ListStylist::new(p)
+            .with_fold_style(p.fold_style(ctx, self.to_untyped()))
+            .keep_linebreak(p.config.blank_lines_upper_bound)
+            .process_list::<ArrayItem>(ctx, self.to_untyped())
             .print_doc(ListStyle {
                 add_trailing_sep_single: is_explicit,
                 add_trailing_sep_always: ends_with_comma,
@@ -166,60 +161,58 @@ impl<'a> PrettyPrinter<'a> {
                 ..Default::default()
             })
     }
+}
 
+impl<'a> Format<'a> for Dict<'a> {
     /// Converts a dictionary, `(key: value, ...)`.
     ///
     /// A dictionary containing only spread items opens with `(:`.
-    pub(super) fn convert_dict(&'a self, ctx: Context, dict: Dict<'a>) -> ArenaDoc<'a> {
+    fn format_unchecked(self, p: &'a PrettyPrinter<'a>, ctx: Context) -> ArenaDoc<'a> {
         let ctx = ctx.with_mode(Mode::CodeCont);
 
-        let all_spread = dict.items().all(|item| matches!(item, DictItem::Spread(_)));
+        let all_spread = self.items().all(|item| matches!(item, DictItem::Spread(_)));
 
-        ListStylist::new(self)
-            .with_fold_style(self.get_fold_style(ctx, dict))
-            .keep_linebreak(self.config.blank_lines_upper_bound)
-            .process_list(ctx, dict.to_untyped(), |ctx, node| {
-                self.convert_dict_item(ctx, node)
-            })
+        ListStylist::new(p)
+            .with_fold_style(p.fold_style(ctx, self.to_untyped()))
+            .keep_linebreak(p.config.blank_lines_upper_bound)
+            .process_list::<DictItem>(ctx, self.to_untyped())
             .print_doc(ListStyle {
                 delim: (if all_spread { "(:" } else { "(" }, ")"),
                 ..Default::default()
             })
     }
+}
 
+impl<'a> Format<'a> for Destructuring<'a> {
     /// Converts a destructuring pattern.
     ///
     /// A destructuring with a single pattern item is always folded and keeps a trailing
     /// separator, as in `(x,)`.
-    pub(super) fn convert_destructuring(
-        &'a self,
-        ctx: Context,
-        destructuring: Destructuring<'a>,
-    ) -> ArenaDoc<'a> {
+    fn format_unchecked(self, p: &'a PrettyPrinter<'a>, ctx: Context) -> ArenaDoc<'a> {
         let ctx = ctx.with_mode(Mode::CodeCont);
 
-        let only_one_pattern = is_only_one_and(destructuring.items(), |it| {
+        let only_one_pattern = is_only_one_and(self.items(), |it| {
             matches!(*it, DestructuringItem::Pattern(_))
         });
 
-        ListStylist::new(self)
-            .with_fold_style(self.get_fold_style(ctx, destructuring))
-            .keep_linebreak(self.config.blank_lines_upper_bound)
-            .process_list(ctx, destructuring.to_untyped(), |ctx, node| {
-                self.convert_destructuring_item(ctx, node)
-            })
-            .always_fold_if(|| only_one_pattern)
+        ListStylist::new(p)
+            .with_fold_style(p.fold_style(ctx, self.to_untyped()))
+            .keep_linebreak(p.config.blank_lines_upper_bound)
+            .process_list::<DestructuringItem>(ctx, self.to_untyped())
+            .always_fold_if(only_one_pattern)
             .print_doc(ListStyle {
                 add_trailing_sep_single: only_one_pattern,
                 ..Default::default()
             })
     }
+}
 
+impl<'a> PrettyPrinter<'a> {
     /// Converts a parameter list.
     ///
     /// For unnamed closures, the delimiters are omitted when there is exactly one simple
     /// positional parameter or placeholder.
-    pub(super) fn convert_params(
+    pub(super) fn params(
         &'a self,
         ctx: Context,
         params: Params<'a>,
@@ -237,12 +230,10 @@ impl<'a> PrettyPrinter<'a> {
             });
 
         ListStylist::new(self)
-            .with_fold_style(self.get_fold_style(ctx, params))
+            .with_fold_style(self.fold_style(ctx, params.to_untyped()))
             .keep_linebreak(self.config.blank_lines_upper_bound)
-            .process_list(ctx, params.to_untyped(), |ctx, node| {
-                self.convert_param(ctx, node)
-            })
-            .always_fold_if(|| is_single_simple)
+            .process_list::<Param>(ctx, params.to_untyped())
+            .always_fold_if(is_single_simple)
             .print_doc(ListStyle {
                 omit_delim_single: is_single_simple,
                 ..Default::default()

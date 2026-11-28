@@ -127,7 +127,7 @@ impl<'a> ChainStylist<'a> {
                             self.items.push(ChainItem::Linebreak);
                         }
                     } else if child.kind().is_comment() {
-                        let doc = self.printer.convert_comment(ctx, child);
+                        let doc = self.printer.comment(child);
                         self.items.push(ChainItem::Comment(doc));
                         self.has_comment = true;
                     } else if seen_op && let Some(rhs) = rhs_converter(ctx, child) {

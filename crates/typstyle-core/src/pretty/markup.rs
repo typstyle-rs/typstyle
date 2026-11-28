@@ -10,7 +10,7 @@ use segmentation::MarkupSegmentation;
 use smallvec::SmallVec;
 use typst_syntax::{SyntaxKind, SyntaxNode, ast::*};
 
-use super::{Context, Mode, PrettyPrinter, layout::flow::FlowItem, prelude::*};
+use super::{Context, Format, Mode, PrettyPrinter, layout::flow::FlowItem, prelude::*};
 use crate::{WrapMode, ext::StrExt, kind::SyntaxKindExt, pretty::util::is_only_one_and};
 
 /// Distinguishes how a markup body is laid out and how whitespace at its boundaries
@@ -38,108 +38,76 @@ impl MarkupScope {
     }
 }
 
-impl<'a> PrettyPrinter<'a> {
-    /// Converts top-level markup, forcing a trailing line break at the document end.
-    pub fn convert_markup(&'a self, ctx: Context, markup: Markup<'a>) -> ArenaDoc<'a> {
-        self.convert_markup_with_scope(ctx, markup, MarkupScope::Document)
-    }
-
+impl<'a> Format<'a> for ContentBlock<'a> {
     /// Converts a content block `[...]` into a grouped, bracketed block.
-    pub(super) fn convert_content_block(
-        &'a self,
-        ctx: Context,
-        content_block: ContentBlock<'a>,
-    ) -> ArenaDoc<'a> {
-        let content =
-            self.convert_markup_with_scope(ctx, content_block.body(), MarkupScope::ContentBlock);
+    fn format_unchecked(self, p: &'a PrettyPrinter<'a>, ctx: Context) -> ArenaDoc<'a> {
+        let content = p.markup_with_scope(ctx, self.body(), MarkupScope::ContentBlock);
         content.group().brackets()
     }
+}
 
+impl<'a> Format<'a> for Strong<'a> {
     /// Converts strong emphasis `*...*`.
-    ///
-    /// For a transparent inline wrapper, `segmentation` is the enclosing sentence plan, so
-    /// the wrapper's end does not become an artificial sentence boundary.
-    pub(super) fn convert_strong(
-        &'a self,
-        ctx: Context,
-        strong: Strong<'a>,
-        segmentation: Option<&MarkupSegmentation>,
-    ) -> ArenaDoc<'a> {
-        self.convert_markup_with_segmentation(
-            ctx,
-            strong.body(),
-            MarkupScope::InlineWrapper,
-            segmentation,
-        )
-        .enclose("*", "*")
+    fn format_unchecked(self, p: &'a PrettyPrinter<'a>, ctx: Context) -> ArenaDoc<'a> {
+        p.strong_with_segmentation(ctx, self, None)
     }
+}
 
+impl<'a> Format<'a> for Emph<'a> {
     /// Converts emphasis `_..._`.
-    ///
-    /// For a transparent inline wrapper, `segmentation` is the enclosing sentence plan, so
-    /// the wrapper's end does not become an artificial sentence boundary.
-    pub(super) fn convert_emph(
-        &'a self,
-        ctx: Context,
-        emph: Emph<'a>,
-        segmentation: Option<&MarkupSegmentation>,
-    ) -> ArenaDoc<'a> {
-        self.convert_markup_with_segmentation(
-            ctx,
-            emph.body(),
-            MarkupScope::InlineWrapper,
-            segmentation,
-        )
-        .enclose("_", "_")
+    fn format_unchecked(self, p: &'a PrettyPrinter<'a>, ctx: Context) -> ArenaDoc<'a> {
+        p.emph_with_segmentation(ctx, self, None)
     }
+}
 
+impl<'a> Format<'a> for Raw<'a> {
     /// Converts a raw block or inline raw span.
     ///
     /// Multiline spans delimited by a single backtick cannot be reformatted, so they are
     /// reproduced verbatim.
-    pub(super) fn convert_raw(&'a self, ctx: Context, raw: Raw<'a>) -> ArenaDoc<'a> {
+    fn format_unchecked(self, p: &'a PrettyPrinter<'a>, ctx: Context) -> ArenaDoc<'a> {
         // no format multiline single backtick raw block
-        if !raw.block() && raw.lines().nth(1).is_some() {
-            return self.convert_verbatim(raw);
+        if !self.block() && self.lines().nth(1).is_some() {
+            return p.verbatim(self.to_untyped());
         }
 
-        let mut doc = self.arena.nil();
-        for child in raw.to_untyped().children() {
+        let mut doc = p.arena.nil();
+        for child in self.to_untyped().children() {
             if let Some(delim) = child.cast::<RawDelim>() {
-                doc += self.convert_trivia(delim);
+                doc += p.trivia(delim.to_untyped());
             } else if let Some(lang) = child.cast::<RawLang>() {
-                doc += self.convert_trivia(lang);
+                doc += p.trivia(lang.to_untyped());
             } else if let Some(text) = child.cast::<Text>() {
-                doc += self.convert_text(text);
+                doc += p.literal(text.get());
             } else if child.kind() == SyntaxKind::RawTrimmed {
-                doc += self.convert_space_untyped(ctx, child);
+                doc += p.space(ctx, child);
             }
         }
         doc
     }
+}
 
+impl<'a> Format<'a> for Ref<'a> {
     /// Converts a reference `@target` with its optional supplement in brackets.
-    pub(super) fn convert_ref(&'a self, ctx: Context, reference: Ref<'a>) -> ArenaDoc<'a> {
-        let mut doc = self.arena.text("@") + self.arena.text(reference.target());
-        if let Some(supplement) = reference.supplement() {
-            doc += self.convert_content_block(ctx, supplement);
-        }
-        doc
+    fn format_unchecked(self, p: &'a PrettyPrinter<'a>, ctx: Context) -> ArenaDoc<'a> {
+        p.arena.text("@")
+            + self.target()
+            + self
+                .supplement()
+                .map(|supplement| supplement.format(p, ctx))
     }
+}
 
+impl<'a> Format<'a> for Heading<'a> {
     /// Converts a heading, emitting its marker followed by the title as an inline item
     /// ([`MarkupScope::InlineItem`]).
-    pub(super) fn convert_heading(&'a self, ctx: Context, heading: Heading<'a>) -> ArenaDoc<'a> {
-        self.convert_flow_like(ctx, heading.to_untyped(), |ctx, child| {
+    fn format_unchecked(self, p: &'a PrettyPrinter<'a>, ctx: Context) -> ArenaDoc<'a> {
+        p.flow(ctx, self.to_untyped(), |ctx, child| {
             if child.kind() == SyntaxKind::HeadingMarker {
-                FlowItem::spaced(self.arena.text(child.leaf_text().as_str()))
+                FlowItem::spaced(p.trivia(child))
             } else if let Some(markup) = child.cast::<Markup>() {
                 if !child.is_empty() {
-                    FlowItem::spaced(self.convert_markup_with_scope(
-                        ctx,
-                        markup,
-                        MarkupScope::InlineItem,
-                    ))
+                    FlowItem::spaced(p.markup_with_scope(ctx, markup, MarkupScope::InlineItem))
                 } else {
                     FlowItem::none()
                 }
@@ -148,54 +116,48 @@ impl<'a> PrettyPrinter<'a> {
             }
         })
     }
+}
 
+impl<'a> Format<'a> for ListItem<'a> {
     /// Converts a list item `- ...`.
-    pub(super) fn convert_list_item(
-        &'a self,
-        ctx: Context,
-        list_item: ListItem<'a>,
-    ) -> ArenaDoc<'a> {
-        self.convert_list_item_like(ctx, list_item.to_untyped())
+    fn format_unchecked(self, p: &'a PrettyPrinter<'a>, ctx: Context) -> ArenaDoc<'a> {
+        p.list_item_like(ctx, self.to_untyped())
     }
+}
 
+impl<'a> Format<'a> for EnumItem<'a> {
     /// Converts an enum item `1. ...`.
-    pub(super) fn convert_enum_item(
-        &'a self,
-        ctx: Context,
-        enum_item: EnumItem<'a>,
-    ) -> ArenaDoc<'a> {
-        self.convert_list_item_like(ctx, enum_item.to_untyped())
+    fn format_unchecked(self, p: &'a PrettyPrinter<'a>, ctx: Context) -> ArenaDoc<'a> {
+        p.list_item_like(ctx, self.to_untyped())
     }
+}
 
+impl<'a> Format<'a> for TermItem<'a> {
     /// Converts a term item `/ term: description`.
     ///
     /// The term is converted in [`MarkupScope::InlineItem`] scope and the description in
     /// [`MarkupScope::Item`] scope, preserving line breaks inside the description.
-    pub(super) fn convert_term_item(
-        &'a self,
-        ctx: Context,
-        term_item: TermItem<'a>,
-    ) -> ArenaDoc<'a> {
-        let node = term_item.to_untyped();
+    fn format_unchecked(self, p: &'a PrettyPrinter<'a>, ctx: Context) -> ArenaDoc<'a> {
+        let node = self.to_untyped();
         let mut seen_term = false;
-        let body = self.convert_flow_like(ctx, node, |ctx, child| match child.kind() {
-            SyntaxKind::TermMarker => FlowItem::spaced(self.arena.text(child.leaf_text().as_str())),
+        let body = p.flow(ctx, node, |ctx, child| match child.kind() {
+            SyntaxKind::TermMarker => FlowItem::spaced(p.trivia(child)),
             SyntaxKind::Colon => {
                 seen_term = true;
-                FlowItem::tight_spaced(self.arena.text(child.leaf_text().as_str()))
+                FlowItem::tight_spaced(p.trivia(child))
             }
             SyntaxKind::Space if child.leaf_text().has_linebreak() => {
-                FlowItem::tight(self.arena.hard_line())
+                FlowItem::tight(p.arena.hard_line())
             }
             SyntaxKind::Parbreak => FlowItem::tight(
-                self.arena
+                p.arena
                     .hard_line()
                     .repeat(child.leaf_text().count_linebreaks()),
             ),
             SyntaxKind::Markup => {
                 if !seen_term || !child.is_empty() {
                     // empty markup is ignored here
-                    FlowItem::spaced(self.convert_markup_with_scope(
+                    FlowItem::spaced(p.markup_with_scope(
                         ctx,
                         child.cast().expect("markup"),
                         if !seen_term {
@@ -210,15 +172,50 @@ impl<'a> PrettyPrinter<'a> {
             }
             _ => FlowItem::none(),
         });
-        self.indent(body)
+        p.indent(body)
+    }
+}
+
+impl<'a> PrettyPrinter<'a> {
+    /// Converts top-level markup, forcing a trailing line break at the document end.
+    pub fn convert_markup(&'a self, ctx: Context, markup: Markup<'a>) -> ArenaDoc<'a> {
+        self.markup_with_scope(ctx, markup, MarkupScope::Document)
+    }
+
+    /// Converts strong emphasis `*...*`.
+    ///
+    /// For a transparent inline wrapper, `segmentation` is the enclosing sentence plan, so
+    /// the wrapper's end does not become an artificial sentence boundary.
+    pub(super) fn strong_with_segmentation(
+        &'a self,
+        ctx: Context,
+        strong: Strong<'a>,
+        segmentation: Option<&MarkupSegmentation>,
+    ) -> ArenaDoc<'a> {
+        self.markup_with_segmentation(ctx, strong.body(), MarkupScope::InlineWrapper, segmentation)
+            .enclose("*", "*")
+    }
+
+    /// Converts emphasis `_..._`.
+    ///
+    /// For a transparent inline wrapper, `segmentation` is the enclosing sentence plan, so
+    /// the wrapper's end does not become an artificial sentence boundary.
+    pub(super) fn emph_with_segmentation(
+        &'a self,
+        ctx: Context,
+        emph: Emph<'a>,
+        segmentation: Option<&MarkupSegmentation>,
+    ) -> ArenaDoc<'a> {
+        self.markup_with_segmentation(ctx, emph.body(), MarkupScope::InlineWrapper, segmentation)
+            .enclose("_", "_")
     }
 
     /// Converts the body shared by list, enum, and term items: the marker followed by
     /// the content in [`MarkupScope::Item`] scope, indented one level.
-    fn convert_list_item_like(&'a self, ctx: Context, item: &'a SyntaxNode) -> ArenaDoc<'a> {
-        let body = self.convert_flow_like(ctx, item, |ctx, child| match child.kind() {
+    fn list_item_like(&'a self, ctx: Context, item: &'a SyntaxNode) -> ArenaDoc<'a> {
+        let body = self.flow(ctx, item, |ctx, child| match child.kind() {
             SyntaxKind::ListMarker | SyntaxKind::EnumMarker | SyntaxKind::TermMarker => {
-                FlowItem::spaced(self.arena.text(child.leaf_text().as_str()))
+                FlowItem::spaced(self.trivia(child))
             }
             SyntaxKind::Space if child.leaf_text().has_linebreak() => {
                 FlowItem::tight(self.arena.hard_line())
@@ -230,7 +227,7 @@ impl<'a> PrettyPrinter<'a> {
             ),
             SyntaxKind::Markup if !child.is_empty() => {
                 // empty markup is ignored here
-                FlowItem::spaced(self.convert_markup_with_scope(
+                FlowItem::spaced(self.markup_with_scope(
                     ctx,
                     child.cast().expect("markup"),
                     MarkupScope::Item,
@@ -246,18 +243,18 @@ impl<'a> PrettyPrinter<'a> {
     /// The markup is split into lines by [`collect_markup_repr`], the body is converted
     /// according to [`crate::Config::wrap_mode`], and the [`Boundary`] recorded at each
     /// end is materialized into spacing or line breaks.
-    pub(super) fn convert_markup_with_scope(
+    pub(super) fn markup_with_scope(
         &'a self,
         ctx: Context,
         markup: Markup<'a>,
         scope: MarkupScope,
     ) -> ArenaDoc<'a> {
-        self.convert_markup_with_segmentation(ctx, markup, scope, None)
+        self.markup_with_segmentation(ctx, markup, scope, None)
     }
 
     /// Transparent markup uses the enclosing sentence plan so a wrapper's end
     /// does not become an artificial sentence boundary.
-    fn convert_markup_with_segmentation(
+    fn markup_with_segmentation(
         &'a self,
         ctx: Context,
         markup: Markup<'a>,
@@ -274,7 +271,7 @@ impl<'a> PrettyPrinter<'a> {
             if !ctx.break_suppressed && inherited.is_some_and(|plan| plan.at_space(&children[0])) {
                 return self.arena.hard_line();
             }
-            return self.convert_space(ctx, space);
+            return space.format(self, ctx);
         }
 
         let mut repr = collect_markup_repr(markup);
@@ -291,11 +288,11 @@ impl<'a> PrettyPrinter<'a> {
         .then(|| MarkupSegmentation::new(markup, &self.attr_store));
         let segmentation = inherited.or(owned_segmentation.as_ref());
         let body = if scope == MarkupScope::InlineItem {
-            self.convert_markup_body(ctx, &repr)
+            self.markup_body(ctx, &repr)
         } else {
             match self.config.wrap_mode {
-                WrapMode::None => self.convert_markup_body(ctx, &repr),
-                mode => self.convert_markup_body_reflow(ctx, &repr, mode, segmentation),
+                WrapMode::None => self.markup_body(ctx, &repr),
+                mode => self.markup_body_reflow(ctx, &repr, mode, segmentation),
             }
         };
 
@@ -380,7 +377,7 @@ impl<'a> PrettyPrinter<'a> {
     ///
     /// Expressions on a line that mixes text with other markup are converted with breaks
     /// suppressed, so their inline layout stays as written.
-    fn convert_markup_body(&'a self, ctx: Context, repr: &MarkupRepr<'a>) -> ArenaDoc<'a> {
+    fn markup_body(&'a self, ctx: Context, repr: &MarkupRepr<'a>) -> ArenaDoc<'a> {
         let mut doc = self.arena.nil();
         for &MarkupLine {
             ref nodes,
@@ -391,21 +388,21 @@ impl<'a> PrettyPrinter<'a> {
         {
             for node in nodes.iter() {
                 doc += if node.kind() == SyntaxKind::Space {
-                    self.convert_space_untyped(ctx, node)
+                    self.space(ctx, node)
                 } else if let Some(text) = node.cast::<Text>() {
-                    self.convert_text(text)
+                    self.literal(text.get())
                 } else if let Some(expr) = node.cast::<Expr>() {
                     let ctx = if mixed_text {
                         ctx.suppress_breaks()
                     } else {
                         ctx
                     };
-                    self.convert_expr(ctx, expr)
+                    expr.format(self, ctx)
                 } else if node.kind().is_comment() {
-                    self.convert_comment(ctx, node)
+                    self.comment(node)
                 } else {
                     // can be Hash, Semicolon, Shebang
-                    self.convert_trivia_untyped(node)
+                    self.trivia(node)
                 };
             }
             if breaks > 0 {

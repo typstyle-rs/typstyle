@@ -2,11 +2,15 @@
 //!
 //! Source line breaks and comments are preserved as separate items.
 
-use typst_syntax::{SyntaxKind, SyntaxNode, ast::AstNode};
+use typst_syntax::{SyntaxKind, SyntaxNode};
 
 use crate::{
     ext::StrExt,
-    pretty::{Context, PrettyPrinter, layout::flow::FlowStylist, prelude::*},
+    pretty::{
+        Context, Format, PrettyPrinter,
+        layout::{flow::FlowStylist, format_item},
+        prelude::*,
+    },
 };
 
 /// An item collected by [`PlainStylist`].
@@ -34,6 +38,9 @@ pub struct PlainStylist<'a> {
     is_multiline: bool,
 }
 
+/// Signature of the per-item callback used by the list loop.
+type ItemFn<'a> = fn(&'a PrettyPrinter<'a>, Context, &'a SyntaxNode) -> Option<ArenaDoc<'a>>;
+
 impl<'a> PlainStylist<'a> {
     /// Creates a new stylist with no items.
     pub fn new(printer: &'a PrettyPrinter<'a>) -> Self {
@@ -44,29 +51,22 @@ impl<'a> PlainStylist<'a> {
         }
     }
 
-    #[allow(unused)]
-    /// Processes the children of `node` as items. See [`Self::process_iterable`].
-    pub fn process<T: AstNode<'a>>(
-        self,
-        ctx: Context,
-        node: &'a SyntaxNode,
-        item_converter: impl Fn(Context, T) -> ArenaDoc<'a>,
-    ) -> Self {
-        self.process_iterable(ctx, node.children(), item_converter)
-    }
-
-    /// Processes an iterable of nodes, converting those that can be cast to `T`.
+    /// Processes a slice of nodes, converting those that can be cast to `T`.
     ///
     /// Commas are kept as separators; up to [`crate::Config::blank_lines_upper_bound`]
     /// blank lines are preserved between items; comments are collected as items.
-    pub fn process_iterable<T: AstNode<'a>>(
+    pub fn process_slice<T: Format<'a>>(self, ctx: Context, nodes: &'a [SyntaxNode]) -> Self {
+        self.process_slice_fn(ctx, nodes, format_item::<T>)
+    }
+
+    fn process_slice_fn(
         mut self,
         ctx: Context,
-        iterable: impl Iterator<Item = &'a SyntaxNode>,
-        item_converter: impl Fn(Context, T) -> ArenaDoc<'a>,
+        nodes: &'a [SyntaxNode],
+        item_checker: ItemFn<'a>,
     ) -> Self {
         let nl = self.printer.config.blank_lines_upper_bound;
-        for child in iterable {
+        for child in nodes {
             self.items.push(match child.kind() {
                 SyntaxKind::Comma => PlainItem::Comma,
                 SyntaxKind::Space => {
@@ -84,14 +84,12 @@ impl<'a> PlainStylist<'a> {
                 }
                 SyntaxKind::LineComment => {
                     self.is_multiline = true;
-                    PlainItem::LineComment(self.printer.convert_comment(ctx, child))
+                    PlainItem::LineComment(self.printer.comment(child))
                 }
-                SyntaxKind::BlockComment => {
-                    PlainItem::BlockComment(self.printer.convert_comment(ctx, child))
-                }
+                SyntaxKind::BlockComment => PlainItem::BlockComment(self.printer.comment(child)),
                 _ => {
-                    if let Some(item) = child.cast() {
-                        PlainItem::Item(item_converter(ctx, item))
+                    if let Some(item) = item_checker(self.printer, ctx, child) {
+                        PlainItem::Item(item)
                     } else {
                         continue;
                     }

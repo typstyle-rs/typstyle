@@ -8,3 +8,16 @@ pub mod flow;
 pub mod list;
 pub mod plain;
 pub mod table;
+
+use typst_syntax::SyntaxNode;
+
+use crate::pretty::{Context, Format, PrettyPrinter, prelude::*};
+
+/// Casts `node` to `T` and formats it, without monomorphizing the calling loop.
+pub(super) fn format_item<'a, T: Format<'a>>(
+    printer: &'a PrettyPrinter<'a>,
+    ctx: Context,
+    node: &'a SyntaxNode,
+) -> Option<ArenaDoc<'a>> {
+    node.cast::<T>().map(|item| item.format(printer, ctx))
+}

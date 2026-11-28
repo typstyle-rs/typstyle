@@ -35,6 +35,21 @@ use typst_syntax::{SyntaxNode, ast::*};
 
 use crate::{AttrStore, Config, Error};
 
+/// Converts a typed Typst AST node into a pretty-print document.
+pub(super) trait Format<'a>: AstNode<'a> + Copy {
+    /// Formats this node assuming any `@typstyle off` check has already run.
+    fn format_unchecked(self, p: &'a PrettyPrinter<'a>, ctx: Context) -> ArenaDoc<'a>;
+
+    /// Formats this node, returning verbatim source if `@typstyle off` applies.
+    #[inline]
+    fn format(self, p: &'a PrettyPrinter<'a>, ctx: Context) -> ArenaDoc<'a> {
+        if let Some(doc) = p.check_disabled(self.to_untyped()) {
+            return doc;
+        }
+        self.format_unchecked(p, ctx)
+    }
+}
+
 /// The core pretty printer that converts a Typst syntax tree into a pretty document.
 ///
 /// It holds the style [`Config`], the [`AttrStore`] for format-disabled regions, and the
@@ -76,11 +91,6 @@ impl<'a> PrettyPrinter<'a> {
             .with_indentation_policy(IndentationPolicy::Deferred)
     }
 
-    /// Typed counterpart of [`Self::get_fold_style_untyped`].
-    fn get_fold_style(&self, ctx: Context, node: impl AstNode<'a>) -> FoldStyle {
-        self.get_fold_style_untyped(ctx, node.to_untyped())
-    }
-
     /// Determines how the items of a list-like node should be laid out.
     ///
     /// A node with a line break before its first item ([`is_multiline_flavored`]) keeps
@@ -88,7 +98,7 @@ impl<'a> PrettyPrinter<'a> {
     /// on one line ([`FoldStyle::Fit`]). When line breaks are suppressed in the
     /// [`Context`], folding is preferred: multiline nodes fall back to
     /// [`FoldStyle::Fit`], and others are always folded ([`FoldStyle::Always`]).
-    fn get_fold_style_untyped(&self, ctx: Context, node: &'a SyntaxNode) -> FoldStyle {
+    pub(super) fn fold_style(&self, ctx: Context, node: &'a SyntaxNode) -> FoldStyle {
         let is_multiline = is_multiline_flavored(node);
         if ctx.break_suppressed {
             return if is_multiline {
@@ -124,47 +134,33 @@ impl<'a> PrettyPrinter<'a> {
 impl<'a> PrettyPrinter<'a> {
     /// Returns a verbatim conversion of the node if formatting is disabled for it
     /// (e.g., by a `@typstyle off` comment), or [`None`] otherwise.
-    fn check_disabled(&'a self, node: &'a SyntaxNode) -> Option<ArenaDoc<'a>> {
+    pub(super) fn check_disabled(&'a self, node: &'a SyntaxNode) -> Option<ArenaDoc<'a>> {
         if self.attr_store.is_format_disabled(node) {
-            Some(self.convert_verbatim_untyped(node))
+            Some(self.verbatim(node))
         } else {
             None
         }
-    }
-
-    /// Converts a node by reproducing its full source text as is.
-    ///
-    /// For inner or lead nodes only. See [`Self::convert_verbatim_untyped`].
-    fn convert_verbatim(&'a self, node: impl AstNode<'a>) -> ArenaDoc<'a> {
-        self.convert_verbatim_untyped(node.to_untyped())
     }
 
     /// Converts a node by reproducing its full source text, including all of its
     /// descendants, as is.
     ///
     /// For inner or lead nodes only.
-    fn convert_verbatim_untyped(&'a self, node: &'a SyntaxNode) -> ArenaDoc<'a> {
+    pub(super) fn verbatim(&'a self, node: &'a SyntaxNode) -> ArenaDoc<'a> {
         let text = node.full_text();
         self.arena.multiline_text(text.to_string())
     }
 
     /// Produce a document that reproduces the given text as is, including all line
     /// breaks.
-    pub(crate) fn convert_verbatim_text(&'a self, text: &'a str) -> ArenaDoc<'a> {
+    pub(crate) fn verbatim_text(&'a self, text: &'a str) -> ArenaDoc<'a> {
         self.arena.multiline_text(text)
-    }
-
-    /// Converts a leaf node by emitting its text as is.
-    ///
-    /// For leaf nodes only. See [`Self::convert_trivia_untyped`].
-    fn convert_trivia(&'a self, node: impl AstNode<'a>) -> ArenaDoc<'a> {
-        self.convert_trivia_untyped(node.to_untyped())
     }
 
     /// Emits the leaf text of a node as is.
     ///
     /// For leaf nodes only.
-    fn convert_trivia_untyped(&'a self, node: &'a SyntaxNode) -> ArenaDoc<'a> {
+    pub(super) fn trivia(&'a self, node: &'a SyntaxNode) -> ArenaDoc<'a> {
         self.arena.text(node.leaf_text().as_str())
     }
 
@@ -192,14 +188,14 @@ impl<'a> PrettyPrinter<'a> {
         markup_scope: MarkupScope,
     ) -> Result<ArenaDoc<'a>, Error> {
         let ctx = Context::default().with_mode(mode);
-        let doc = if let Some(markup) = node.cast() {
-            self.convert_markup_with_scope(ctx, markup, markup_scope)
-        } else if let Some(code) = node.cast() {
-            self.convert_code(ctx, code)
-        } else if let Some(expr) = node.cast() {
-            self.convert_expr(ctx, expr)
-        } else if let Some(pattern) = node.cast() {
-            self.convert_pattern(ctx, pattern)
+        let doc = if let Some(markup) = node.cast::<Markup>() {
+            self.markup_with_scope(ctx, markup, markup_scope)
+        } else if let Some(code) = node.cast::<Code>() {
+            code.format(self, ctx)
+        } else if let Some(expr) = node.cast::<Expr>() {
+            expr.format(self, ctx)
+        } else if let Some(pattern) = node.cast::<Pattern>() {
+            pattern.format(self, ctx)
         } else {
             return Err(Error::SyntaxError);
         };
@@ -211,83 +207,79 @@ impl<'a> PrettyPrinter<'a> {
     /// Disabled expressions (e.g., marked by `@typstyle off`) are converted verbatim;
     /// otherwise they are dispatched by kind.
     pub fn convert_expr(&'a self, ctx: Context, expr: Expr<'a>) -> ArenaDoc<'a> {
-        if let Some(res) = self.check_disabled(expr.to_untyped()) {
-            return res;
-        }
-        self.convert_expr_impl(ctx, expr)
-    }
-
-    /// Dispatches an expression to its kind-specific conversion.
-    ///
-    /// Unlike [`Self::convert_expr`], this does not check for format-disabled regions.
-    fn convert_expr_impl(&'a self, ctx: Context, expr: Expr<'a>) -> ArenaDoc<'a> {
-        match expr {
-            Expr::Text(t) => self.convert_text(t),
-            Expr::Space(s) => self.convert_space(ctx, s),
-            Expr::Linebreak(b) => self.convert_trivia(b),
-            Expr::Parbreak(b) => self.convert_parbreak(b),
-            Expr::Escape(e) => self.convert_trivia(e),
-            Expr::Shorthand(s) => self.convert_trivia(s),
-            Expr::SmartQuote(s) => self.convert_trivia(s),
-            Expr::Strong(s) => self.convert_strong(ctx, s, None),
-            Expr::Emph(e) => self.convert_emph(ctx, e, None),
-            Expr::Raw(r) => self.convert_raw(ctx, r),
-            Expr::Link(l) => self.convert_trivia(l),
-            Expr::Label(l) => self.convert_trivia(l),
-            Expr::Ref(r) => self.convert_ref(ctx, r),
-            Expr::Heading(h) => self.convert_heading(ctx, h),
-            Expr::ListItem(l) => self.convert_list_item(ctx, l),
-            Expr::EnumItem(e) => self.convert_enum_item(ctx, e),
-            Expr::TermItem(t) => self.convert_term_item(ctx, t),
-            Expr::Equation(e) => self.convert_equation(ctx, e),
-            Expr::Math(m) => self.convert_math(ctx, m),
-            Expr::MathText(math_text) => self.convert_trivia(math_text),
-            Expr::MathIdent(mi) => self.convert_trivia(mi),
-            Expr::MathFieldAccess(mfa) => self.convert_verbatim(mfa),
-            Expr::MathAlignPoint(map) => self.convert_trivia(map),
-            Expr::MathCall(mc) => self.convert_math_call(ctx, mc),
-            Expr::MathDelimited(md) => self.convert_math_delimited(ctx, md),
-            Expr::MathAttach(ma) => self.convert_math_attach(ctx, ma),
-            Expr::MathPrimes(mp) => self.convert_math_primes(ctx, mp),
-            Expr::MathFrac(mf) => self.convert_math_frac(ctx, mf),
-            Expr::MathRoot(mr) => self.convert_math_root(ctx, mr),
-            Expr::MathShorthand(ms) => self.convert_trivia(ms),
-            Expr::Ident(i) => self.convert_ident(i),
-            Expr::None(_) => self.convert_literal("none"),
-            Expr::Auto(_) => self.convert_literal("auto"),
-            Expr::Bool(b) => self.convert_trivia(b),
-            Expr::Int(i) => self.convert_trivia(i),
-            Expr::Float(f) => self.convert_trivia(f),
-            Expr::Numeric(n) => self.convert_trivia(n),
-            Expr::Str(s) => self.convert_trivia(s),
-            Expr::CodeBlock(c) => self.convert_code_block(ctx, c),
-            Expr::ContentBlock(c) => self.convert_content_block(ctx, c),
-            Expr::Parenthesized(p) => self.convert_parenthesized(ctx, p),
-            Expr::Array(a) => self.convert_array(ctx, a),
-            Expr::Dict(d) => self.convert_dict(ctx, d),
-            Expr::Unary(u) => self.convert_unary(ctx, u),
-            Expr::Binary(b) => self.convert_binary(ctx, b),
-            Expr::FieldAccess(fa) => self.convert_field_access(ctx, fa),
-            Expr::FuncCall(fc) => self.convert_func_call(ctx, fc),
-            Expr::Closure(c) => self.convert_closure(ctx, c),
-            Expr::LetBinding(l) => self.convert_let_binding(ctx, l),
-            Expr::DestructAssignment(da) => self.convert_destruct_assignment(ctx, da),
-            Expr::SetRule(s) => self.convert_set_rule(ctx, s),
-            Expr::ShowRule(s) => self.convert_show_rule(ctx, s),
-            Expr::Contextual(c) => self.convert_contextual(ctx, c),
-            Expr::Conditional(c) => self.convert_conditional(ctx, c),
-            Expr::WhileLoop(w) => self.convert_while_loop(ctx, w),
-            Expr::ForLoop(f) => self.convert_for_loop(ctx, f),
-            Expr::ModuleImport(i) => self.convert_import(ctx, i),
-            Expr::ModuleInclude(i) => self.convert_include(ctx, i),
-            Expr::LoopBreak(_) => self.convert_literal("break"),
-            Expr::LoopContinue(_) => self.convert_literal("continue"),
-            Expr::FuncReturn(r) => self.convert_return(ctx, r),
-        }
+        expr.format(self, ctx)
     }
 
     /// Emits a fixed keyword, such as `none` or `break`, as plain text.
-    fn convert_literal(&'a self, literal: &'a str) -> ArenaDoc<'a> {
+    pub(super) fn literal(&'a self, literal: &'a str) -> ArenaDoc<'a> {
         self.arena.text(literal)
+    }
+}
+
+impl<'a> Format<'a> for Expr<'a> {
+    fn format_unchecked(self, p: &'a PrettyPrinter<'a>, ctx: Context) -> ArenaDoc<'a> {
+        match self {
+            Expr::Text(t) => t.format_unchecked(p, ctx),
+            Expr::Space(s) => s.format_unchecked(p, ctx),
+            Expr::Linebreak(b) => p.trivia(b.to_untyped()),
+            Expr::Parbreak(b) => b.format_unchecked(p, ctx),
+            Expr::Escape(e) => p.trivia(e.to_untyped()),
+            Expr::Shorthand(s) => p.trivia(s.to_untyped()),
+            Expr::SmartQuote(s) => p.trivia(s.to_untyped()),
+            Expr::Strong(s) => s.format_unchecked(p, ctx),
+            Expr::Emph(e) => e.format_unchecked(p, ctx),
+            Expr::Raw(r) => r.format_unchecked(p, ctx),
+            Expr::Link(l) => p.trivia(l.to_untyped()),
+            Expr::Label(l) => p.trivia(l.to_untyped()),
+            Expr::Ref(r) => r.format_unchecked(p, ctx),
+            Expr::Heading(h) => h.format_unchecked(p, ctx),
+            Expr::ListItem(l) => l.format_unchecked(p, ctx),
+            Expr::EnumItem(e) => e.format_unchecked(p, ctx),
+            Expr::TermItem(t) => t.format_unchecked(p, ctx),
+            Expr::Equation(e) => e.format_unchecked(p, ctx),
+            Expr::Math(m) => m.format_unchecked(p, ctx),
+            Expr::MathText(math_text) => p.trivia(math_text.to_untyped()),
+            Expr::MathIdent(mi) => p.trivia(mi.to_untyped()),
+            Expr::MathFieldAccess(mfa) => p.verbatim(mfa.to_untyped()),
+            Expr::MathAlignPoint(map) => p.trivia(map.to_untyped()),
+            Expr::MathCall(mc) => mc.format_unchecked(p, ctx),
+            Expr::MathDelimited(md) => md.format_unchecked(p, ctx),
+            Expr::MathAttach(ma) => ma.format_unchecked(p, ctx),
+            Expr::MathPrimes(mp) => mp.format_unchecked(p, ctx),
+            Expr::MathFrac(mf) => mf.format_unchecked(p, ctx),
+            Expr::MathRoot(mr) => mr.format_unchecked(p, ctx),
+            Expr::MathShorthand(ms) => p.trivia(ms.to_untyped()),
+            Expr::Ident(i) => i.format_unchecked(p, ctx),
+            Expr::None(_) => p.literal("none"),
+            Expr::Auto(_) => p.literal("auto"),
+            Expr::Bool(b) => p.trivia(b.to_untyped()),
+            Expr::Int(i) => p.trivia(i.to_untyped()),
+            Expr::Float(f) => p.trivia(f.to_untyped()),
+            Expr::Numeric(n) => p.trivia(n.to_untyped()),
+            Expr::Str(s) => p.trivia(s.to_untyped()),
+            Expr::CodeBlock(c) => c.format_unchecked(p, ctx),
+            Expr::ContentBlock(c) => c.format_unchecked(p, ctx),
+            Expr::Parenthesized(paren) => paren.format_unchecked(p, ctx),
+            Expr::Array(a) => a.format_unchecked(p, ctx),
+            Expr::Dict(d) => d.format_unchecked(p, ctx),
+            Expr::Unary(u) => u.format_unchecked(p, ctx),
+            Expr::Binary(b) => b.format_unchecked(p, ctx),
+            Expr::FieldAccess(fa) => fa.format_unchecked(p, ctx),
+            Expr::FuncCall(fc) => fc.format_unchecked(p, ctx),
+            Expr::Closure(c) => c.format_unchecked(p, ctx),
+            Expr::LetBinding(l) => l.format_unchecked(p, ctx),
+            Expr::DestructAssignment(da) => da.format_unchecked(p, ctx),
+            Expr::SetRule(s) => s.format_unchecked(p, ctx),
+            Expr::ShowRule(s) => s.format_unchecked(p, ctx),
+            Expr::Contextual(c) => p.expr_flow(ctx, c.to_untyped()),
+            Expr::Conditional(c) => p.expr_flow(ctx, c.to_untyped()),
+            Expr::WhileLoop(w) => p.expr_flow(ctx, w.to_untyped()),
+            Expr::ForLoop(f) => f.format_unchecked(p, ctx),
+            Expr::ModuleImport(i) => i.format_unchecked(p, ctx),
+            Expr::ModuleInclude(i) => p.expr_flow(ctx, i.to_untyped()),
+            Expr::LoopBreak(_) => p.literal("break"),
+            Expr::LoopContinue(_) => p.literal("continue"),
+            Expr::FuncReturn(r) => p.expr_flow(ctx, r.to_untyped()),
+        }
     }
 }

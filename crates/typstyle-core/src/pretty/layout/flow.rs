@@ -61,8 +61,6 @@ impl<'a> FlowItem<'a> {
 /// Lays out a sequence of items into one document, inserting spaces where both
 /// neighboring items allow them.
 pub struct FlowStylist<'a> {
-    /// The printer that provides the arena.
-    printer: &'a PrettyPrinter<'a>,
     /// The document accumulated so far.
     doc: ArenaDoc<'a>,
     /// Whether the item pushed last allows a space after it.
@@ -76,7 +74,6 @@ impl<'a> FlowStylist<'a> {
     pub fn new(printer: &'a PrettyPrinter<'a>) -> Self {
         Self {
             doc: printer.arena.nil(),
-            printer,
             space_after: false,
             at_line_start: true,
         }
@@ -101,7 +98,7 @@ impl<'a> FlowStylist<'a> {
     /// this one allow a space.
     pub fn push_doc(&mut self, doc: ArenaDoc<'a>, space_before: bool, space_after: bool) {
         if space_before && self.space_after {
-            self.doc += self.printer.arena.weak_space();
+            self.doc += weak_space();
         }
         self.doc += doc;
         self.space_after = space_after;

@@ -10,11 +10,7 @@ use crate::{AttrStore, ext::StrExt, kind::SyntaxKindExt};
 
 impl<'a> PrettyPrinter<'a> {
     /// Attempt to format a math node as an aligned grid if there are align points.
-    pub(super) fn try_convert_math_aligned(
-        &'a self,
-        ctx: Context,
-        math: Math<'a>,
-    ) -> Option<ArenaDoc<'a>> {
+    pub(super) fn try_math_aligned(&'a self, ctx: Context, math: Math<'a>) -> Option<ArenaDoc<'a>> {
         // Skip if alignment is disabled or no math align points present
         if ctx.align_mode == AlignMode::Never
             || !self.attr_store.can_align_in_math(math.to_untyped())
@@ -63,7 +59,7 @@ impl<'a> PrettyPrinter<'a> {
                             .is_some_and(|n| n.kind() == SyntaxKind::LineComment);
 
                         let mut buf = String::new();
-                        self.convert_math_children(ctx, cell_nodes.into_iter())
+                        self.math_children(ctx, cell_nodes.into_iter())
                             .render_fmt_with(self.render_options(), &mut buf)
                             .ok()?;
                         if ends_with_line_comment {
@@ -192,7 +188,7 @@ impl<'a> PrettyPrinter<'a> {
                             let doc = self.arena.spaces(padding_left)
                                 + self.arena.intersperse(
                                     lines.into_iter().map(|(line, _)| line),
-                                    self.arena.hard_line(),
+                                    hard_line(),
                                 )
                                 + self.arena.spaces(trailing_padding);
                             (doc.nest(indent as isize), false)

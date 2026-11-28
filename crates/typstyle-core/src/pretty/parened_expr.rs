@@ -3,42 +3,22 @@
 
 use typst_syntax::ast::*;
 
-use super::{Context, Mode, prelude::*, util::has_comment_children};
+use super::{Context, Format, Mode, prelude::*};
 use crate::PrettyPrinter;
 
 impl<'a> PrettyPrinter<'a> {
-    /// We do not care whether it is `Pattern` or `Expr`.
-    /// It is safe to treat it as `Pattern`, since `Pattern` can be `Expr`.
-    pub(super) fn convert_parenthesized(
-        &'a self,
-        ctx: Context,
-        parenthesized: Parenthesized<'a>,
-    ) -> ArenaDoc<'a> {
-        let ctx = ctx.with_mode(Mode::CodeCont);
-
-        if let Pattern::Parenthesized(paren) = parenthesized.pattern()
-            && !has_comment_children(parenthesized.to_untyped())
-        {
-            // Remove a layer of paren if no comment inside.
-            return self.convert_parenthesized(ctx, paren);
-        }
-
-        // Treat is as a list with a single item.
-        self.convert_parenthesized_impl(ctx, parenthesized)
-    }
-
     /// Convert an expression with optional parentheses.
     /// If the expression is a parenthesized expression, a code block, a content block, or a function call,
     /// the expression will be converted without parentheses.
     /// Otherwise, the expression will be converted with parentheses if it is laid out on multiple lines.
-    pub(super) fn convert_expr_with_optional_paren(
+    pub(super) fn expr_with_optional_paren(
         &'a self,
         ctx: Context,
         expr: Expr<'a>,
         use_braces: bool,
     ) -> ArenaDoc<'a> {
         if ctx.break_suppressed || !is_paren_needed(expr) {
-            return self.convert_expr(ctx, expr);
+            return expr.format(self, ctx);
         }
         let (mode, delims) = if use_braces {
             (Mode::Code, ("{", "}"))
@@ -46,7 +26,7 @@ impl<'a> PrettyPrinter<'a> {
             (Mode::CodeCont, ("(", ")"))
         };
         let ctx = ctx.with_mode(mode);
-        self.optional_paren(&self.arena, self.convert_expr(ctx, expr), delims)
+        self.optional_paren(&self.arena, expr.format(self, ctx), delims)
     }
 
     /// Parenthesize the body if necessary.
