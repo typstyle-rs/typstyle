@@ -9,12 +9,39 @@ use crate::{
     ext::StrExt,
     kind::SyntaxKindExt,
     pretty::{
-        Context, Format, Mode, PrettyPrinter, layout::format_item, prelude::*, style::FoldStyle,
+        Context, Format, Mode, PrettyPrinter,
+        layout::{ItemFn, format_item},
+        prelude::*,
+        style::FoldStyle,
     },
 };
 
-/// Signature of the per-item callback used by the list/trivia loop.
-type ItemFn<'a> = fn(&'a PrettyPrinter<'a>, Context, &'a SyntaxNode) -> Option<ArenaDoc<'a>>;
+/// A sequence of syntax nodes stored either contiguously or as references.
+enum NodeList<'a, 'b> {
+    Slice(&'a [SyntaxNode]),
+    Refs(&'b [&'a SyntaxNode]),
+}
+
+/// Per-item converter callback: a stateless function pointer or a stateful closure.
+enum ItemChecker<'a, 'b> {
+    Fn(ItemFn<'a>),
+    Dyn(&'b mut dyn FnMut(Context, &'a SyntaxNode) -> Option<ArenaDoc<'a>>),
+}
+
+impl<'a> ItemChecker<'a, '_> {
+    #[inline]
+    fn check(
+        &mut self,
+        printer: &'a PrettyPrinter<'a>,
+        ctx: Context,
+        node: &'a SyntaxNode,
+    ) -> Option<ArenaDoc<'a>> {
+        match self {
+            Self::Fn(f) => f(printer, ctx, node),
+            Self::Dyn(f) => f(ctx, node),
+        }
+    }
+}
 
 /// Lays out a delimited list of items, collecting the trivia between them.
 pub struct ListStylist<'a> {
@@ -165,19 +192,31 @@ impl<'a> ListStylist<'a> {
     /// Processes the children of a list node as `T` items.
     #[inline]
     pub fn process_list<T: Format<'a>>(self, ctx: Context, list_node: &'a SyntaxNode) -> Self {
-        self.process_slice_fn(ctx, list_node.children().as_slice(), format_item::<T>)
+        self.process(
+            ctx,
+            NodeList::Slice(list_node.children().as_slice()),
+            ItemChecker::Fn(format_item::<T>),
+        )
     }
 
     /// Processes a slice of nodes, converting those that can be cast to `T`.
     #[inline]
     pub fn process_slice<T: Format<'a>>(self, ctx: Context, nodes: &'a [SyntaxNode]) -> Self {
-        self.process_slice_fn(ctx, nodes, format_item::<T>)
+        self.process(
+            ctx,
+            NodeList::Slice(nodes),
+            ItemChecker::Fn(format_item::<T>),
+        )
     }
 
     /// Processes a slice of node references, converting those that can be cast to `T`.
     #[inline]
     pub fn process_nodes<T: Format<'a>>(self, ctx: Context, nodes: &[&'a SyntaxNode]) -> Self {
-        self.process_nodes_fn(ctx, nodes, format_item::<T>)
+        self.process(
+            ctx,
+            NodeList::Refs(nodes),
+            ItemChecker::Fn(format_item::<T>),
+        )
     }
 
     /// Processes the children of a node with a custom item checker.
@@ -188,7 +227,11 @@ impl<'a> ListStylist<'a> {
         list_node: &'a SyntaxNode,
         item_checker: &mut dyn FnMut(Context, &'a SyntaxNode) -> Option<ArenaDoc<'a>>,
     ) -> Self {
-        self.process_slice_with(ctx, list_node.children().as_slice(), item_checker)
+        self.process(
+            ctx,
+            NodeList::Slice(list_node.children().as_slice()),
+            ItemChecker::Dyn(item_checker),
+        )
     }
 
     /// Processes a slice of node references with a custom item checker.
@@ -199,68 +242,31 @@ impl<'a> ListStylist<'a> {
         nodes: &[&'a SyntaxNode],
         item_checker: &mut dyn FnMut(Context, &'a SyntaxNode) -> Option<ArenaDoc<'a>>,
     ) -> Self {
-        self.process_nodes_dyn(ctx, nodes, item_checker)
+        self.process(ctx, NodeList::Refs(nodes), ItemChecker::Dyn(item_checker))
     }
 
     #[inline(never)]
-    fn process_slice_fn(
+    fn process(
         mut self,
         ctx: Context,
-        nodes: &'a [SyntaxNode],
-        item_checker: ItemFn<'a>,
+        nodes: NodeList<'a, '_>,
+        mut item_checker: ItemChecker<'a, '_>,
     ) -> Self {
-        for node in nodes {
-            let item_ctx = ctx.with_mode_if(Mode::Code, self.peek_hash);
-            let item = item_checker(self.printer, item_ctx, node);
-            self.step(node, item);
-        }
-        self.process_windup();
-        self
-    }
-
-    #[inline(never)]
-    fn process_nodes_fn(
-        mut self,
-        ctx: Context,
-        nodes: &[&'a SyntaxNode],
-        item_checker: ItemFn<'a>,
-    ) -> Self {
-        for &node in nodes {
-            let item_ctx = ctx.with_mode_if(Mode::Code, self.peek_hash);
-            let item = item_checker(self.printer, item_ctx, node);
-            self.step(node, item);
-        }
-        self.process_windup();
-        self
-    }
-
-    #[inline(never)]
-    fn process_slice_with(
-        mut self,
-        ctx: Context,
-        nodes: &'a [SyntaxNode],
-        item_checker: &mut dyn FnMut(Context, &'a SyntaxNode) -> Option<ArenaDoc<'a>>,
-    ) -> Self {
-        for node in nodes {
-            let item_ctx = ctx.with_mode_if(Mode::Code, self.peek_hash);
-            let item = item_checker(item_ctx, node);
-            self.step(node, item);
-        }
-        self.process_windup();
-        self
-    }
-
-    #[inline(never)]
-    fn process_nodes_dyn(
-        mut self,
-        ctx: Context,
-        nodes: &[&'a SyntaxNode],
-        item_checker: &mut dyn FnMut(Context, &'a SyntaxNode) -> Option<ArenaDoc<'a>>,
-    ) -> Self {
-        for &node in nodes {
-            let item_ctx = ctx.with_mode_if(Mode::Code, self.peek_hash);
-            let item = item_checker(item_ctx, node);
-            self.step(node, item);
+        match nodes {
+            NodeList::Slice(nodes) => {
+                for node in nodes {
+                    let item_ctx = ctx.with_mode_if(Mode::Code, self.peek_hash);
+                    let item = item_checker.check(self.printer, item_ctx, node);
+                    self.step(node, item);
+                }
+            }
+            NodeList::Refs(nodes) => {
+                for &node in nodes {
+                    let item_ctx = ctx.with_mode_if(Mode::Code, self.peek_hash);
+                    let item = item_checker.check(self.printer, item_ctx, node);
+                    self.step(node, item);
+                }
+            }
         }
         self.process_windup();
         self

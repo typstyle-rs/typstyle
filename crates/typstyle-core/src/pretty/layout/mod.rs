@@ -13,6 +13,10 @@ use typst_syntax::SyntaxNode;
 
 use crate::pretty::{Context, Format, PrettyPrinter, prelude::*};
 
+/// Signature of a stateless per-item converter callback.
+pub(super) type ItemFn<'a> =
+    fn(&'a PrettyPrinter<'a>, Context, &'a SyntaxNode) -> Option<ArenaDoc<'a>>;
+
 /// Casts `node` to `T` and formats it, without monomorphizing the calling loop.
 pub(super) fn format_item<'a, T: Format<'a>>(
     printer: &'a PrettyPrinter<'a>,

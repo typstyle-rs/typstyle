@@ -8,7 +8,7 @@ use crate::{
     ext::StrExt,
     pretty::{
         Context, Format, PrettyPrinter,
-        layout::{flow::FlowStylist, format_item},
+        layout::{ItemFn, flow::FlowStylist, format_item},
         prelude::*,
     },
 };
@@ -37,9 +37,6 @@ pub struct PlainStylist<'a> {
     /// Whether any source line break or line comment was seen.
     is_multiline: bool,
 }
-
-/// Signature of the per-item callback used by the list loop.
-type ItemFn<'a> = fn(&'a PrettyPrinter<'a>, Context, &'a SyntaxNode) -> Option<ArenaDoc<'a>>;
 
 impl<'a> PlainStylist<'a> {
     /// Creates a new stylist with no items.
