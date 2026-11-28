@@ -161,3 +161,28 @@ fn is_special_cell(arg: Arg) -> bool {
         _ => false,
     }
 }
+
+#[cfg(test)]
+mod tests {
+    use crate::Typstyle;
+
+    #[test]
+    fn preserve_disabled_named_and_spread_args_in_table() {
+        let input = "\
+#table(
+  columns: 2,
+  // @typstyle off
+  fill:  (x,  y) =>  red,
+  // @typstyle off
+  ..( [a],  [b] ),
+  [c],
+)
+";
+        let output = Typstyle::default().format_text(input).render().unwrap();
+        assert_eq!(output, input);
+        assert_eq!(
+            Typstyle::default().format_text(&output).render().unwrap(),
+            output
+        );
+    }
+}
