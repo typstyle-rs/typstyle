@@ -41,7 +41,6 @@ pub(super) trait Format<'a>: AstNode<'a> + Copy {
     fn format_unchecked(self, p: &'a PrettyPrinter<'a>, ctx: Context) -> ArenaDoc<'a>;
 
     /// Formats this node, returning verbatim source if `@typstyle off` applies.
-    #[inline]
     fn format(self, p: &'a PrettyPrinter<'a>, ctx: Context) -> ArenaDoc<'a> {
         if let Some(doc) = p.check_disabled(self.to_untyped()) {
             return doc;
@@ -134,7 +133,20 @@ impl<'a> PrettyPrinter<'a> {
 impl<'a> PrettyPrinter<'a> {
     /// Returns a verbatim conversion of the node if formatting is disabled for it
     /// (e.g., by a `@typstyle off` comment), or [`None`] otherwise.
+    #[inline]
     pub(super) fn check_disabled(&'a self, node: &'a SyntaxNode) -> Option<ArenaDoc<'a>> {
+        if self.attr_store.has_disabled() {
+            self.check_disabled_slow(node)
+        } else {
+            None
+        }
+    }
+
+    /// Slow path for [`Self::check_disabled`], kept out-of-line so call sites only pay
+    /// for the `has_disabled` branch in `.text`.
+    #[cold]
+    #[inline(never)]
+    fn check_disabled_slow(&'a self, node: &'a SyntaxNode) -> Option<ArenaDoc<'a>> {
         if self.attr_store.is_format_disabled(node) {
             Some(self.verbatim(node))
         } else {

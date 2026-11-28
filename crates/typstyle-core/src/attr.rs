@@ -99,6 +99,11 @@ impl AttrStore {
         self.check_node_attr(node, |attr| attr.is_multiline)
     }
 
+    /// Returns whether any node in this store has formatting disabled.
+    pub(crate) fn has_disabled(&self) -> bool {
+        self.has_disabled
+    }
+
     /// Checks if formatting is explicitly disabled for a given syntax node.
     pub fn is_format_disabled(&self, node: &SyntaxNode) -> bool {
         self.has_disabled && self.check_node_attr(node, |attr| attr.is_format_disabled)

@@ -127,12 +127,12 @@ impl<'a> PrettyPrinter<'a> {
         segmentation: Option<&MarkupSegmentation>,
     ) -> ArenaDoc<'a> {
         let Some(plan) = segmentation else {
-            return expr.format(self, ctx);
+            return expr.format_unchecked(self, ctx);
         };
         match expr {
             Expr::Strong(strong) => self.strong_with_segmentation(ctx, strong, Some(plan)),
             Expr::Emph(emph) => self.emph_with_segmentation(ctx, emph, Some(plan)),
-            _ => expr.format(self, ctx),
+            _ => expr.format_unchecked(self, ctx),
         }
     }
 }
