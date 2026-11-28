@@ -12,6 +12,10 @@ impl<'a> Format<'a> for Ident<'a> {
 }
 
 impl<'a> Format<'a> for ArrayItem<'a> {
+    fn format(self, p: &'a PrettyPrinter<'a>, ctx: Context) -> ArenaDoc<'a> {
+        p.format_checked(ctx, self)
+    }
+
     fn format_unchecked(self, p: &'a PrettyPrinter<'a>, ctx: Context) -> ArenaDoc<'a> {
         match self {
             ArrayItem::Pos(v) => v.format_unchecked(p, ctx),
@@ -21,6 +25,10 @@ impl<'a> Format<'a> for ArrayItem<'a> {
 }
 
 impl<'a> Format<'a> for DictItem<'a> {
+    fn format(self, p: &'a PrettyPrinter<'a>, ctx: Context) -> ArenaDoc<'a> {
+        p.format_checked(ctx, self)
+    }
+
     fn format_unchecked(self, p: &'a PrettyPrinter<'a>, ctx: Context) -> ArenaDoc<'a> {
         match self {
             DictItem::Named(v) => v.format_unchecked(p, ctx),
@@ -31,6 +39,10 @@ impl<'a> Format<'a> for DictItem<'a> {
 }
 
 impl<'a> Format<'a> for Arg<'a> {
+    fn format(self, p: &'a PrettyPrinter<'a>, ctx: Context) -> ArenaDoc<'a> {
+        p.format_checked(ctx, self)
+    }
+
     fn format_unchecked(self, p: &'a PrettyPrinter<'a>, ctx: Context) -> ArenaDoc<'a> {
         match self {
             Arg::Pos(v) => v.format_unchecked(p, ctx),
@@ -41,6 +53,10 @@ impl<'a> Format<'a> for Arg<'a> {
 }
 
 impl<'a> Format<'a> for Param<'a> {
+    fn format(self, p: &'a PrettyPrinter<'a>, ctx: Context) -> ArenaDoc<'a> {
+        p.format_checked(ctx, self)
+    }
+
     fn format_unchecked(self, p: &'a PrettyPrinter<'a>, ctx: Context) -> ArenaDoc<'a> {
         match self {
             Param::Pos(v) => v.format_unchecked(p, ctx),
@@ -51,6 +67,10 @@ impl<'a> Format<'a> for Param<'a> {
 }
 
 impl<'a> Format<'a> for Pattern<'a> {
+    fn format(self, p: &'a PrettyPrinter<'a>, ctx: Context) -> ArenaDoc<'a> {
+        p.format_checked(ctx, self)
+    }
+
     fn format_unchecked(self, p: &'a PrettyPrinter<'a>, ctx: Context) -> ArenaDoc<'a> {
         match self {
             Pattern::Normal(v) => v.format_unchecked(p, ctx),
@@ -62,6 +82,10 @@ impl<'a> Format<'a> for Pattern<'a> {
 }
 
 impl<'a> Format<'a> for DestructuringItem<'a> {
+    fn format(self, p: &'a PrettyPrinter<'a>, ctx: Context) -> ArenaDoc<'a> {
+        p.format_checked(ctx, self)
+    }
+
     fn format_unchecked(self, p: &'a PrettyPrinter<'a>, ctx: Context) -> ArenaDoc<'a> {
         match self {
             DestructuringItem::Spread(v) => v.format_unchecked(p, ctx),

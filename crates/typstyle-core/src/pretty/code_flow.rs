@@ -10,6 +10,10 @@ use super::{
 use crate::ext::{BoolExt, StrExt};
 
 impl<'a> Format<'a> for Named<'a> {
+    fn format(self, p: &'a PrettyPrinter<'a>, ctx: Context) -> ArenaDoc<'a> {
+        p.format_checked(ctx, self)
+    }
+
     /// Converts a named pair, `name: value`, as found in dicts, arguments, and patterns.
     fn format_unchecked(self, p: &'a PrettyPrinter<'a>, ctx: Context) -> ArenaDoc<'a> {
         let mut seen_name = false;
@@ -47,6 +51,10 @@ impl<'a> Format<'a> for Keyed<'a> {
 }
 
 impl<'a> Format<'a> for Spread<'a> {
+    fn format(self, p: &'a PrettyPrinter<'a>, ctx: Context) -> ArenaDoc<'a> {
+        p.format_checked(ctx, self)
+    }
+
     /// Converts a spread, `..expr`.
     fn format_unchecked(self, p: &'a PrettyPrinter<'a>, ctx: Context) -> ArenaDoc<'a> {
         p.flow(ctx, self.to_untyped(), |ctx, child| {

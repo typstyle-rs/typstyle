@@ -41,10 +41,12 @@ pub(super) trait Format<'a>: AstNode<'a> + Copy {
     fn format_unchecked(self, p: &'a PrettyPrinter<'a>, ctx: Context) -> ArenaDoc<'a>;
 
     /// Formats this node, returning verbatim source if `@typstyle off` applies.
+    ///
+    /// By default this delegates directly to [`Self::format_unchecked`]. Entry and
+    /// container-item AST types that can be targeted directly by `@typstyle off`
+    /// override this via [`PrettyPrinter::format_checked`].
+    #[inline]
     fn format(self, p: &'a PrettyPrinter<'a>, ctx: Context) -> ArenaDoc<'a> {
-        if let Some(doc) = p.check_disabled(self.to_untyped()) {
-            return doc;
-        }
         self.format_unchecked(p, ctx)
     }
 }
@@ -131,6 +133,15 @@ impl<'a> PrettyPrinter<'a> {
 }
 
 impl<'a> PrettyPrinter<'a> {
+    /// Formats `node`, returning verbatim source if `@typstyle off` applies.
+    #[inline]
+    pub(super) fn format_checked<T: Format<'a>>(&'a self, ctx: Context, node: T) -> ArenaDoc<'a> {
+        if let Some(doc) = self.check_disabled(node.to_untyped()) {
+            return doc;
+        }
+        node.format_unchecked(self, ctx)
+    }
+
     /// Returns a verbatim conversion of the node if formatting is disabled for it
     /// (e.g., by a `@typstyle off` comment), or [`None`] otherwise.
     #[inline]
@@ -229,6 +240,10 @@ impl<'a> PrettyPrinter<'a> {
 }
 
 impl<'a> Format<'a> for Expr<'a> {
+    fn format(self, p: &'a PrettyPrinter<'a>, ctx: Context) -> ArenaDoc<'a> {
+        p.format_checked(ctx, self)
+    }
+
     fn format_unchecked(self, p: &'a PrettyPrinter<'a>, ctx: Context) -> ArenaDoc<'a> {
         match self {
             Expr::Text(t) => t.format_unchecked(p, ctx),
