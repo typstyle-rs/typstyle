@@ -77,6 +77,10 @@ cargo insta accept    # Accept all changes
 
 == Benchmarks
 
+The PR report compares the base and proposed merge. Criterion uses the `bench`
+profile; sizes come from the debug-stripped release binary (`cargo bloat
+--release` plus `strip --strip-debug`) in the benchmark job.
+
 Using #link("https://github.com/bheisler/criterion.rs")[Criterion.rs]:
 
 ```bash

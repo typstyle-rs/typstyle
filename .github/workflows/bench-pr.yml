@@ -1,12 +1,11 @@
 name: Benchmark for PR
 # Base and PR benchmarks run serially on one runner with cached builds.
 # Base benchmarks use the upstream repository to ensure base revision exists.
-# PR benchmarks use the fork repository for the head revision.
+# PR benchmarks use the merge revision.
 # Fresh measurements are compared directly on the same runner.
 
 permissions:
   contents: read
-  actions: read
   pull-requests: read
 
 on:
@@ -54,8 +53,6 @@ jobs:
     env:
       BENCHMARK_RESULTS: ${{ github.workspace }}/benchmark-results
       CRITERION_HOME: ${{ github.workspace }}/benchmark-results/criterion
-      # Match cargo-bloat's strip override to reuse benchmark dependencies.
-      CARGO_PROFILE_RELEASE_STRIP: "false"
     steps:
       - uses: actions/checkout@v4
         with:
@@ -74,8 +71,8 @@ jobs:
       - name: Checkout benchmark source
         uses: actions/checkout@v4
         with:
-          repository: ${{ steps.revisions.outputs.head_repository }}
-          ref: ${{ steps.revisions.outputs.head_sha }}
+          repository: ${{ steps.revisions.outputs.base_repository }}
+          ref: ${{ steps.revisions.outputs.pr_sha }}
           path: benchmark-workspace
           # The helper fetches the base commit using the job's read-only token.
           persist-credentials: true
