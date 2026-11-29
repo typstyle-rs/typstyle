@@ -16,7 +16,7 @@ mod segmenter;
 mod utils;
 
 pub use attr::AttrStore;
-pub use config::{Config, LineEnding, WrapMode};
+pub use config::{Config, LineEnding, MathFormatting, WrapMode};
 use pretty::{PrettyPrinter, prelude::*};
 use thiserror::Error;
 use typst_syntax::{Source, SyntaxNode};
@@ -70,7 +70,7 @@ pub struct Formatter<'a> {
 impl<'a> Formatter<'a> {
     /// Creates a formatter for the given source, precomputing its [`AttrStore`].
     fn new(config: Config, source: Source) -> Self {
-        let attr_store = AttrStore::new(source.root());
+        let attr_store = AttrStore::new_for_config(source.root(), &config);
         let printer = PrettyPrinter::new(config, attr_store);
         Self { source, printer }
     }

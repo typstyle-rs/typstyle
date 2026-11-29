@@ -6,7 +6,7 @@
 use std::path::{Path, PathBuf};
 
 use anyhow::{Context, Result, bail};
-use typstyle_core::WrapMode;
+use typstyle_core::{MathFormatting, WrapMode};
 
 use super::Options;
 use crate::{fixtures, source::read_content};
@@ -79,6 +79,15 @@ pub fn parse_directives(content: &str) -> Result<Options> {
                     _ => WrapMode::Fill,
                 };
                 config.collapse_markup_spaces |= config.wrap_mode != WrapMode::None;
+            }
+            "math_formatting" => {
+                config.math_formatting = match value {
+                    Some("full") => MathFormatting::Full,
+                    Some("unaligned") => MathFormatting::Unaligned,
+                    Some("preserve") => MathFormatting::Preserve,
+                    Some(other) => bail!("Invalid math_formatting value: {other}"),
+                    None => bail!("math_formatting directive requires a value"),
+                };
             }
             "collapse_markup_spaces" => {
                 config.collapse_markup_spaces = value != Some("false");

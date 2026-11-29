@@ -56,6 +56,24 @@ typstyle --check src/
 typstyle --diff src/
 ```
 
+=== Math Formatting
+
+The default `full` policy rewrites math tokens and alignment. Use `preserve`
+to copy each equation's source text verbatim, including spacing, comments, and
+embedded code. An enclosing layout may move the equation's opening line, but
+the equation's own lines are never reindented:
+
+```bash
+typstyle --math-formatting=preserve --inplace file.typ
+```
+
+Full math formatting aligns `&` points by default. Use `unaligned` to format
+math tokens without the alignment grid:
+
+```bash
+typstyle --math-formatting=unaligned --inplace file.typ
+```
+
 === Line Endings
 
 The default `preserve` policy retains consistent LF or CRLF conventions.
@@ -76,7 +94,7 @@ typstyle --line-ending=preserve --inplace file.typ
 bare LF or bare CR. Mixed endings, bare CR, and inputs without newlines fall back
 to LF. Detection uses the whole original document,
 including for range formatting. All policies select generated layout breaks; newlines in strings,
-verbatim raw spans, and format-disabled source remain verbatim. Raw-block boundary
+verbatim raw spans, preserved equations, and format-disabled source remain verbatim. Raw-block boundary
 breaks follow the layout policy.
 Diff control lines retain their normal LF output.
 The default `--check` accepts formatted CRLF files; use `--line-ending=lf` to enforce LF.

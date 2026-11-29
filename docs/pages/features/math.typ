@@ -55,6 +55,9 @@ c&=sum_(i=1)^n x_i
 $
 ```
 
+Set `math_formatting: "unaligned"` (or pass `--math-formatting=unaligned`) to
+format math tokens without the alignment grid.
+
 = Comments in Math
 
 Typstyle can format math equations containing comments while preserving their meaning and proper placement:
@@ -69,3 +72,28 @@ $mat(1, /* row 1 */ 2; 3, // row 2
 $sum_(i=1 /* start */ )^(n // end
 ) x_i$
 ```
+
+= Preserving Equations
+
+Set `math_formatting: "preserve"` (or `--math-formatting=preserve`) to copy every
+equation's source text verbatim: token spacing, line breaks, blank lines, trailing
+spaces, comments, and embedded code stay as written. The default
+`math_formatting: "full"` uses the rules above, while `"unaligned"` formats math
+without alignment grids.
+
+An enclosing layout can still move the equation's opening line. The equation's own
+text is never reindented, so hand-aligned continuation lines keep their original
+columns:
+
+```typst
+/// typstyle: math_formatting=preserve
+- Result:
+    $ aa  = b &wide
+      cc  = d
+    $
+```
+
+Range formatting treats a preserved equation as one indivisible unit: selecting
+text inside an equation, or selecting an exact equation, produces no text edit.
+Selecting an enclosing construct formats the equation as a whole.
+

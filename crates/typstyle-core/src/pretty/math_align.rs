@@ -11,8 +11,9 @@ use crate::{AttrStore, ext::StrExt, kind::SyntaxKindExt};
 impl<'a> PrettyPrinter<'a> {
     /// Attempt to format a math node as an aligned grid if there are align points.
     pub(super) fn try_math_aligned(&'a self, ctx: Context, math: Math<'a>) -> Option<ArenaDoc<'a>> {
-        // Skip if alignment is disabled or no math align points present
-        if ctx.align_mode == AlignMode::Never
+        // Skip if alignment grids are disabled or no math align points present
+        if !self.config.math_formatting.aligns_grid()
+            || ctx.align_mode == AlignMode::Never
             || !self.attr_store.can_align_in_math(math.to_untyped())
         {
             return None;

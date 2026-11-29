@@ -1,6 +1,9 @@
 //! Style configuration for the Typstyle formatter.
 
 /// Configuration Options for Typstyle Printer.
+///
+/// Fields may be added in future releases. Construct values with
+/// `..Config::default()` rather than an exhaustive struct literal.
 #[derive(Debug, Clone, PartialEq, Eq, Hash)]
 #[cfg_attr(feature = "serde", derive(serde::Serialize, serde::Deserialize))]
 #[cfg_attr(feature = "serde", serde(default))]
@@ -19,6 +22,8 @@ pub struct Config {
     pub line_ending: LineEnding,
     /// Text wrapping mode for markup.
     pub wrap_mode: WrapMode,
+    /// Math formatting policy.
+    pub math_formatting: MathFormatting,
 }
 
 /// Line-ending policy for generated layout, including partial formatting.
@@ -77,6 +82,39 @@ pub enum WrapMode {
     FillSentence,
 }
 
+/// Math formatting policy.
+///
+/// Ordered from most to least formatting. Further levels may be added.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Hash, Default)]
+#[cfg_attr(feature = "serde", derive(serde::Serialize, serde::Deserialize))]
+#[cfg_attr(feature = "serde", serde(rename_all = "kebab-case"))]
+#[non_exhaustive]
+pub enum MathFormatting {
+    /// Format equations with the math layout engine, including `&` alignment grids.
+    #[default]
+    Full,
+    /// Format equations with the math layout engine, without `&` alignment grids.
+    Unaligned,
+    /// Copy every equation's source text verbatim.
+    ///
+    /// Spacing, line breaks, comments, and embedded code stay exactly as written.
+    /// An enclosing layout can still move the equation's opening line, but the
+    /// equation's own text receives no indentation.
+    Preserve,
+}
+
+impl MathFormatting {
+    /// Whether `&` alignment grids are computed and applied.
+    pub(crate) fn aligns_grid(self) -> bool {
+        matches!(self, Self::Full)
+    }
+
+    /// Whether an equation's interior is preserved verbatim.
+    pub(crate) fn preserves_body(self) -> bool {
+        matches!(self, Self::Preserve)
+    }
+}
+
 impl Default for Config {
     fn default() -> Self {
         Self {
@@ -87,6 +125,7 @@ impl Default for Config {
             collapse_markup_spaces: false,
             line_ending: LineEnding::Preserve,
             wrap_mode: WrapMode::None,
+            math_formatting: MathFormatting::Full,
         }
     }
 }
@@ -148,6 +187,12 @@ impl Config {
     /// Sets the text wrapping mode ([`Config::wrap_mode`]).
     pub fn with_wrap_mode(mut self, wrap_mode: WrapMode) -> Self {
         self.wrap_mode = wrap_mode;
+        self
+    }
+
+    /// Sets the math formatting policy ([`Config::math_formatting`]).
+    pub fn with_math_formatting(mut self, math_formatting: MathFormatting) -> Self {
+        self.math_formatting = math_formatting;
         self
     }
 }

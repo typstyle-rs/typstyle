@@ -6,6 +6,7 @@
   collapse_markup_spaces: false,
   reorder_import_items: true,
   wrap_mode: "none",
+  math_formatting: "full",
 )
 
 #let parse(text) = {
