@@ -6,7 +6,8 @@
 # The arguments are the sibling base/ and pr/ directories in BENCHMARK_RESULTS.
 # Their parent contains environment.txt (rustc -vV followed by lscpu output)
 # and criterion/<benchmark>/{base,pr}/ with the two named Criterion baselines.
-# Each arm contains bloat/bloat-<arm>.json from cargo-bloat --crates in JSON mode.
+# Each arm contains bloat/bloat-<arm>.json from cargo-bloat --crates in JSON mode
+# and bloat/size-<arm>.json from the debug-stripped release binary.
 # critcmp and diff must be on PATH; the current directory must be writable for
 # the temporary crate-size text files used by diff.
 #
@@ -70,9 +71,17 @@ def generate_bloat_report [
 ] {
     let base_bloat_file = $"($base_dir)/bloat/bloat-base.json"
     let pr_bloat_file = $"($pr_dir)/bloat/bloat-pr.json"
+    let base_size_file = $"($base_dir)/bloat/size-base.json"
+    let pr_size_file = $"($pr_dir)/bloat/size-pr.json"
 
-    # Check if bloat files exist
-    if not ($base_bloat_file | path exists) or not ($pr_bloat_file | path exists) {
+    # Check if bloat and stripped-size files exist
+    let complete = (
+        ($base_bloat_file | path exists)
+        and ($pr_bloat_file | path exists)
+        and ($base_size_file | path exists)
+        and ($pr_size_file | path exists)
+    )
+    if not $complete {
         return "⚠️ Binary size data not available for comparison."
     }
 
@@ -80,9 +89,9 @@ def generate_bloat_report [
     let base_data = ($base_bloat_file | open)
     let pr_data = ($pr_bloat_file | open)
 
-    # Extract binary sizes from bloat JSON
-    let base_size = $base_data."file-size"
-    let pr_size = $pr_data."file-size"
+    # Extract binary sizes from the debug-stripped artifacts
+    let base_size = ($base_size_file | open)."file-size"
+    let pr_size = ($pr_size_file | open)."file-size"
     let base_text_size = $base_data."text-section-size"
     let pr_text_size = $pr_data."text-section-size"
 
@@ -128,7 +137,7 @@ def generate_bloat_report [
 
     # Generate the report
     $"
-### 📏 Binary Size Comparison
+### 📏 Binary Size Comparison \(release, debug info stripped\)
 
 | Metric | Base | PR | Change |
 |--------|------|----|---------|
