@@ -86,6 +86,10 @@ similar.opt-level = 3
 [profile.test]
 opt-level = 1
 
+[profile.release]
+codegen-units = 1
+strip = "none"
+
 [profile.ci]
 inherits = "release"
 debug = true
