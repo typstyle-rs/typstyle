@@ -1,0 +1,15 @@
+---
+source: tests/runner/whole_file.rs
+input_file: tests/fixtures/unit/math/unaligned.typ
+---
+/// typstyle: math-formatting=unaligned
+
+$
+  a&=b \
+  c&=DD
+$
+
+$
+  1 & 2 &3 \
+  4& 5&6
+$

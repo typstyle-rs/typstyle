@@ -4,7 +4,7 @@
 use rustc_hash::FxHashMap;
 use typst_syntax::{Span, SyntaxKind, SyntaxNode, ast};
 
-use crate::{ext::StrExt, kind::SyntaxKindExt};
+use crate::{Config, ext::StrExt, kind::SyntaxKindExt};
 
 /// Formatting attributes computed for a single syntax node.
 #[derive(Debug, Clone, Default)]
@@ -40,21 +40,33 @@ impl AttrStore {
     /// Creates a new `AttrStore` by computing formatting-related attributes
     /// for all descendants of the given syntax node.
     pub fn new(node: &SyntaxNode) -> AttrStore {
+        Self::new_for_config(node, &Config::default())
+    }
+
+    /// Creates an [`AttrStore`] for formatting with `config`.
+    ///
+    /// Skips the math-alignment pass when the policy does not align grids,
+    /// since that attribute is then never consulted.
+    pub(crate) fn new_for_config(node: &SyntaxNode, config: &Config) -> AttrStore {
         let mut store = Self::default();
-        store.compute_for_subtree(node);
+        store.compute_for_subtree(node, config);
         store
     }
 
     /// Computes all attributes for the given node and its descendants.
     ///
-    /// Erroneous subtrees are skipped: no attributes are recorded for them.
-    pub(crate) fn compute_for_subtree(&mut self, node: &SyntaxNode) {
+    /// Erroneous subtrees are skipped: no attributes are recorded for them. The
+    /// math-alignment pass is skipped unless `config` aligns grids, since that
+    /// attribute is otherwise never consulted.
+    pub(crate) fn compute_for_subtree(&mut self, node: &SyntaxNode, config: &Config) {
         if node.diagnosis().errors {
             return; // No attributes for erroneous nodes
         }
         self.compute_no_format(node);
         self.compute_multiline(node);
-        self.compute_math_align_point(node);
+        if config.math_formatting.aligns_grid() {
+            self.compute_math_align_point(node);
+        }
     }
 
     /// Computes attributes that may apply to a selected subtree from its surrounding source.

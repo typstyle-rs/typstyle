@@ -152,6 +152,16 @@ pub struct StyleArgs {
         global = true
     )]
     pub wrap_text: WrapTextMode,
+
+    /// Math formatting policy: full (default), unaligned, or preserve.
+    ///
+    /// `full` formats math and aligns `&` points into a grid; `unaligned` formats
+    /// math tokens without the alignment grid; `preserve` copies every equation's
+    /// source text verbatim, including spacing, line breaks, comments, and embedded
+    /// code. An enclosing layout may move the equation's opening line, but the
+    /// equation's own text is not indented.
+    #[arg(long, value_enum, default_value_t = MathFormattingMode::Full, global = true)]
+    pub math_formatting: MathFormattingMode,
 }
 
 /// CLI policy for selecting the generated line terminator for each input.
@@ -163,6 +173,18 @@ pub enum LineEndingMode {
     Crlf,
     /// Generate CRLF only when the input contains CRLF and no bare LF or CR.
     #[default]
+    Preserve,
+}
+
+/// Math formatting policy for CLI.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Default, ValueEnum)]
+pub enum MathFormattingMode {
+    /// Format equations with the math layout engine, including `&` alignment grids.
+    #[default]
+    Full,
+    /// Format equations with the math layout engine, without `&` alignment grids.
+    Unaligned,
+    /// Copy equations verbatim without indenting them.
     Preserve,
 }
 

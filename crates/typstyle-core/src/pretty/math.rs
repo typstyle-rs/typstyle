@@ -22,6 +22,12 @@ impl<'a> Format<'a> for Equation<'a> {
     /// inline equation ends with a linebreak, the space before the closing `$` is kept
     /// so the two are not glued together.
     fn format_unchecked(self, p: &'a PrettyPrinter<'a>, ctx: Context) -> ArenaDoc<'a> {
+        // Preserved equations are copied exactly; the enclosing layout may move the
+        // opening line but never rewrites the equation's own text.
+        if p.config.math_formatting.preserves_body() {
+            return p.verbatim(self.to_untyped());
+        }
+
         /// Returns whether the equation ends with a linebreak and a space before the
         /// closing `$`, as in `$ x \ $`.
         fn has_trailing_linebreak(equation: Equation) -> bool {

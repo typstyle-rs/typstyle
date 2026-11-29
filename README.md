@@ -61,11 +61,18 @@ Range Selection:
       --lines <FIRST:LAST>  Format only the given line ranges, using 1-based inclusive line numbers. Repeat the option to select multiple ranges
 
 Format Configuration:
-  -l, --line-width <LINE_WIDTH>      Maximum width of each line [default: 80] [aliases: -c, --column]
-  -t, --indent-width <INDENT_WIDTH>  Number of spaces per indentation level [default: 2] [alias: --tab-width]
-      --line-ending <LINE_ENDING>    Line-ending policy for formatted source output [default: preserve] [possible values: lf, crlf, preserve]
-      --no-reorder-import-items      Disable alphabetical reordering of import items
-      --wrap-text[=<WRAP_TEXT>]      Text wrapping mode: none (default), fill (wrap to line width), sentence (one per line), or fill-sentence (both) [default: none] [possible values: none, fill, sentence, fill-sentence]
+  -l, --line-width <LINE_WIDTH>
+          Maximum width of each line [default: 80] [aliases: -c, --column]
+  -t, --indent-width <INDENT_WIDTH>
+          Number of spaces per indentation level [default: 2] [alias: --tab-width]
+      --line-ending <LINE_ENDING>
+          Line-ending policy for formatted source output [default: preserve] [possible values: lf, crlf, preserve]
+      --no-reorder-import-items
+          Disable alphabetical reordering of import items
+      --wrap-text[=<WRAP_TEXT>]
+          Text wrapping mode: none (default), fill (wrap to line width), sentence (one per line), or fill-sentence (both) [default: none] [possible values: none, fill, sentence, fill-sentence]
+      --math-formatting <MATH_FORMATTING>
+          Math formatting policy: full (default), unaligned, or preserve [default: full] [possible values: full, unaligned, preserve]
 
 Debug Options:
   -a, --ast         Print the AST of the input file

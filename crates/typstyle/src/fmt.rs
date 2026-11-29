@@ -14,13 +14,13 @@ use anyhow::{Context, Result, bail};
 use itertools::Itertools;
 use log::{debug, error, info, warn};
 use typst_syntax::Source;
-use typstyle_core::{Config, LineEnding, Typstyle, WrapMode, format_ast};
+use typstyle_core::{Config, LineEnding, MathFormatting, Typstyle, WrapMode, format_ast};
 use walkdir::{DirEntry, WalkDir};
 
 pub use self::range::LineRange;
 use crate::{
     ExitStatus,
-    cli::{CliArguments, LineEndingMode, StyleArgs, WrapTextMode},
+    cli::{CliArguments, LineEndingMode, MathFormattingMode, StyleArgs, WrapTextMode},
     diff::SourceDiff,
     fs,
 };
@@ -66,6 +66,11 @@ impl StyleArgs {
                 WrapTextMode::Fill => WrapMode::Fill,
                 WrapTextMode::Sentence => WrapMode::Sentence,
                 WrapTextMode::FillSentence => WrapMode::FillSentence,
+            },
+            math_formatting: match self.math_formatting {
+                MathFormattingMode::Full => MathFormatting::Full,
+                MathFormattingMode::Unaligned => MathFormatting::Unaligned,
+                MathFormattingMode::Preserve => MathFormatting::Preserve,
             },
             ..Default::default()
         }

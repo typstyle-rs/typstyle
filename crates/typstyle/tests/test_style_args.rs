@@ -157,3 +157,22 @@ fn test_wrap_text_rejects_invalid_value() {
     For more information, try '--help'.
     ");
 }
+
+#[test]
+fn test_math_formatting_flag() {
+    let space = Workspace::new();
+
+    typstyle_cmd_snapshot!(
+        space.cli().args(["--math-formatting=unaligned"]).pass_stdin("$ a&=b \\\nc&=dd $\n"),
+        @r"
+    success: true
+    exit_code: 0
+    ----- stdout -----
+    $
+      a&=b \
+      c&=dd
+    $
+
+    ----- stderr -----
+    ");
+}

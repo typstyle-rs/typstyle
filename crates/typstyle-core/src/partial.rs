@@ -107,6 +107,7 @@ impl Typstyle {
                 get_node_cover_range(&source, selection_range.clone()).ok_or(Error::SyntaxError)?;
         }
         // Keep enclosing nodes with the same boundaries, including the document root.
+        let inner_node = node.clone();
         while let Some(parent) = node
             .parent()
             .filter(|parent| parent.range() == selection_range)
@@ -115,6 +116,21 @@ impl Typstyle {
         }
         if node.diagnosis().errors {
             return Err(Error::SyntaxError);
+        }
+        // Under preserved math, an equation is one unit: text inside it has no
+        // partial formatting, and selecting an exact equation produces no text
+        // edit (unless the selection covers the whole document, which still adds
+        // a trailing newline). Check `inner_node` so single-child `Markup`/`Code`
+        // wrappers with the same range do not hide an exact equation.
+        if self.config.math_formatting.preserves_body()
+            && node.parent().is_some()
+            && selection_in_equation(
+                &inner_node,
+                &selection_range,
+                matches!(output, RangeOutput::Text),
+            )
+        {
+            return Ok(RangeResult::empty(selection_range.start));
         }
         if node.kind() == SyntaxKind::Space {
             return Ok(RangeResult::empty(selection_range.start));
@@ -153,7 +169,7 @@ impl Typstyle {
             return Ok(RangeResult::empty(selection_range.start));
         }
 
-        attrs.compute_for_subtree(&node);
+        attrs.compute_for_subtree(&node, &self.config);
         let printer = PrettyPrinter::new(config, attrs);
         let doc = if disabled {
             printer.verbatim_text(&source.text()[node_range.clone()])
@@ -225,6 +241,27 @@ fn refine_node_range(node: LinkedNode, range: Range<usize>) -> Option<(SyntaxNod
         }
         _ => Some((node.get().clone(), node.range())),
     }
+}
+
+/// Returns whether the selected range lies strictly inside an equation, or covers
+/// an exact equation when `include_exact` is `true`.
+fn selection_in_equation(node: &LinkedNode, range: &Range<usize>, include_exact: bool) -> bool {
+    let mut current = Some(node);
+    while let Some(node) = current {
+        if node.kind() == SyntaxKind::Equation {
+            let node_range = node.range();
+            if node_range.start <= range.start
+                && range.end <= node_range.end
+                && (include_exact || node_range != *range)
+            {
+                return true;
+            }
+            // Keep walking past an exact inner equation so selections like
+            // `$ b $` inside `$ a + #[ $ b $ ] $` still match the outer one.
+        }
+        current = node.parent();
+    }
+    false
 }
 
 /// Get the range of the string obtained from trimming in the original string.

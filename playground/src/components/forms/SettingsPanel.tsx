@@ -17,6 +17,7 @@ export function SettingsPanel({
   const collapseMarkupSpacesId = useId();
   const reorderImportItemsId = useId();
   const wrapModeId = useId();
+  const mathFormattingId = useId();
 
   const lineWidthValues = [0, 20, 40, 60, 80, 100, 120];
 
@@ -167,6 +168,25 @@ export function SettingsPanel({
           <option value="fill">Fill</option>
           <option value="sentence">Sentence</option>
           <option value="fill-sentence">Fill + Sentence</option>
+        </select>
+      </div>
+
+      <div className="flex items-center justify-between w-full">
+        <label htmlFor={mathFormattingId}>Math Formatting:</label>
+        <select
+          id={mathFormattingId}
+          className="select"
+          value={formatOptions.mathFormatting}
+          onChange={(e) =>
+            setFormatOptions((prev) => ({
+              ...prev,
+              mathFormatting: e.target.value as FormatOptions["mathFormatting"],
+            }))
+          }
+        >
+          <option value="full">Full</option>
+          <option value="unaligned">Unaligned</option>
+          <option value="preserve">Preserve</option>
         </select>
       </div>
 

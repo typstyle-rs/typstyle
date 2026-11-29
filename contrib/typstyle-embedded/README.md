@@ -51,10 +51,12 @@ This follows the defaults of the Rust struct. The fields and values are subject 
   collapse_markup_spaces: false,
   reorder_import_items: true,
   wrap_mode: "none",
+  math_formatting: "full",
 )
 ```
 
 `wrap_mode` accepts `"none"`, `"fill"`, `"sentence"`, or `"fill-sentence"`.
+`math_formatting` accepts `"full"`, `"unaligned"`, or `"preserve"`.
 
 ## Error Handling
 
