@@ -21,7 +21,7 @@ mod utils;
 
 pub use attr::AttrStore;
 pub use config::{Config, LineEnding, Options, PartialConfig, PartialOptions, WrapMode};
-pub use option::{ConfigError, OptionKind, OptionSpec, OptionsError};
+pub use option::{ConfigError, OptionsError};
 use pretty::{PrettyPrinter, prelude::*};
 use thiserror::Error;
 use typst_syntax::{Source, SyntaxNode};

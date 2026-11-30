@@ -65,7 +65,7 @@ cargo xtask generate-options
 This deterministically writes:
 
 - `crates/typstyle-core/src/config/generated.rs` — `Options`, `PartialOptions`, option
-  enums, defaults, merging, and `OptionSpec` metadata.
+  enums, defaults, and merging.
 - `crates/typstyle/src/generated_args.rs` — the `clap` argument struct and conversion into
   `PartialOptions`.
 - `packages/options/generated/types.ts` — resolved and partial TypeScript types.

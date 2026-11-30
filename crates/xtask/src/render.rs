@@ -30,10 +30,6 @@ pub(crate) fn render_core(model: &Model) -> Result<String> {
             }
         }
     });
-    let specs = model
-        .options
-        .iter()
-        .map(|option| render_option_spec(option, model));
     let option_enums = model.enums.iter().map(render_option_enum);
 
     let tokens = quote! {
@@ -78,11 +74,6 @@ pub(crate) fn render_core(model: &Model) -> Result<String> {
         }
 
         impl Options {
-            /// Option metadata in declaration order, used to generate bindings and docs.
-            pub const OPTION_SPECS: &'static [crate::option::OptionSpec] = &[
-                #(#specs),*
-            ];
-
             /// Applies explicit overrides and validates the result.
             pub fn apply(
                 self,
@@ -152,45 +143,6 @@ fn render_partial_field(option: &OptionModel) -> TokenStream {
     }
 }
 
-fn render_option_spec(option: &OptionModel, model: &Model) -> TokenStream {
-    let key = &option.name;
-    let label = &option.label;
-    let description = option.description.trim();
-    let kind = spec_kind(option.kind);
-    let choices = match option.kind {
-        TypeKind::Enum(_) => {
-            let values = option
-                .choices(model)
-                .iter()
-                .map(|variant| &variant.value)
-                .collect::<Vec<_>>();
-            quote!(&[#(#values),*])
-        }
-        _ => quote!(&[]),
-    };
-    let group = &option.group;
-    let widget = &option.widget;
-    let type_name = match option.kind {
-        TypeKind::Enum(index) => model.enum_model(index).name.clone(),
-        _ => String::new(),
-    };
-    let order = Literal::usize_unsuffixed(option.order);
-
-    quote! {
-        crate::option::OptionSpec {
-            key: #key,
-            label: #label,
-            description: #description,
-            kind: #kind,
-            choices: #choices,
-            group: #group,
-            widget: Some(#widget),
-            type_name: #type_name,
-            order: #order,
-        }
-    }
-}
-
 fn render_option_enum(enum_model: &EnumModel) -> TokenStream {
     let name = rust_ident(&enum_model.name);
     let values = enum_model
@@ -214,16 +166,6 @@ fn render_option_enum(enum_model: &EnumModel) -> TokenStream {
                 }
             }
         }
-    }
-}
-
-fn spec_kind(kind: TypeKind) -> TokenStream {
-    match kind {
-        TypeKind::Boolean => quote!(crate::option::OptionKind::Boolean),
-        TypeKind::Integer => quote!(crate::option::OptionKind::Integer),
-        TypeKind::Float => quote!(crate::option::OptionKind::Float),
-        TypeKind::String => quote!(crate::option::OptionKind::String),
-        TypeKind::Enum(_) => quote!(crate::option::OptionKind::Enum),
     }
 }
 

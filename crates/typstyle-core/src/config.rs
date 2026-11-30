@@ -141,26 +141,6 @@ mod tests {
         assert!(!resolved.reorder_import_items);
     }
 
-    #[test]
-    fn option_specs_cover_every_declared_field() {
-        let keys = Options::OPTION_SPECS
-            .iter()
-            .map(|spec| spec.key)
-            .collect::<Vec<_>>();
-        assert_eq!(
-            keys,
-            [
-                "tab_spaces",
-                "max_width",
-                "blank_lines_upper_bound",
-                "collapse_markup_spaces",
-                "reorder_import_items",
-                "line_ending",
-                "wrap_mode",
-            ]
-        );
-    }
-
     #[cfg(feature = "serde")]
     #[test]
     fn wrap_mode_serde_round_trips_through_kebab_case() {
