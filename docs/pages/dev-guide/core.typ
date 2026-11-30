@@ -81,6 +81,12 @@ The PR report compares the base and proposed merge. Criterion uses the `bench`
 profile; sizes come from the debug-stripped release binary (`cargo bloat
 --release` plus `strip --strip-debug`) in the benchmark job.
 
+The same PR comment includes a binary-size comparison from `cargo bloat
+--release` on the base and PR revisions, using the debug-stripped executable
+size. It summarizes the executable, total `.text`, and `typstyle-core` `.text`
+sizes with a crate-delta chart and comparison table; rendering lives in
+`.github/scripts/generate-benchmark-report.nu`.
+
 Using #link("https://github.com/bheisler/criterion.rs")[Criterion.rs]:
 
 ```bash
