@@ -55,7 +55,7 @@ pub(super) trait Format<'a>: AstNode<'a> + Copy {
 ///
 /// It holds the style [`Config`], the [`AttrStore`] for format-disabled regions, and the
 /// document [`Arena`] that all produced documents are allocated in.
-pub struct PrettyPrinter<'a> {
+pub(crate) struct PrettyPrinter<'a> {
     config: Config,
     attr_store: AttrStore,
     arena: Arena<'a>,
@@ -72,11 +72,6 @@ impl<'a> PrettyPrinter<'a> {
             attr_store,
             arena: Arena::new(),
         }
-    }
-
-    /// Returns the style configuration of this printer.
-    pub fn config(&self) -> &Config {
-        &self.config
     }
 
     /// Builds the render options for rendering documents produced by this printer.
@@ -187,24 +182,25 @@ impl<'a> PrettyPrinter<'a> {
         self.arena.text(node.leaf_text().as_str())
     }
 
-    /// Converts a root syntax node into a document, starting from the given [`Mode`].
+    /// Emits a fixed keyword, such as `none` or `break`, as plain text.
+    pub(super) fn literal(&'a self, literal: &'a str) -> ArenaDoc<'a> {
+        self.arena.text(literal)
+    }
+
+    /// Converts top-level markup, forcing a trailing line break at the document end.
+    pub(crate) fn document(&'a self, ctx: Context, markup: Markup<'a>) -> ArenaDoc<'a> {
+        self.markup_with_scope(ctx, markup, MarkupScope::Document)
+    }
+
+    /// Converts a root syntax node into a document, starting from the given [`Mode`], with an
+    /// explicit [`MarkupScope`] for the top-level markup.
     ///
     /// The node is dispatched by its kind: it must be a [`Markup`], [`Code`], [`Expr`],
     /// or [`Pattern`]. Returns [`Error::SyntaxError`] if it is none of these.
-    pub fn try_convert_with_mode(
-        &'a self,
-        node: &'a SyntaxNode,
-        mode: Mode,
-    ) -> Result<ArenaDoc<'a>, Error> {
-        self.try_convert_with_scope(node, mode, MarkupScope::Document)
-    }
-
-    /// Like [`Self::try_convert_with_mode`], but with an explicit [`MarkupScope`] for
-    /// the top-level markup.
     ///
     /// Partial formatting uses [`MarkupScope::Fragment`] to format a selection within
     /// markup while retaining its own whitespace boundaries.
-    pub(crate) fn try_convert_with_scope(
+    pub(crate) fn document_fragment(
         &'a self,
         node: &'a SyntaxNode,
         mode: Mode,
@@ -223,19 +219,6 @@ impl<'a> PrettyPrinter<'a> {
             return Err(Error::SyntaxError);
         };
         Ok(doc)
-    }
-
-    /// Converts an expression, checking first whether its formatting is disabled.
-    ///
-    /// Disabled expressions (e.g., marked by `@typstyle off`) are converted verbatim;
-    /// otherwise they are dispatched by kind.
-    pub fn convert_expr(&'a self, ctx: Context, expr: Expr<'a>) -> ArenaDoc<'a> {
-        expr.format(self, ctx)
-    }
-
-    /// Emits a fixed keyword, such as `none` or `break`, as plain text.
-    pub(super) fn literal(&'a self, literal: &'a str) -> ArenaDoc<'a> {
-        self.arena.text(literal)
     }
 }
 

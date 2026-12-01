@@ -92,6 +92,40 @@ impl<'a> Format<'a> for Math<'a> {
     }
 }
 
+impl<'a> PrettyPrinter<'a> {
+    /// Converts a sequence of math children, switching to [`Mode::Code`] after a `#`.
+    ///
+    /// Spaces and comments are converted as usual; any other node (e.g., delimiters) is
+    /// emitted verbatim.
+    pub(super) fn math_children(
+        &'a self,
+        ctx: Context,
+        math_children: impl Iterator<Item = &'a SyntaxNode>,
+    ) -> ArenaDoc<'a> {
+        let mut doc = self.arena.nil();
+        let mut peek_hash = false;
+        for node in math_children {
+            let at_hash = peek_hash;
+            peek_hash = false;
+            if let Some(expr) = node.cast::<Expr>() {
+                let ctx = ctx.with_mode_if(Mode::Code, at_hash);
+                doc += expr.format(self, ctx);
+            } else if let Some(space) = node.cast::<Space>() {
+                doc += space.format(self, ctx);
+            } else if node.kind() == SyntaxKind::Hash {
+                doc += "#";
+                peek_hash = true;
+            } else if node.kind().is_comment() {
+                doc += self.comment(node);
+            } else {
+                // may be LeftParen, RightParen
+                doc += self.trivia(node);
+            }
+        }
+        doc
+    }
+}
+
 impl<'a> Format<'a> for MathDelimited<'a> {
     /// Converts a math group enclosed in delimiters, such as `( ... )`.
     ///
@@ -212,39 +246,5 @@ impl<'a> Format<'a> for MathRoot<'a> {
                 FlowItem::tight(p.trivia(node))
             }
         })
-    }
-}
-
-impl<'a> PrettyPrinter<'a> {
-    /// Converts a sequence of math children, switching to [`Mode::Code`] after a `#`.
-    ///
-    /// Spaces and comments are converted as usual; any other node (e.g., delimiters) is
-    /// emitted verbatim.
-    pub(super) fn math_children(
-        &'a self,
-        ctx: Context,
-        math_children: impl Iterator<Item = &'a SyntaxNode>,
-    ) -> ArenaDoc<'a> {
-        let mut doc = self.arena.nil();
-        let mut peek_hash = false;
-        for node in math_children {
-            let at_hash = peek_hash;
-            peek_hash = false;
-            if let Some(expr) = node.cast::<Expr>() {
-                let ctx = ctx.with_mode_if(Mode::Code, at_hash);
-                doc += expr.format(self, ctx);
-            } else if let Some(space) = node.cast::<Space>() {
-                doc += space.format(self, ctx);
-            } else if node.kind() == SyntaxKind::Hash {
-                doc += "#";
-                peek_hash = true;
-            } else if node.kind().is_comment() {
-                doc += self.comment(node);
-            } else {
-                // may be LeftParen, RightParen
-                doc += self.trivia(node);
-            }
-        }
-        doc
     }
 }

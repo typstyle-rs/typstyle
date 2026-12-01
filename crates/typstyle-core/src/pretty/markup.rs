@@ -177,11 +177,6 @@ impl<'a> Format<'a> for TermItem<'a> {
 }
 
 impl<'a> PrettyPrinter<'a> {
-    /// Converts top-level markup, forcing a trailing line break at the document end.
-    pub fn convert_markup(&'a self, ctx: Context, markup: Markup<'a>) -> ArenaDoc<'a> {
-        self.markup_with_scope(ctx, markup, MarkupScope::Document)
-    }
-
     /// Converts strong emphasis `*...*`.
     ///
     /// For a transparent inline wrapper, `segmentation` is the enclosing sentence plan, so

@@ -104,7 +104,7 @@ impl<'a> Formatter<'a> {
             return Err(Error::SyntaxError);
         }
         let markup = root.cast().unwrap();
-        let doc = self.printer.convert_markup(Default::default(), markup);
+        let doc = self.printer.document(Default::default(), markup);
         Ok(doc)
     }
 }

@@ -94,10 +94,3 @@ impl<'a> Format<'a> for DestructuringItem<'a> {
         }
     }
 }
-
-impl<'a> PrettyPrinter<'a> {
-    /// Converts a pattern, checking first whether its formatting is disabled.
-    pub fn convert_pattern(&'a self, ctx: Context, pattern: Pattern<'a>) -> ArenaDoc<'a> {
-        pattern.format(self, ctx)
-    }
-}

@@ -86,7 +86,7 @@ impl<'a> PrettyPrinter<'a> {
                     // checked before the `Expr` branch because `Linebreak` casts to `Expr`.
                     self.arena.space() + self.trivia(node)
                 } else if let Some(expr) = node.cast::<Expr>() {
-                    self.convert_wrapped_expr(ctx, expr, segmentation)
+                    self.expr_wrapped(ctx, expr, segmentation)
                 } else if node.kind().is_comment() {
                     self.comment(node)
                 } else {
@@ -120,7 +120,7 @@ impl<'a> PrettyPrinter<'a> {
 
     /// Converts a markup expression, sharing the sentence plan with transparent inline
     /// wrappers so a wrapper's end does not become an artificial sentence boundary.
-    fn convert_wrapped_expr(
+    fn expr_wrapped(
         &'a self,
         ctx: Context,
         expr: Expr<'a>,

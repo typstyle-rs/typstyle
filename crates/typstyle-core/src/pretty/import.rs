@@ -83,44 +83,6 @@ impl<'a> Format<'a> for ModuleImport<'a> {
     }
 }
 
-impl<'a> Format<'a> for ImportItemPath<'a> {
-    fn format(self, p: &'a PrettyPrinter<'a>, ctx: Context) -> ArenaDoc<'a> {
-        p.format_checked(ctx, self)
-    }
-
-    /// Converts an import item path, `a.b.c`.
-    fn format_unchecked(self, p: &'a PrettyPrinter<'a>, ctx: Context) -> ArenaDoc<'a> {
-        p.flow(ctx, self.to_untyped(), |_ctx, child| {
-            if child.kind() == SyntaxKind::Dot {
-                FlowItem::tight(p.arena.text("."))
-            } else if let Some(ident) = child.cast::<Ident>() {
-                FlowItem::tight(p.trivia(ident.to_untyped()))
-            } else {
-                FlowItem::none()
-            }
-        })
-    }
-}
-
-impl<'a> Format<'a> for RenamedImportItem<'a> {
-    fn format(self, p: &'a PrettyPrinter<'a>, ctx: Context) -> ArenaDoc<'a> {
-        p.format_checked(ctx, self)
-    }
-
-    /// Converts a renamed import item, `path as new_name`.
-    fn format_unchecked(self, p: &'a PrettyPrinter<'a>, ctx: Context) -> ArenaDoc<'a> {
-        p.flow(ctx, self.to_untyped(), |ctx, child| {
-            if let Some(path) = child.cast::<ImportItemPath>() {
-                FlowItem::spaced(path.format_unchecked(p, ctx))
-            } else if let Some(ident) = child.cast::<Ident>() {
-                FlowItem::spaced(ident.format(p, ctx))
-            } else {
-                FlowItem::none()
-            }
-        })
-    }
-}
-
 impl<'a> PrettyPrinter<'a> {
     /// Converts the import items after the colon as a list, sorted when configured.
     fn import_items(
@@ -160,6 +122,44 @@ impl<'a> PrettyPrinter<'a> {
                 soft_break: true,
                 ..Default::default()
             })
+    }
+}
+
+impl<'a> Format<'a> for ImportItemPath<'a> {
+    fn format(self, p: &'a PrettyPrinter<'a>, ctx: Context) -> ArenaDoc<'a> {
+        p.format_checked(ctx, self)
+    }
+
+    /// Converts an import item path, `a.b.c`.
+    fn format_unchecked(self, p: &'a PrettyPrinter<'a>, ctx: Context) -> ArenaDoc<'a> {
+        p.flow(ctx, self.to_untyped(), |_ctx, child| {
+            if child.kind() == SyntaxKind::Dot {
+                FlowItem::tight(p.arena.text("."))
+            } else if let Some(ident) = child.cast::<Ident>() {
+                FlowItem::tight(p.trivia(ident.to_untyped()))
+            } else {
+                FlowItem::none()
+            }
+        })
+    }
+}
+
+impl<'a> Format<'a> for RenamedImportItem<'a> {
+    fn format(self, p: &'a PrettyPrinter<'a>, ctx: Context) -> ArenaDoc<'a> {
+        p.format_checked(ctx, self)
+    }
+
+    /// Converts a renamed import item, `path as new_name`.
+    fn format_unchecked(self, p: &'a PrettyPrinter<'a>, ctx: Context) -> ArenaDoc<'a> {
+        p.flow(ctx, self.to_untyped(), |ctx, child| {
+            if let Some(path) = child.cast::<ImportItemPath>() {
+                FlowItem::spaced(path.format_unchecked(p, ctx))
+            } else if let Some(ident) = child.cast::<Ident>() {
+                FlowItem::spaced(ident.format(p, ctx))
+            } else {
+                FlowItem::none()
+            }
+        })
     }
 }
 
