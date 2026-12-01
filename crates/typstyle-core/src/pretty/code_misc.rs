@@ -3,96 +3,94 @@
 
 use typst_syntax::ast::*;
 
-use super::{Context, PrettyPrinter, prelude::*};
+use super::{Context, Format, PrettyPrinter, prelude::*};
 
-impl<'a> PrettyPrinter<'a> {
-    /// Converts an identifier as is.
-    pub(super) fn convert_ident(&'a self, ident: Ident<'a>) -> ArenaDoc<'a> {
-        self.convert_trivia(ident)
+impl<'a> Format<'a> for Ident<'a> {
+    fn format_unchecked(self, p: &'a PrettyPrinter<'a>, _ctx: Context) -> ArenaDoc<'a> {
+        p.trivia(self.to_untyped())
+    }
+}
+
+impl<'a> Format<'a> for ArrayItem<'a> {
+    fn format(self, p: &'a PrettyPrinter<'a>, ctx: Context) -> ArenaDoc<'a> {
+        p.format_checked(ctx, self)
     }
 
-    /// Converts an array item, checking first whether its formatting is disabled.
-    pub(super) fn convert_array_item(
-        &'a self,
-        ctx: Context,
-        array_item: ArrayItem<'a>,
-    ) -> ArenaDoc<'a> {
-        if let Some(res) = self.check_disabled(array_item.to_untyped()) {
-            return res;
-        }
-        match array_item {
-            ArrayItem::Pos(p) => self.convert_expr(ctx, p),
-            ArrayItem::Spread(s) => self.convert_spread(ctx, s),
+    fn format_unchecked(self, p: &'a PrettyPrinter<'a>, ctx: Context) -> ArenaDoc<'a> {
+        match self {
+            ArrayItem::Pos(v) => v.format_unchecked(p, ctx),
+            ArrayItem::Spread(v) => v.format_unchecked(p, ctx),
         }
     }
+}
 
-    /// Converts a dict item, checking first whether its formatting is disabled.
-    pub(super) fn convert_dict_item(
-        &'a self,
-        ctx: Context,
-        dict_item: DictItem<'a>,
-    ) -> ArenaDoc<'a> {
-        if let Some(res) = self.check_disabled(dict_item.to_untyped()) {
-            return res;
-        }
-        match dict_item {
-            DictItem::Named(n) => self.convert_named(ctx, n),
-            DictItem::Keyed(k) => self.convert_keyed(ctx, k),
-            DictItem::Spread(s) => self.convert_spread(ctx, s),
-        }
+impl<'a> Format<'a> for DictItem<'a> {
+    fn format(self, p: &'a PrettyPrinter<'a>, ctx: Context) -> ArenaDoc<'a> {
+        p.format_checked(ctx, self)
     }
 
-    /// Converts a call or content argument, checking first whether its formatting is
-    /// disabled.
-    pub(super) fn convert_arg(&'a self, ctx: Context, arg: Arg<'a>) -> ArenaDoc<'a> {
-        if let Some(res) = self.check_disabled(arg.to_untyped()) {
-            return res;
-        }
-        match arg {
-            Arg::Pos(p) => self.convert_expr(ctx, p),
-            Arg::Named(n) => self.convert_named(ctx, n),
-            Arg::Spread(s) => self.convert_spread(ctx, s),
+    fn format_unchecked(self, p: &'a PrettyPrinter<'a>, ctx: Context) -> ArenaDoc<'a> {
+        match self {
+            DictItem::Named(v) => v.format_unchecked(p, ctx),
+            DictItem::Keyed(v) => v.format_unchecked(p, ctx),
+            DictItem::Spread(v) => v.format_unchecked(p, ctx),
         }
     }
+}
 
-    /// Converts a parameter, checking first whether its formatting is disabled.
-    pub(super) fn convert_param(&'a self, ctx: Context, param: Param<'a>) -> ArenaDoc<'a> {
-        if let Some(res) = self.check_disabled(param.to_untyped()) {
-            return res;
-        }
-        match param {
-            Param::Pos(p) => self.convert_pattern(ctx, p),
-            Param::Named(n) => self.convert_named(ctx, n),
-            Param::Spread(s) => self.convert_spread(ctx, s),
-        }
+impl<'a> Format<'a> for Arg<'a> {
+    fn format(self, p: &'a PrettyPrinter<'a>, ctx: Context) -> ArenaDoc<'a> {
+        p.format_checked(ctx, self)
     }
 
-    /// Converts a pattern, checking first whether its formatting is disabled.
-    pub fn convert_pattern(&'a self, ctx: Context, pattern: Pattern<'a>) -> ArenaDoc<'a> {
-        if let Some(res) = self.check_disabled(pattern.to_untyped()) {
-            return res;
-        }
-        match pattern {
-            Pattern::Normal(n) => self.convert_expr(ctx, n),
-            Pattern::Placeholder(_) => self.convert_literal("_"),
-            Pattern::Destructuring(d) => self.convert_destructuring(ctx, d),
-            Pattern::Parenthesized(p) => self.convert_parenthesized(ctx, p),
+    fn format_unchecked(self, p: &'a PrettyPrinter<'a>, ctx: Context) -> ArenaDoc<'a> {
+        match self {
+            Arg::Pos(v) => v.format_unchecked(p, ctx),
+            Arg::Named(v) => v.format_unchecked(p, ctx),
+            Arg::Spread(v) => v.format_unchecked(p, ctx),
         }
     }
+}
 
-    /// Converts a destructuring item, checking first whether its formatting is disabled.
-    pub(super) fn convert_destructuring_item(
-        &'a self,
-        ctx: Context,
-        destructuring_item: DestructuringItem<'a>,
-    ) -> ArenaDoc<'a> {
-        if let Some(res) = self.check_disabled(destructuring_item.to_untyped()) {
-            return res;
+impl<'a> Format<'a> for Param<'a> {
+    fn format(self, p: &'a PrettyPrinter<'a>, ctx: Context) -> ArenaDoc<'a> {
+        p.format_checked(ctx, self)
+    }
+
+    fn format_unchecked(self, p: &'a PrettyPrinter<'a>, ctx: Context) -> ArenaDoc<'a> {
+        match self {
+            Param::Pos(v) => v.format_unchecked(p, ctx),
+            Param::Named(v) => v.format_unchecked(p, ctx),
+            Param::Spread(v) => v.format_unchecked(p, ctx),
         }
-        match destructuring_item {
-            DestructuringItem::Spread(s) => self.convert_spread(ctx, s),
-            DestructuringItem::Named(n) => self.convert_named(ctx, n),
-            DestructuringItem::Pattern(p) => self.convert_pattern(ctx, p),
+    }
+}
+
+impl<'a> Format<'a> for Pattern<'a> {
+    fn format(self, p: &'a PrettyPrinter<'a>, ctx: Context) -> ArenaDoc<'a> {
+        p.format_checked(ctx, self)
+    }
+
+    fn format_unchecked(self, p: &'a PrettyPrinter<'a>, ctx: Context) -> ArenaDoc<'a> {
+        match self {
+            Pattern::Normal(v) => v.format_unchecked(p, ctx),
+            Pattern::Placeholder(_) => p.literal("_"),
+            Pattern::Destructuring(v) => v.format_unchecked(p, ctx),
+            Pattern::Parenthesized(v) => v.format_unchecked(p, ctx),
+        }
+    }
+}
+
+impl<'a> Format<'a> for DestructuringItem<'a> {
+    fn format(self, p: &'a PrettyPrinter<'a>, ctx: Context) -> ArenaDoc<'a> {
+        p.format_checked(ctx, self)
+    }
+
+    fn format_unchecked(self, p: &'a PrettyPrinter<'a>, ctx: Context) -> ArenaDoc<'a> {
+        match self {
+            DestructuringItem::Spread(v) => v.format_unchecked(p, ctx),
+            DestructuringItem::Named(v) => v.format_unchecked(p, ctx),
+            DestructuringItem::Pattern(v) => v.format_unchecked(p, ctx),
         }
     }
 }

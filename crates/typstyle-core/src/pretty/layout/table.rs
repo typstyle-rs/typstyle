@@ -88,13 +88,14 @@ impl<'a> TableCollector<'a> {
     /// Flushes the pending cells into a row joined by commas and optional line breaks.
     fn flush_cells(&mut self) {
         if !self.current_row_cells.is_empty() {
+            let sep = (self.arena.text(",") + self.arena.line()).into_ref();
             self.rows.push(Row::Cells {
                 doc: self.arena.intersperse(
                     std::mem::replace(
                         &mut self.current_row_cells,
                         Vec::with_capacity(self.columns.max(2)),
                     ),
-                    self.arena.text(",") + self.arena.line(),
+                    sep,
                 ),
                 auto_break: self.columns > 1,
             });
@@ -137,7 +138,7 @@ impl<'a> TableCollector<'a> {
                 Row::Comment(doc) => doc,
                 Row::Linebreak => self.arena.nil(),
             }),
-            self.arena.hard_line(),
+            hard_line(),
         )
     }
 }

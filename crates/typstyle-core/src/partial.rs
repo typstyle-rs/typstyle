@@ -156,9 +156,9 @@ impl Typstyle {
         attrs.compute_for_subtree(&node);
         let printer = PrettyPrinter::new(config, attrs);
         let doc = if disabled {
-            printer.convert_verbatim_text(&source.text()[node_range.clone()])
+            printer.verbatim_text(&source.text()[node_range.clone()])
         } else {
-            printer.try_convert_with_scope(&node, mode, markup_scope)?
+            printer.document_fragment(&node, mode, markup_scope)?
         };
 
         // Infer indent from context.

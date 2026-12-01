@@ -4,40 +4,27 @@ use itertools::Itertools;
 use typst_syntax::{SyntaxKind, SyntaxNode, ast::*};
 
 use super::{
-    Context,
+    Context, Format,
     layout::chain::{ChainStyle, ChainStylist, iterate_deep_nodes},
     prelude::*,
     util::has_comment_children,
 };
 use crate::PrettyPrinter;
 
-impl<'a> PrettyPrinter<'a> {
+impl<'a> Format<'a> for FieldAccess<'a> {
     /// Converts a field access, as a dot chain if possible.
-    pub(super) fn convert_field_access(
-        &'a self,
-        ctx: Context,
-        field_access: FieldAccess<'a>,
-    ) -> ArenaDoc<'a> {
-        if let Some(res) = self.try_convert_dot_chain(ctx, field_access.to_untyped()) {
+    fn format_unchecked(self, p: &'a PrettyPrinter<'a>, ctx: Context) -> ArenaDoc<'a> {
+        if let Some(res) = p.try_dot_chain(ctx, self.to_untyped()) {
             return res;
         }
-        self.convert_field_access_plain(ctx, field_access)
-    }
-
-    /// Converts a field access as `target.field`, without chain handling.
-    fn convert_field_access_plain(
-        &'a self,
-        ctx: Context,
-        field_access: FieldAccess<'a>,
-    ) -> ArenaDoc<'a> {
         // Comments within field access are not allowed outside code mode
-        self.convert_expr(ctx, field_access.target())
-            + self.arena.text(".")
-            + self.convert_ident(field_access.field())
+        self.target().format(p, ctx) + "." + self.field().format(p, ctx)
     }
+}
 
+impl<'a> PrettyPrinter<'a> {
     /// Convert the node as dot chain, if in code, or in markup with at least two FieldAccess and one FuncCall.
-    pub(super) fn try_convert_dot_chain(
+    pub(super) fn try_dot_chain(
         &'a self,
         ctx: Context,
         node: &'a SyntaxNode,
@@ -62,16 +49,14 @@ impl<'a> PrettyPrinter<'a> {
         if dot_num > 1
             && call_num == 1
             && !has_comment
-            && let Some(res) = self.try_convert_dot_chain_plain(ctx, chain)
+            && let Some(res) = self.try_dot_chain_plain(ctx, chain)
         {
             return Some(res);
         }
         if ctx.mode.is_markup() && dot_num > 1 && call_num > 0 {
-            return Some(
-                self.parenthesize_if_necessary(ctx, |ctx| self.convert_dot_chain(ctx, node)),
-            );
+            return Some(self.parenthesize_if_necessary(ctx, |ctx| self.dot_chain(ctx, node)));
         } else if ctx.mode.is_code() {
-            return Some(self.convert_dot_chain(ctx, node));
+            return Some(self.dot_chain(ctx, node));
         }
         None
     }
@@ -80,7 +65,7 @@ impl<'a> PrettyPrinter<'a> {
     ///
     /// Returns [`None`] if the chain is not a [`FuncCall`] rooted at an [`Ident`], or if
     /// the estimated chain width reaches [`crate::Config::chain_width`].
-    fn try_convert_dot_chain_plain(
+    fn try_dot_chain_plain(
         &'a self,
         ctx: Context,
         mut chain: Vec<&'a SyntaxNode>,
@@ -105,13 +90,13 @@ impl<'a> PrettyPrinter<'a> {
             return None;
         }
 
-        let mut doc = self.convert_ident(ident);
+        let mut doc = self.trivia(ident.to_untyped());
         for child in chain {
             if let Some(field_access) = child.cast::<FieldAccess>() {
-                doc += self.arena.text(".") + self.convert_ident(field_access.field());
+                doc += self.arena.text(".") + self.trivia(field_access.field().to_untyped());
             }
         }
-        doc += self.convert_args_of_func(ctx, func_call);
+        doc += self.func_args(ctx, func_call);
         Some(doc)
     }
 
@@ -119,7 +104,7 @@ impl<'a> PrettyPrinter<'a> {
     ///
     /// A chain with a single field access and no comments is kept on one line
     /// ([`ChainStyle::no_break_single`]).
-    fn convert_dot_chain(&'a self, ctx: Context, node: &'a SyntaxNode) -> ArenaDoc<'a> {
+    fn dot_chain(&'a self, ctx: Context, node: &'a SyntaxNode) -> ArenaDoc<'a> {
         ChainStylist::new(self)
             .process_resolved(
                 ctx,
@@ -132,13 +117,17 @@ impl<'a> PrettyPrinter<'a> {
                         None
                     }
                 },
-                |_ctx, child| child.cast().map(|ident| self.convert_ident(ident)),
+                |_ctx, child| {
+                    child
+                        .cast::<Ident>()
+                        .map(|ident| self.trivia(ident.to_untyped()))
+                },
                 |ctx, node| {
                     if let Some(func_call) = node.cast::<FuncCall>() {
                         // There is no comment allowed, so we can directly convert args.
-                        Some(self.convert_args_of_func(ctx, func_call))
+                        Some(self.func_args(ctx, func_call))
                     } else {
-                        node.cast().map(|expr| self.convert_expr(ctx, expr))
+                        node.cast::<Expr>().map(|expr| expr.format(self, ctx))
                     }
                 },
             )
@@ -151,7 +140,7 @@ impl<'a> PrettyPrinter<'a> {
     /// Converts a binary expression as a chain of its same-precedence operands.
     ///
     /// Operators are surrounded by spaces; the chain breaks across lines unless it fits.
-    pub(super) fn convert_binary_chain(&'a self, ctx: Context, binary: Binary<'a>) -> ArenaDoc<'a> {
+    pub(super) fn binary_chain(&'a self, ctx: Context, binary: Binary<'a>) -> ArenaDoc<'a> {
         let op = binary.op();
         let prec = op.precedence();
         ChainStylist::new(self)
@@ -169,8 +158,8 @@ impl<'a> PrettyPrinter<'a> {
                         BinOp::from_kind(child.kind()).map(|op| self.arena.text(op.as_str()))
                     }
                 },
-                |ctx, child| child.cast().map(|expr| self.convert_expr(ctx, expr)),
-                |ctx, node| node.cast().map(|expr| self.convert_expr(ctx, expr)),
+                |ctx, child| child.cast::<Expr>().map(|expr| expr.format(self, ctx)),
+                |ctx, node| node.cast::<Expr>().map(|expr| expr.format(self, ctx)),
             )
             .print_doc(ChainStyle {
                 space_around_op: true,

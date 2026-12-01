@@ -5,7 +5,7 @@ use std::collections::HashSet;
 use typst_syntax::{SyntaxKind, SyntaxNode, ast::*};
 
 use super::{
-    Context, PrettyPrinter,
+    Context, Format, PrettyPrinter,
     layout::{
         flow::FlowItem,
         list::{ListStyle, ListStylist},
@@ -14,14 +14,14 @@ use super::{
 };
 use crate::kind::SyntaxKindExt;
 
-impl<'a> PrettyPrinter<'a> {
+impl<'a> Format<'a> for ModuleImport<'a> {
     /// Converts a module import, `#import "source": items`.
     ///
     /// The source part is converted as a flow; the items, if any, are appended after a
     /// space.
-    pub(super) fn convert_import(&'a self, ctx: Context, import: ModuleImport<'a>) -> ArenaDoc<'a> {
+    fn format_unchecked(self, p: &'a PrettyPrinter<'a>, ctx: Context) -> ArenaDoc<'a> {
         // ImportItems are optional and may be wrapped in parentheses.
-        let nodes = import.to_untyped().children().as_slice();
+        let nodes = self.to_untyped().children().as_slice();
 
         // Find the index where import items start (either at a left parenthesis or directly as ImportItems).
         let divider_index = nodes
@@ -42,17 +42,17 @@ impl<'a> PrettyPrinter<'a> {
             };
 
         // Convert the prefix section.
-        let prefix_doc = self.convert_flow_like_iter(ctx, prefix_part, |ctx, child| {
+        let prefix_doc = p.flow_slice(ctx, prefix_part, |ctx, child| {
             match child.kind() {
-                SyntaxKind::Colon => FlowItem::tight_spaced(self.arena.text(":")),
-                SyntaxKind::Star => FlowItem::spaced(self.arena.text("*")), // wildcard import
+                SyntaxKind::Colon => FlowItem::tight_spaced(p.arena.text(":")),
+                SyntaxKind::Star => FlowItem::spaced(p.arena.text("*")), // wildcard import
                 _ => {
-                    if let Some(ident) = child.cast() {
+                    if let Some(ident) = child.cast::<Ident>() {
                         // new_name
-                        FlowItem::spaced(self.convert_ident(ident))
-                    } else if let Some(expr) = child.cast() {
+                        FlowItem::spaced(ident.format(p, ctx))
+                    } else if let Some(expr) = child.cast::<Expr>() {
                         // source
-                        FlowItem::spaced(self.convert_expr(ctx, expr))
+                        FlowItem::spaced(expr.format(p, ctx))
                     } else {
                         FlowItem::none()
                     }
@@ -78,12 +78,14 @@ impl<'a> PrettyPrinter<'a> {
             return prefix_doc;
         }
 
-        let import_items_doc = self.convert_import_items(ctx, import_items_nodes);
-        prefix_doc + self.arena.space() + import_items_doc
+        let import_items_doc = p.import_items(ctx, import_items_nodes);
+        prefix_doc + space() + import_items_doc
     }
+}
 
+impl<'a> PrettyPrinter<'a> {
     /// Converts the import items after the colon as a list, sorted when configured.
-    fn convert_import_items(
+    fn import_items(
         &'a self,
         ctx: Context,
         mut import_items_nodes: Vec<&'a SyntaxNode>,
@@ -101,16 +103,16 @@ impl<'a> PrettyPrinter<'a> {
         }
         // Note that `ImportItem` does not implement `AstNode`.
         ListStylist::new(self)
-            .process_iterable_impl(
+            .process_nodes_with(
                 ctx,
-                import_items_nodes.into_iter(),
-                |ctx, child| match child.kind() {
+                &import_items_nodes,
+                &mut |ctx, child| match child.kind() {
                     SyntaxKind::RenamedImportItem => child
-                        .cast()
-                        .map(|item| self.convert_import_item_renamed(ctx, item)),
+                        .cast::<RenamedImportItem>()
+                        .map(|item| item.format(self, ctx)),
                     SyntaxKind::ImportItemPath => child
-                        .cast()
-                        .map(|item| self.convert_import_item_path(ctx, item)),
+                        .cast::<ImportItemPath>()
+                        .map(|item| item.format(self, ctx)),
                     _ => Option::None,
                 },
             )
@@ -121,35 +123,39 @@ impl<'a> PrettyPrinter<'a> {
                 ..Default::default()
             })
     }
+}
+
+impl<'a> Format<'a> for ImportItemPath<'a> {
+    fn format(self, p: &'a PrettyPrinter<'a>, ctx: Context) -> ArenaDoc<'a> {
+        p.format_checked(ctx, self)
+    }
 
     /// Converts an import item path, `a.b.c`.
-    fn convert_import_item_path(
-        &'a self,
-        ctx: Context,
-        import_item_path: ImportItemPath<'a>,
-    ) -> ArenaDoc<'a> {
-        self.convert_flow_like(ctx, import_item_path.to_untyped(), |_ctx, child| {
+    fn format_unchecked(self, p: &'a PrettyPrinter<'a>, ctx: Context) -> ArenaDoc<'a> {
+        p.flow(ctx, self.to_untyped(), |_ctx, child| {
             if child.kind() == SyntaxKind::Dot {
-                FlowItem::tight(self.arena.text("."))
-            } else if let Some(ident) = child.cast() {
-                FlowItem::tight(self.convert_ident(ident))
+                FlowItem::tight(p.arena.text("."))
+            } else if let Some(ident) = child.cast::<Ident>() {
+                FlowItem::tight(p.trivia(ident.to_untyped()))
             } else {
                 FlowItem::none()
             }
         })
     }
+}
+
+impl<'a> Format<'a> for RenamedImportItem<'a> {
+    fn format(self, p: &'a PrettyPrinter<'a>, ctx: Context) -> ArenaDoc<'a> {
+        p.format_checked(ctx, self)
+    }
 
     /// Converts a renamed import item, `path as new_name`.
-    fn convert_import_item_renamed(
-        &'a self,
-        ctx: Context,
-        import_item_renamed: RenamedImportItem<'a>,
-    ) -> ArenaDoc<'a> {
-        self.convert_flow_like(ctx, import_item_renamed.to_untyped(), |ctx, child| {
-            if let Some(path) = child.cast() {
-                FlowItem::spaced(self.convert_import_item_path(ctx, path))
-            } else if let Some(ident) = child.cast() {
-                FlowItem::spaced(self.convert_ident(ident))
+    fn format_unchecked(self, p: &'a PrettyPrinter<'a>, ctx: Context) -> ArenaDoc<'a> {
+        p.flow(ctx, self.to_untyped(), |ctx, child| {
+            if let Some(path) = child.cast::<ImportItemPath>() {
+                FlowItem::spaced(path.format_unchecked(p, ctx))
+            } else if let Some(ident) = child.cast::<Ident>() {
+                FlowItem::spaced(ident.format(p, ctx))
             } else {
                 FlowItem::none()
             }

@@ -8,7 +8,7 @@ use crate::{
     WrapMode,
     kind::SyntaxKindExt,
     pretty::{
-        Context, PrettyPrinter,
+        Context, Format, PrettyPrinter,
         prelude::*,
         text::{is_line_sensitive_markup_marker, wrap_text},
     },
@@ -21,7 +21,7 @@ impl<'a> PrettyPrinter<'a> {
     /// width-dependent reflow inside a sentence. A break replaces source whitespace or starts
     /// the next node on a new line after an unspaced CJK sentence ending. Closing quotes,
     /// labels, and attached `\` stay with their sentence.
-    pub(super) fn convert_markup_body_reflow(
+    pub(super) fn markup_body_reflow(
         &'a self,
         ctx: Context,
         repr: &MarkupRepr<'a>,
@@ -74,7 +74,7 @@ impl<'a> PrettyPrinter<'a> {
                 }
 
                 doc += if self.attr_store.is_format_disabled(node) {
-                    self.convert_verbatim_untyped(node)
+                    self.verbatim(node)
                 } else if let Some(text) = node.cast::<Text>() {
                     // Split the leaf so each sentence can break independently.
                     convert_text(&self.arena, ctx, text, fill, segmentation)
@@ -84,14 +84,14 @@ impl<'a> PrettyPrinter<'a> {
                     // A forced linebreak that ends a sentence stays on that sentence's line;
                     // the following editable whitespace emits the sentence break. This is
                     // checked before the `Expr` branch because `Linebreak` casts to `Expr`.
-                    self.arena.space() + self.convert_trivia_untyped(node)
+                    self.arena.space() + self.trivia(node)
                 } else if let Some(expr) = node.cast::<Expr>() {
-                    self.convert_wrapped_expr(ctx, expr, segmentation)
+                    self.expr_wrapped(ctx, expr, segmentation)
                 } else if node.kind().is_comment() {
-                    self.convert_comment(ctx, node)
+                    self.comment(node)
                 } else {
                     // Can be Hash, Semicolon, Shebang, Linebreak.
-                    self.convert_trivia_untyped(node)
+                    self.trivia(node)
                 };
             }
             // Should not eat trailing parbreaks.
@@ -109,7 +109,7 @@ impl<'a> PrettyPrinter<'a> {
             {
                 // A lone source linebreak may reflow into a space, unless a sentence
                 // boundary, a structural node, or an exclusive line requires a hardline.
-                doc += self.arena.softline();
+                doc += soft_line_or_space();
             } else if breaks > 0 {
                 // Keep paragraph breaks and any mandatory linebreaks.
                 doc += self.arena.hard_line().repeat(breaks);
@@ -120,19 +120,19 @@ impl<'a> PrettyPrinter<'a> {
 
     /// Converts a markup expression, sharing the sentence plan with transparent inline
     /// wrappers so a wrapper's end does not become an artificial sentence boundary.
-    fn convert_wrapped_expr(
+    fn expr_wrapped(
         &'a self,
         ctx: Context,
         expr: Expr<'a>,
         segmentation: Option<&MarkupSegmentation>,
     ) -> ArenaDoc<'a> {
         let Some(plan) = segmentation else {
-            return self.convert_expr(ctx, expr);
+            return expr.format_unchecked(self, ctx);
         };
         match expr {
-            Expr::Strong(strong) => self.convert_strong(ctx, strong, Some(plan)),
-            Expr::Emph(emph) => self.convert_emph(ctx, emph, Some(plan)),
-            _ => self.convert_expr(ctx, expr),
+            Expr::Strong(strong) => self.strong_with_segmentation(ctx, strong, Some(plan)),
+            Expr::Emph(emph) => self.emph_with_segmentation(ctx, emph, Some(plan)),
+            _ => expr.format_unchecked(self, ctx),
         }
     }
 }

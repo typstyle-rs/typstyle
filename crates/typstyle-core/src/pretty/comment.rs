@@ -2,11 +2,11 @@
 
 use typst_syntax::{SyntaxKind, SyntaxNode};
 
-use super::{Context, PrettyPrinter, prelude::*};
+use super::{PrettyPrinter, prelude::*};
 
 impl<'a> PrettyPrinter<'a> {
     /// Converts a comment node.
-    pub(super) fn convert_comment(&'a self, _ctx: Context, node: &'a SyntaxNode) -> ArenaDoc<'a> {
+    pub(super) fn comment(&'a self, node: &'a SyntaxNode) -> ArenaDoc<'a> {
         comment(&self.arena, node)
     }
 }

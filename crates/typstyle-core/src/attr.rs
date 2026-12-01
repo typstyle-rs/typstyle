@@ -31,6 +31,9 @@ pub struct Attributes {
 pub struct AttrStore {
     /// A mapping between syntax node spans and their associated attributes.
     attr_map: FxHashMap<Span, Attributes>,
+    /// Whether any node in the subtree has formatting disabled, so the map can be
+    /// skipped entirely for the common case.
+    has_disabled: bool,
 }
 
 impl AttrStore {
@@ -96,9 +99,14 @@ impl AttrStore {
         self.check_node_attr(node, |attr| attr.is_multiline)
     }
 
+    /// Returns whether any node in this store has formatting disabled.
+    pub(crate) fn has_disabled(&self) -> bool {
+        self.has_disabled
+    }
+
     /// Checks if formatting is explicitly disabled for a given syntax node.
     pub fn is_format_disabled(&self, node: &SyntaxNode) -> bool {
-        self.check_node_attr(node, |attr| attr.is_format_disabled)
+        self.has_disabled && self.check_node_attr(node, |attr| attr.is_format_disabled)
     }
 
     /// Evaluates the predicate on the attributes of the given node.
@@ -183,6 +191,7 @@ impl AttrStore {
                     // no format nodes with @typstyle off
                     if !child.kind().is_trivia() {
                         self.attrs_mut_of(child).is_format_disabled = true;
+                        self.has_disabled = true;
                     }
                     disable_next = false;
                 }
@@ -201,9 +210,13 @@ impl AttrStore {
     /// Marks the first child that is neither a [`SyntaxKind::Space`] nor a
     /// [`SyntaxKind::Hash`] as format-disabled.
     fn disable_first_nontrivial_child(&mut self, node: &SyntaxNode) {
-        node.children()
+        if let Some(it) = node
+            .children()
             .find(|it| !matches!(it.kind(), SyntaxKind::Space | SyntaxKind::Hash))
-            .inspect(|it| self.attrs_mut_of(it).is_format_disabled = true);
+        {
+            self.attrs_mut_of(it).is_format_disabled = true;
+            self.has_disabled = true;
+        }
     }
 
     /// Computes the math-align-point attribute for the given subtree.

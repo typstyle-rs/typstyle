@@ -3,13 +3,45 @@
 //! Items and inter-item trivia (comments, line breaks) are collected, then printed
 //! according to a [`FoldStyle`] and a [`ListStyle`].
 
-use typst_syntax::{SyntaxKind, SyntaxNode, ast::*};
+use typst_syntax::{SyntaxKind, SyntaxNode};
 
 use crate::{
     ext::StrExt,
     kind::SyntaxKindExt,
-    pretty::{Context, Mode, PrettyPrinter, prelude::*, style::FoldStyle},
+    pretty::{
+        Context, Format, Mode, PrettyPrinter,
+        layout::{ItemFn, format_item},
+        prelude::*,
+        style::FoldStyle,
+    },
 };
+
+/// A sequence of syntax nodes stored either contiguously or as references.
+enum NodeList<'a, 'b> {
+    Slice(&'a [SyntaxNode]),
+    Refs(&'b [&'a SyntaxNode]),
+}
+
+/// Per-item converter callback: a stateless function pointer or a stateful closure.
+enum ItemChecker<'a, 'b> {
+    Fn(ItemFn<'a>),
+    Dyn(&'b mut dyn FnMut(Context, &'a SyntaxNode) -> Option<ArenaDoc<'a>>),
+}
+
+impl<'a> ItemChecker<'a, '_> {
+    #[inline]
+    fn check(
+        &mut self,
+        printer: &'a PrettyPrinter<'a>,
+        ctx: Context,
+        node: &'a SyntaxNode,
+    ) -> Option<ArenaDoc<'a>> {
+        match self {
+            Self::Fn(f) => f(printer, ctx, node),
+            Self::Dyn(f) => f(ctx, node),
+        }
+    }
+}
 
 /// Lays out a delimited list of items, collecting the trivia between them.
 pub struct ListStylist<'a> {
@@ -147,9 +179,9 @@ impl<'a> ListStylist<'a> {
         self
     }
 
-    /// Force to fold if the predicate is true. Has no effect the list contains any comment.
-    pub fn always_fold_if(mut self, pred: impl FnOnce() -> bool) -> Self {
-        if !self.has_comment && pred() {
+    /// Force to fold if `cond` is true. Has no effect the list contains any comment.
+    pub fn always_fold_if(mut self, cond: bool) -> Self {
+        if !self.has_comment && cond {
             self.fold_style = FoldStyle::Always;
         }
         self
@@ -157,65 +189,98 @@ impl<'a> ListStylist<'a> {
 }
 
 impl<'a> ListStylist<'a> {
-    /// Process a list of `AstNode`'s.
-    pub fn process_list<T: AstNode<'a>>(
+    /// Processes the children of a list node as `T` items.
+    #[inline]
+    pub fn process_list<T: Format<'a>>(self, ctx: Context, list_node: &'a SyntaxNode) -> Self {
+        self.process(
+            ctx,
+            NodeList::Slice(list_node.children().as_slice()),
+            ItemChecker::Fn(format_item::<T>),
+        )
+    }
+
+    /// Processes a slice of nodes, converting those that can be cast to `T`.
+    #[inline]
+    pub fn process_slice<T: Format<'a>>(self, ctx: Context, nodes: &'a [SyntaxNode]) -> Self {
+        self.process(
+            ctx,
+            NodeList::Slice(nodes),
+            ItemChecker::Fn(format_item::<T>),
+        )
+    }
+
+    /// Processes a slice of node references, converting those that can be cast to `T`.
+    #[inline]
+    pub fn process_nodes<T: Format<'a>>(self, ctx: Context, nodes: &[&'a SyntaxNode]) -> Self {
+        self.process(
+            ctx,
+            NodeList::Refs(nodes),
+            ItemChecker::Fn(format_item::<T>),
+        )
+    }
+
+    /// Processes the children of a node with a custom item checker.
+    #[inline]
+    pub fn process_list_with(
         self,
         ctx: Context,
         list_node: &'a SyntaxNode,
-        item_converter: impl Fn(Context, T) -> ArenaDoc<'a>,
+        item_checker: &mut dyn FnMut(Context, &'a SyntaxNode) -> Option<ArenaDoc<'a>>,
     ) -> Self {
-        self.process_list_impl(ctx, list_node, |ctx, node| {
-            node.cast().map(|node| item_converter(ctx, node))
-        })
+        self.process(
+            ctx,
+            NodeList::Slice(list_node.children().as_slice()),
+            ItemChecker::Dyn(item_checker),
+        )
     }
 
-    /// Process a list of any nodes. Only use this when the node does not implement `AstNode`.
-    pub fn process_list_impl(
+    /// Processes a slice of node references with a custom item checker.
+    #[inline]
+    pub fn process_nodes_with(
         self,
         ctx: Context,
-        list_node: &'a SyntaxNode,
-        item_checker: impl FnMut(Context, &'a SyntaxNode) -> Option<ArenaDoc<'a>>,
+        nodes: &[&'a SyntaxNode],
+        item_checker: &mut dyn FnMut(Context, &'a SyntaxNode) -> Option<ArenaDoc<'a>>,
     ) -> Self {
-        self.process_iterable_impl(ctx, list_node.children(), item_checker)
+        self.process(ctx, NodeList::Refs(nodes), ItemChecker::Dyn(item_checker))
     }
 
-    /// Processes an iterable of nodes, converting those that can be cast to `T`.
-    pub fn process_iterable<T: AstNode<'a>>(
-        self,
-        ctx: Context,
-        iterable: impl Iterator<Item = &'a SyntaxNode>,
-        item_converter: impl Fn(Context, T) -> ArenaDoc<'a>,
-    ) -> Self {
-        self.process_iterable_impl(ctx, iterable, |ctx, node| {
-            node.cast().map(|node| item_converter(ctx, node))
-        })
-    }
-
-    /// Process an iterable of nodes.
-    pub fn process_iterable_impl(
+    #[inline(never)]
+    fn process(
         mut self,
         ctx: Context,
-        iterable: impl Iterator<Item = &'a SyntaxNode>,
-        mut item_checker: impl FnMut(Context, &'a SyntaxNode) -> Option<ArenaDoc<'a>>,
+        nodes: NodeList<'a, '_>,
+        mut item_checker: ItemChecker<'a, '_>,
     ) -> Self {
-        // Each item can be attached with comments at the front and back.
-        // Can break line after front attachments.
-        // If the back attachment appears before the comma, the comma is move to its front if multiline.
-
-        for node in iterable {
-            let ctx = ctx.with_mode_if(Mode::Code, self.peek_hash);
-            if let Some(item_body) = item_checker(ctx, node) {
-                self.add_item(item_body);
-                self.peek_hash = false;
-            } else {
-                self.peek_hash = false;
-                self.process_trivia(ctx, node);
+        match nodes {
+            NodeList::Slice(nodes) => {
+                for node in nodes {
+                    let item_ctx = ctx.with_mode_if(Mode::Code, self.peek_hash);
+                    let item = item_checker.check(self.printer, item_ctx, node);
+                    self.step(node, item);
+                }
+            }
+            NodeList::Refs(nodes) => {
+                for &node in nodes {
+                    let item_ctx = ctx.with_mode_if(Mode::Code, self.peek_hash);
+                    let item = item_checker.check(self.printer, item_ctx, node);
+                    self.step(node, item);
+                }
             }
         }
-
         self.process_windup();
-
         self
+    }
+
+    /// Adds a real item or processes the node as trivia.
+    fn step(&mut self, node: &'a SyntaxNode, item_body: Option<ArenaDoc<'a>>) {
+        if let Some(item_body) = item_body {
+            self.add_item(item_body);
+            self.peek_hash = false;
+        } else {
+            self.peek_hash = false;
+            self.process_trivia(node);
+        }
     }
 
     /// Adds a real item, flushing any pending comments in front of it.
@@ -256,7 +321,7 @@ impl<'a> ListStylist<'a> {
 
     /// Processes a non-item node: collects comments, attaches them on commas,
     /// records line breaks (honoring [`Self::keep_linebreak`]), and peeks `#` tokens.
-    fn process_trivia(&mut self, ctx: Context, node: &'a SyntaxNode) {
+    fn process_trivia(&mut self, node: &'a SyntaxNode) {
         match node.kind() {
             kind if kind.is_comment() => {
                 self.has_comment = true;
@@ -265,8 +330,7 @@ impl<'a> ListStylist<'a> {
                     self.has_line_comment = true;
                     self.fold_style = FoldStyle::Never;
                 }
-                self.free_comments
-                    .push(self.printer.convert_comment(ctx, node));
+                self.free_comments.push(self.printer.comment(node));
             }
             SyntaxKind::Comma => {
                 self.try_attach_comments();
@@ -312,7 +376,7 @@ impl<'a> ListStylist<'a> {
             let arena = &self.printer.arena;
             if let Some(Item::Commented { after, .. }) = self.items.last_mut() {
                 let added =
-                    arena.space() + arena.intersperse(self.free_comments.drain(..), arena.space());
+                    arena.space() + arena.intersperse(self.free_comments.drain(..), space());
                 match after {
                     Some(cmt) => *cmt += added,
                     Option::None => *after = Some(added),
@@ -390,11 +454,11 @@ impl<'a> ListStylist<'a> {
                 for (i, item) in self.items.into_iter().enumerate() {
                     let is_last = i + 1 == item_count;
                     match item {
-                        Item::Comment(cmt) => inner += cmt + arena.hard_line(),
+                        Item::Comment(cmt) => inner += cmt + hard_line(),
                         Item::Commented { body, after } => {
                             inner += body + sep.clone() + after;
                             if !sty.tight_delim || !is_last {
-                                inner += arena.hard_line();
+                                inner += hard_line();
                             }
                         }
                         Item::Linebreak(n) => inner += arena.hard_line().repeat(n),
@@ -415,7 +479,7 @@ impl<'a> ListStylist<'a> {
                             inner += if is_last && sty.tight_delim {
                                 cmt
                             } else {
-                                cmt + arena.space()
+                                cmt + space()
                             }
                         }
                         Item::Commented { body, after } => {
@@ -423,7 +487,7 @@ impl<'a> ListStylist<'a> {
                             let is_last_real = seen_real_items == self.real_item_count;
                             inner += body + after;
                             if !is_last_real {
-                                inner += sep.clone() + arena.space();
+                                inner += sep.clone() + space();
                             } else if sty.add_trailing_sep_always
                                 || is_single && sty.add_trailing_sep_single
                             {
@@ -474,7 +538,7 @@ impl<'a> ListStylist<'a> {
                 } else {
                     let compact = arena.concat(
                         docs.iter()
-                            .map(|doc| doc.clone().flatten() + sep.clone() + arena.space()),
+                            .map(|doc| doc.clone().flatten() + sep.clone() + space()),
                     ) + last.clone();
 
                     let expanded = self.printer.block_indent(
@@ -494,7 +558,8 @@ impl<'a> ListStylist<'a> {
                     arena.softline()
                 } else {
                     arena.line()
-                };
+                }
+                .into_ref();
                 let ln_last = arena.line_();
 
                 let mut inner = if sty.tight_delim {
@@ -509,7 +574,7 @@ impl<'a> ListStylist<'a> {
                             inner += if is_last && sty.tight_delim {
                                 cmt
                             } else {
-                                cmt + arena.hard_line()
+                                cmt + hard_line()
                             }
                         }
                         Item::Commented { body, after } => {

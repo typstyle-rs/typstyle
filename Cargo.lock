@@ -2683,9 +2683,9 @@ dependencies = [
 
 [[package]]
 name = "prettyless"
-version = "0.4.0"
+version = "0.4.1"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "17a5d5a313f553d0ac19590baf50cd276d724f45a8c56bbcd9d6809f7997e70c"
+checksum = "ab74b85310504e81b61e3024501bb97acbfb0983ad380b8fab5845e46d7600e1"
 dependencies = [
  "typed-arena",
  "unicode-width 0.2.2",

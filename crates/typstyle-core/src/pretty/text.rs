@@ -2,31 +2,36 @@
 
 use typst_syntax::{SyntaxNode, ast::*};
 
-use super::{Context, PrettyPrinter, prelude::*};
+use super::{Context, Format, PrettyPrinter, prelude::*};
 use crate::ext::StrExt;
 
-impl<'a> PrettyPrinter<'a> {
-    /// Converts a text token, which only consists of words joined by single spaces.
-    pub(super) fn convert_text(&'a self, text: Text<'a>) -> ArenaDoc<'a> {
+impl<'a> Format<'a> for Text<'a> {
+    fn format_unchecked(self, p: &'a PrettyPrinter<'a>, _ctx: Context) -> ArenaDoc<'a> {
         // `Text` only consists of words joined by single spaces
-        self.convert_literal(text.get())
+        p.literal(self.get())
     }
+}
 
+impl<'a> Format<'a> for Space<'a> {
+    fn format_unchecked(self, p: &'a PrettyPrinter<'a>, ctx: Context) -> ArenaDoc<'a> {
+        p.space(ctx, self.to_untyped())
+    }
+}
+
+impl<'a> Format<'a> for Parbreak<'a> {
+    fn format_unchecked(self, p: &'a PrettyPrinter<'a>, _ctx: Context) -> ArenaDoc<'a> {
+        let newline_count = self.to_untyped().leaf_text().count_linebreaks();
+        p.arena.hard_line().repeat(newline_count)
+    }
+}
+
+impl<'a> PrettyPrinter<'a> {
     /// Converts a space, collapsing it according to the current [`super::Mode`].
-    pub(super) fn convert_space(&'a self, ctx: Context, space: Space<'a>) -> ArenaDoc<'a> {
-        self.convert_space_untyped(ctx, space.to_untyped())
-    }
-
-    /// Untyped counterpart of [`Self::convert_space`].
     ///
     /// A source line break stays a hard line; otherwise, spaces in markup are preserved
     /// or collapsed depending on [`crate::Config::collapse_markup_spaces`], and code
     /// spaces always collapse.
-    pub(super) fn convert_space_untyped(
-        &'a self,
-        ctx: Context,
-        node: &'a SyntaxNode,
-    ) -> ArenaDoc<'a> {
+    pub(super) fn space(&'a self, ctx: Context, node: &'a SyntaxNode) -> ArenaDoc<'a> {
         if node.leaf_text().has_linebreak() {
             self.arena.hard_line()
         } else if ctx.mode.is_markup() && !self.config.collapse_markup_spaces {
@@ -34,12 +39,6 @@ impl<'a> PrettyPrinter<'a> {
         } else {
             self.arena.space()
         }
-    }
-
-    /// Converts a paragraph break, preserving the number of blank lines it spans.
-    pub(super) fn convert_parbreak(&'a self, parbreak: Parbreak) -> ArenaDoc<'a> {
-        let newline_count = parbreak.to_untyped().leaf_text().count_linebreaks();
-        self.arena.hard_line().repeat(newline_count)
     }
 }
 

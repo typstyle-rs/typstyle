@@ -4,7 +4,7 @@ use itertools::Itertools;
 use typst_syntax::{SyntaxKind, SyntaxNode, ast::*};
 
 use super::{
-    Context, Mode, PrettyPrinter,
+    Context, Format, Mode, PrettyPrinter,
     context::AlignMode,
     layout::{
         flow::FlowItem,
@@ -17,68 +17,59 @@ use super::{
 };
 use crate::{ext::StrExt, pretty::args};
 
-impl<'a> PrettyPrinter<'a> {
+impl<'a> Format<'a> for FuncCall<'a> {
     /// Converts a function call, `callee(args)`.
     ///
     /// Calls with a field-access callee are first tried as dot chains; in
     /// [`Mode::Math`], the arguments use math layout.
-    pub(super) fn convert_func_call(
-        &'a self,
-        ctx: Context,
-        func_call: FuncCall<'a>,
-    ) -> ArenaDoc<'a> {
-        if func_call.callee().to_untyped().kind() == SyntaxKind::FieldAccess
-            && let Some(res) = self.try_convert_dot_chain(ctx, func_call.to_untyped())
+    fn format_unchecked(self, p: &'a PrettyPrinter<'a>, ctx: Context) -> ArenaDoc<'a> {
+        if self.callee().to_untyped().kind() == SyntaxKind::FieldAccess
+            && let Some(res) = p.try_dot_chain(ctx, self.to_untyped())
         {
             return res;
         }
-        self.convert_expr(ctx, func_call.callee())
+        self.callee().format(p, ctx)
             + if ctx.mode.is_math() {
-                self.convert_args_in_math(ctx, func_call.args())
+                p.args_in_math(ctx, self.args())
             } else {
-                self.convert_args_of_func(ctx, func_call)
+                p.func_args(ctx, self)
             }
     }
+}
 
+impl<'a> Format<'a> for MathCall<'a> {
     /// Converts a math call, converting its callee verbatim and its args as math args.
-    pub(super) fn convert_math_call(
-        &'a self,
-        ctx: Context,
-        math_call: MathCall<'a>,
-    ) -> ArenaDoc<'a> {
-        self.convert_verbatim(math_call.callee())
-            + self.convert_math_args(ctx, math_call.args().to_untyped())
+    fn format_unchecked(self, p: &'a PrettyPrinter<'a>, ctx: Context) -> ArenaDoc<'a> {
+        p.verbatim(self.callee().to_untyped()) + p.math_args(ctx, self.args().to_untyped())
     }
+}
 
+impl<'a> PrettyPrinter<'a> {
     /// Converts the arguments of a function call.
     ///
-    /// Parenthesized arguments go through [`Self::convert_parenthesized_args_of_func`],
+    /// Parenthesized arguments go through [`Self::parenthesized_args_of_func`],
     /// which also considers table layout.
-    pub(super) fn convert_args_of_func(
-        &'a self,
-        ctx: Context,
-        func_call: FuncCall<'a>,
-    ) -> ArenaDoc<'a> {
-        self.convert_args(ctx, func_call.args(), |nodes| {
-            self.convert_parenthesized_args_of_func(ctx, func_call, nodes)
+    pub(super) fn func_args(&'a self, ctx: Context, func_call: FuncCall<'a>) -> ArenaDoc<'a> {
+        self.args(ctx, func_call.args(), |nodes| {
+            self.parenthesized_args_of_func(ctx, func_call, nodes)
         })
     }
 
     /// The most thorough converter for parenthesized args, considering tables.
-    fn convert_parenthesized_args_of_func(
+    fn parenthesized_args_of_func(
         &'a self,
         ctx: Context,
         func_call: FuncCall<'a>,
         paren_nodes: &'a [SyntaxNode],
     ) -> ArenaDoc<'a> {
         if table::is_table(func_call) {
-            if let Some(table) = self.try_convert_table(ctx, func_call, paren_nodes) {
+            if let Some(table) = self.try_table(ctx, func_call, paren_nodes) {
                 table
             } else {
-                self.convert_parenthesized_args_as_list(ctx, paren_nodes)
+                self.parenthesized_args_as_list(ctx, paren_nodes)
             }
         } else {
-            self.convert_parenthesized_args_normal(ctx, func_call.args(), paren_nodes)
+            self.parenthesized_args_normal(ctx, func_call.args(), paren_nodes)
         }
     }
 
@@ -86,7 +77,7 @@ impl<'a> PrettyPrinter<'a> {
     ///
     /// `parenthesized_nodes_handler` converts the nodes enclosed by the parentheses; an
     /// empty argument list emits `()`, and no parentheses at all emit nothing.
-    pub(super) fn convert_args(
+    pub(super) fn args(
         &'a self,
         ctx: Context,
         args: Args<'a>,
@@ -102,22 +93,18 @@ impl<'a> PrettyPrinter<'a> {
         };
 
         // 2) trailing content args (whatever comes after `)`)
-        let trailing_doc = self.convert_trailing_content_args(ctx, trailing_nodes);
+        let trailing_doc = self.trailing_content_args(ctx, trailing_nodes);
 
         paren_doc + trailing_doc
     }
 
     /// Handle additional content blocks
-    fn convert_trailing_content_args(
-        &'a self,
-        ctx: Context,
-        nodes: &'a [SyntaxNode],
-    ) -> ArenaDoc<'a> {
+    fn trailing_content_args(&'a self, ctx: Context, nodes: &'a [SyntaxNode]) -> ArenaDoc<'a> {
         self.arena.concat(
             nodes
                 .iter()
-                .filter_map(SyntaxNode::cast)
-                .map(|arg| self.convert_content_block(ctx, arg)),
+                .filter_map(|node| node.cast::<ContentBlock>())
+                .map(|arg| arg.format(self, ctx)),
         )
     }
 
@@ -125,7 +112,7 @@ impl<'a> PrettyPrinter<'a> {
     ///
     /// The fold style is refined by [`suggest_fold_style_for_args`]; empty argument
     /// lists always fold.
-    pub(super) fn convert_parenthesized_args_normal(
+    pub(super) fn parenthesized_args_normal(
         &'a self,
         ctx: Context,
         args: Args<'a>,
@@ -138,7 +125,7 @@ impl<'a> PrettyPrinter<'a> {
             .filter_map(SyntaxNode::cast)
             .collect_vec();
 
-        let fold_style = match self.get_fold_style(ctx, args) {
+        let fold_style = match self.fold_style(ctx, args.to_untyped()) {
             _ if pargs.is_empty() => FoldStyle::Always,
             FoldStyle::Always => FoldStyle::Always,
             _ if ctx.break_suppressed && pargs.len() == 1 => FoldStyle::Always,
@@ -149,17 +136,15 @@ impl<'a> PrettyPrinter<'a> {
         ListStylist::new(self)
             .keep_linebreak(self.config.blank_lines_upper_bound)
             .with_fold_style(fold_style)
-            .process_iterable_impl(ctx, paren_nodes.iter(), |ctx, child| {
-                // We should ignore additional args here.
-                child.cast().map(|arg| self.convert_arg(ctx, arg))
-            })
+            // We should ignore additional args here.
+            .process_slice::<Arg>(ctx, paren_nodes)
             .print_doc(ListStyle {
                 ..Default::default()
             })
     }
 
     /// Converts parenthesized arguments as a plain, indented list via [`PlainStylist`].
-    fn convert_parenthesized_args_as_list(
+    fn parenthesized_args_as_list(
         &'a self,
         ctx: Context,
         paren_nodes: &'a [SyntaxNode],
@@ -167,23 +152,21 @@ impl<'a> PrettyPrinter<'a> {
         let ctx = ctx.with_mode(Mode::CodeCont);
 
         let inner = PlainStylist::new(self)
-            .process_iterable(ctx, paren_nodes.iter(), |ctx, child| {
-                self.convert_arg(ctx, child)
-            })
+            .process_slice::<Arg>(ctx, paren_nodes)
             .print_doc();
         self.indent(inner).parens()
     }
 
     /// Args in math do not have trailing content args.
-    fn convert_args_in_math(&'a self, ctx: Context, args: Args<'a>) -> ArenaDoc<'a> {
-        self.convert_math_args(ctx, args.to_untyped())
+    fn args_in_math(&'a self, ctx: Context, args: Args<'a>) -> ArenaDoc<'a> {
+        self.math_args(ctx, args.to_untyped())
     }
 
     /// Converts the children of a math argument list.
     ///
     /// Semicolons and `#`-prefixed code receive special spacing; the list is
     /// block-indented when the source spans multiple lines.
-    fn convert_math_args(&'a self, ctx: Context, args: &'a SyntaxNode) -> ArenaDoc<'a> {
+    fn math_args(&'a self, ctx: Context, args: &'a SyntaxNode) -> ArenaDoc<'a> {
         // strip spaces
         let mut peek_linebreak = false;
         let children = {
@@ -198,14 +181,14 @@ impl<'a> PrettyPrinter<'a> {
                 !matches!(child.kind(), SyntaxKind::RightParen | SyntaxKind::Space)
             });
             match (i, j) {
-                (Some(i), Some(j)) if i <= j => children[i..=j].iter(),
-                _ => children[0..0].iter(),
+                (Some(i), Some(j)) if i <= j => &children[i..=j],
+                _ => &children[0..0],
             }
         };
 
         let mut peek_arg = false;
         let mut peek_hashed_arg = false;
-        let inner = self.convert_flow_like_iter(ctx, children, |ctx, child| {
+        let inner = self.flow_slice(ctx, children, |ctx, child| {
             let at_arg = std::mem::take(&mut peek_arg);
             let at_hashed_arg = std::mem::take(&mut peek_hashed_arg);
             let at_linebreak = std::mem::take(&mut peek_linebreak);
@@ -234,7 +217,7 @@ impl<'a> PrettyPrinter<'a> {
                                 AlignMode::Never
                             },
                         );
-                        FlowItem::spaced(self.convert_arg(ctx, arg))
+                        FlowItem::spaced(arg.format(self, ctx))
                     } else {
                         FlowItem::none()
                     }
