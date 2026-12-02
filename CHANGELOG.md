@@ -4,6 +4,8 @@
 
 - Feature: Add `math_formatting` / `--math-formatting` modes that change how math is formatted. `preserve` copies every equation's source text verbatim, including spacing, comments, and embedded code; an enclosing layout may move the equation's opening line, but the equation's own lines are never reindented. `unaligned` formats math tokens without `&` alignment grids ([#534](https://github.com/typstyle-rs/typstyle/issues/534)).
 - Feature: Treat block equations as combinable arguments, so a function call whose last argument is a block equation can use the compact layout instead of expanding into an indented argument list.
+- Feature: Break if-else chains whose immediate branch bodies are all code blocks consistently: either every nonempty branch block stays flat, or every one expands with its body on separate lines. A block whose body starts on a new line or has a comment directly in its body, a line or multiline comment in the chain, or content that does not fit expands the whole chain; empty branches remain `{}`. Bare `if` expressions and chains with content or format-disabled branches keep per-block layout.
+  ([#348](https://github.com/typstyle-rs/typstyle/issues/348))
 
 - Fix: With `--wrap-text=sentence` or `--wrap-text=fill-sentence`, detect sentence boundaries from the surrounding prose instead of each text node in isolation. Breaks no longer land inside a sentence that continues across emphasis, quotes, or raw text, or after known abbreviations, and closing delimiters, labels, and a trailing `\` stay with the sentence they end. Adjacent CJK sentences can now start on new lines without a source space.
   ([#501](https://github.com/typstyle-rs/typstyle/issues/501))

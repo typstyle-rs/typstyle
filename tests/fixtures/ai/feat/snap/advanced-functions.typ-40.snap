@@ -1,5 +1,5 @@
 ---
-source: tests/src/unit.rs
+source: tests/runner/whole_file.rs
 input_file: tests/fixtures/ai/feat/advanced-functions.typ
 ---
 // DUMMY
@@ -215,7 +215,9 @@ input_file: tests/fixtures/ai/feat/advanced-functions.typ
         + calc.sin(x),
       category: if calc.rem(x, 2) == 0 {
         "even"
-      } else { "odd" },
+      } else {
+        "odd"
+      },
     ),
   )
 

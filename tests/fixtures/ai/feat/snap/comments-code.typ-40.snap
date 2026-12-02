@@ -1,5 +1,5 @@
 ---
-source: tests/src/unit.rs
+source: tests/runner/whole_file.rs
 input_file: tests/fixtures/ai/feat/comments-code.typ
 ---
 // DUMMY
@@ -89,7 +89,9 @@ input_file: tests/fixtures/ai/feat/comments-code.typ
           font: if heading-font
             != none {
             heading-font
-          } else { font },
+          } else {
+            font
+          },
         )[#it.body]
         + v(0.5em)
     )

@@ -13,19 +13,37 @@ use super::{
 };
 
 impl<'a> Format<'a> for CodeBlock<'a> {
+    fn format_unchecked(self, p: &'a PrettyPrinter<'a>, ctx: Context) -> ArenaDoc<'a> {
+        p.code_block_with_group(ctx, self, true)
+    }
+}
+
+impl<'a> PrettyPrinter<'a> {
     /// Converts a code block, `{ ... }`.
     ///
     /// A block whose body is format-disabled is converted verbatim; a block can only
     /// fold when it holds at most one expression and no comments.
-    fn format_unchecked(self, p: &'a PrettyPrinter<'a>, ctx: Context) -> ArenaDoc<'a> {
-        if p.attr_store.is_format_disabled(self.body().to_untyped()) {
-            return p.verbatim(self.to_untyped());
+    ///
+    /// With `group == false`, the boundary breaks are left for an enclosing group to
+    /// decide. If-chains use this so that every immediate branch block shares one
+    /// boundary-breaking decision.
+    pub(super) fn code_block_with_group(
+        &'a self,
+        ctx: Context,
+        block: CodeBlock<'a>,
+        group: bool,
+    ) -> ArenaDoc<'a> {
+        if self
+            .attr_store
+            .is_format_disabled(block.body().to_untyped())
+        {
+            return self.verbatim(block.to_untyped());
         }
 
         let ctx = ctx.with_mode(Mode::Code);
 
         let mut nodes = vec![];
-        for child in self.to_untyped().children() {
+        for child in block.to_untyped().children() {
             if let Some(code) = child.cast::<Code>() {
                 nodes.extend(code.to_untyped().children());
             } else {
@@ -33,20 +51,22 @@ impl<'a> Format<'a> for CodeBlock<'a> {
             }
         }
 
-        let can_fold = self.body().exprs().count() <= 1 && !has_comment_children(self.to_untyped());
-        ListStylist::new(p)
+        let can_fold =
+            block.body().exprs().count() <= 1 && !has_comment_children(block.to_untyped());
+        ListStylist::new(self)
             .disallow_front_comment()
             .with_fold_style(if can_fold {
-                p.fold_style(ctx, self.to_untyped())
+                self.fold_style(ctx, block.to_untyped())
             } else {
                 FoldStyle::Never
             })
-            .keep_linebreak(p.config.blank_lines_upper_bound)
+            .keep_linebreak(self.config.blank_lines_upper_bound)
             .process_nodes::<Expr>(ctx, &nodes)
             .print_doc(ListStyle {
                 separator: "",
                 delim: ("{", "}"),
                 add_delim_space: true,
+                group_boundary: group,
                 ..Default::default()
             })
     }

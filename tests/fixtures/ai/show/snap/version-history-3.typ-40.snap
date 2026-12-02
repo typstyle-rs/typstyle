@@ -1,5 +1,5 @@
 ---
-source: tests/src/unit.rs
+source: tests/runner/whole_file.rs
 input_file: tests/fixtures/ai/show/version-history-3.typ
 ---
 #let version-data = (
@@ -81,7 +81,9 @@ input_file: tests/fixtures/ai/show/version-history-3.typ
   )
   let year = if parts.len() > 2 {
     int(parts.at(2))
-  } else { 2025 }
+  } else {
+    2025
+  }
 
   (
     (year - 2023) * 12
@@ -98,7 +100,11 @@ input_file: tests/fixtures/ai/show/version-history-3.typ
       regex("v\d+\.\d+\.0$"),
     )
       != none
-  ) { "minor" } else { "patch" }
+  ) {
+    "minor"
+  } else {
+    "patch"
+  }
 }
 
 #let version-colors = (

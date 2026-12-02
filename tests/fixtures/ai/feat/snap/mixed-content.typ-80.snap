@@ -1,5 +1,5 @@
 ---
-source: tests/src/unit.rs
+source: tests/runner/whole_file.rs
 input_file: tests/fixtures/ai/feat/mixed-content.typ
 ---
 #import "@preview/cetz:0.4.0": canvas, draw
@@ -134,8 +134,11 @@ The research methodology consists of several phases:
   table(
     columns: (auto, ..datasets.map(_ => auto)),
     stroke: 0.5pt,
-    fill: (col, row) => if row == 0 { rgb("#e8f4fd") } else if calc.rem(row, 2)
-      == 0 { rgb("#f8f9fa") },
+    fill: (col, row) => if row == 0 {
+      rgb("#e8f4fd")
+    } else if calc.rem(row, 2) == 0 {
+      rgb("#f8f9fa")
+    },
 
     [*Metric*], ..datasets.map(d => [*Dataset #d.id*]),
 
@@ -206,7 +209,9 @@ Our experimental design included three conditions. The results show:
       let results = process-experimental-data(condition: condition)
       let significance = if calc.abs(results.mean) > 0.2 {
         "significant"
-      } else { "non-significant" }
+      } else {
+        "non-significant"
+      }
       [
         Mean effect = #calc.round(results.mean, digits: 3),
         which is #significance at α = 0.05

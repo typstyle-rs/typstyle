@@ -15,6 +15,7 @@ mod code_flow;
 mod code_list;
 mod code_misc;
 mod comment;
+mod conditional;
 mod func_call;
 mod import;
 mod layout;
@@ -282,7 +283,7 @@ impl<'a> Format<'a> for Expr<'a> {
             Expr::SetRule(s) => s.format_unchecked(p, ctx),
             Expr::ShowRule(s) => s.format_unchecked(p, ctx),
             Expr::Contextual(c) => p.expr_flow(ctx, c.to_untyped()),
-            Expr::Conditional(c) => p.expr_flow(ctx, c.to_untyped()),
+            Expr::Conditional(c) => c.format_unchecked(p, ctx),
             Expr::WhileLoop(w) => p.expr_flow(ctx, w.to_untyped()),
             Expr::ForLoop(f) => f.format_unchecked(p, ctx),
             Expr::ModuleImport(i) => i.format_unchecked(p, ctx),

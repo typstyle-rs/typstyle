@@ -1,15 +1,19 @@
 ---
-source: tests/src/unit.rs
+source: tests/runner/whole_file.rs
 input_file: tests/fixtures/unit/code/if-short.typ
 snapshot_kind: text
 ---
 #table(
   fill: (x, y) => if y == 0 {
     white.darken(15%)
-  } else { none },
+  } else {
+    none
+  },
   align: (x, y) => if y == 0 {
     center
-  } else { horizon },
+  } else {
+    horizon
+  },
   [Hi],
   [there],
 )

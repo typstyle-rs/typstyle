@@ -114,6 +114,9 @@ pub struct ListStyle {
     pub no_indent: bool,
     /// Whether use soft linebreaks to wrap items.
     pub soft_break: bool,
+    /// Whether the boundary breaks form their own group. When `false`, an enclosing
+    /// group decides whether they break, while the items keep their own groups.
+    pub group_boundary: bool,
 }
 
 impl Default for ListStyle {
@@ -130,6 +133,7 @@ impl Default for ListStyle {
             omit_delim_empty: false,
             no_indent: false,
             soft_break: false,
+            group_boundary: true,
         }
     }
 }
@@ -421,25 +425,24 @@ impl<'a> ListStylist<'a> {
         };
         let item_count = self.items.len();
 
+        let group_boundary = |doc: ArenaDoc<'a>| {
+            if sty.group_boundary { doc.group() } else { doc }
+        };
         let enclose_fitted = |inner: ArenaDoc<'a>| {
             if is_single && sty.omit_delim_single {
-                inner.group()
+                group_boundary(inner)
             } else if sty.omit_delim_flat {
-                inner
-                    .enclose(
-                        arena.text(delim.0).when_group_break(),
-                        arena.text(delim.1).when_group_break(),
-                    )
-                    .group()
+                group_boundary(inner.enclose(
+                    arena.text(delim.0).when_group_break(),
+                    arena.text(delim.1).when_group_break(),
+                ))
             } else if sty.add_delim_space {
-                inner
-                    .enclose(
-                        arena.text(delim.0) + arena.space().when_group_flat(),
-                        arena.space().when_group_flat() + arena.text(delim.1),
-                    )
-                    .group()
+                group_boundary(inner.enclose(
+                    arena.text(delim.0) + arena.space().when_group_flat(),
+                    arena.space().when_group_flat() + arena.text(delim.1),
+                ))
             } else {
-                inner.group().enclose(delim.0, delim.1)
+                group_boundary(inner).enclose(delim.0, delim.1)
             }
         };
 

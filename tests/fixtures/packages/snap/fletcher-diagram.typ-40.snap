@@ -1,5 +1,5 @@
 ---
-source: tests/src/unit.rs
+source: tests/runner/whole_file.rs
 input_file: tests/fixtures/packages/fletcher-diagram.typ
 ---
 /*
@@ -177,7 +177,9 @@ input_file: tests/fixtures/packages/fletcher-diagram.typ
     for axis in (0, 1) {
       let size = if grid.flip.xy {
         rect.size.at(axis)
-      } else { rect.size.at(1 - axis) }
+      } else {
+        rect.size.at(1 - axis)
+      }
       cell-sizes
         .at(axis)
         .at(

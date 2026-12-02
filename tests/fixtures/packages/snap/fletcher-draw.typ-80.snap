@@ -1,5 +1,5 @@
 ---
-source: tests/src/unit.rs
+source: tests/runner/whole_file.rs
 input_file: tests/fixtures/packages/fletcher-draw.typ
 ---
 /*
@@ -349,7 +349,9 @@ input_file: tests/fixtures/packages/fletcher-draw.typ
     radius *= 1 + calc.cos(Δθ)
     // skip correcting the corner radius for extruded strokes if there's no stroke at all
     if edge.extrude != () {
-      radius += if dir > 0 { calc.max(..edge.extrude) } else {
+      radius += if dir > 0 {
+        calc.max(..edge.extrude)
+      } else {
         -calc.min(..edge.extrude)
       }
     }
@@ -491,7 +493,9 @@ input_file: tests/fixtures/packages/fletcher-draw.typ
       .filter(mark => mark.pos != none)
 
     let label-pos = lerp-scale(edge.label-pos, i)
-    let label-options = if label-pos == none { (label: none) } else {
+    let label-options = if label-pos == none {
+      (label: none)
+    } else {
       (label-pos: label-pos, label: edge.label)
     }
 
@@ -714,7 +718,9 @@ input_file: tests/fixtures/packages/fletcher-draw.typ
     draw-anchored-arc(edge, nodes, ..args)
   } else if edge.kind == "poly" {
     draw-anchored-polyline(edge, nodes, ..args)
-  } else { error("Invalid edge kind #0.", edge.kind) }
+  } else {
+    error("Invalid edge kind #0.", edge.kind)
+  }
 
   if edge.layer != 0 { obj = cetz.draw.on-layer(edge.layer, obj) }
 
@@ -793,12 +799,20 @@ input_file: tests/fixtures/packages/fletcher-draw.typ
     if debug {
       let (u-label, v-label) = if grid.flip.xy {
         ($arrow$, $arrow.t.twohead$)
-      } else { ($u$, $v$) }
+      } else {
+        ($u$, $v$)
+      }
 
       let dir-to-arrow(dir) = {
-        if dir == ltr { $arrow.r$ } else if dir == rtl { $arrow.l$ } else if (
-          dir == ttb
-        ) { $arrow.b$ } else if dir == btt { $arrow.t$ }
+        if dir == ltr {
+          $arrow.r$
+        } else if dir == rtl {
+          $arrow.l$
+        } else if dir == ttb {
+          $arrow.b$
+        } else if dir == btt {
+          $arrow.t$
+        }
       }
 
       draw.content(

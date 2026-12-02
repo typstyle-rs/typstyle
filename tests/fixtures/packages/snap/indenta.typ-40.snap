@@ -1,5 +1,5 @@
 ---
-source: tests/src/unit.rs
+source: tests/runner/whole_file.rs
 input_file: tests/fixtures/packages/indenta.typ
 ---
 /*
@@ -79,7 +79,9 @@ input_file: tests/fixtures/packages/indenta.typ
       } else if st == 1 {
         if e == parbreak() {
           st = 2
-        } else if e != [ ] { st = 0 }
+        } else if e != [ ] {
+          st = 0
+        }
       } else if (
         st == 2
           and not (

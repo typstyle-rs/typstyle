@@ -1,5 +1,5 @@
 ---
-source: tests/src/unit.rs
+source: tests/runner/whole_file.rs
 input_file: tests/fixtures/unit/code/for-loop-line-break.typ
 ---
 #import "@preview/cetz:0.2.2"
@@ -7,7 +7,9 @@ input_file: tests/fixtures/unit/code/for-loop-line-break.typ
 #let 六面体 = {
   import cetz.draw: *
   import cetz: *
-  let neg(u) = if u == 0 { 1 } else {
+  let neg(u) = if u == 0 {
+    1
+  } else {
     -1
   }
   for (p, c) in (

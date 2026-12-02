@@ -1,5 +1,5 @@
 ---
-source: tests/src/unit.rs
+source: tests/runner/whole_file.rs
 input_file: tests/fixtures/ai/show/version-history-2.typ
 ---
 #let version-data = (
@@ -168,11 +168,19 @@ input_file: tests/fixtures/ai/show/version-history-2.typ
           angle: 90deg,
           length: scaled-spacing * 1cm,
           stroke: (
-            paint: if days <= 7 { rgb("#10b981") } else if days <= 30 {
+            paint: if days <= 7 {
+              rgb("#10b981")
+            } else if days <= 30 {
               rgb("#f59e0b")
-            } else { rgb("#ef4444") },
+            } else {
+              rgb("#ef4444")
+            },
             thickness: 3pt,
-            dash: if days <= 7 { none } else if days <= 30 { "dashed" } else {
+            dash: if days <= 7 {
+              none
+            } else if days <= 30 {
+              "dashed"
+            } else {
               "dotted"
             },
           ),
@@ -180,21 +188,33 @@ input_file: tests/fixtures/ai/show/version-history-2.typ
 
         // Duration label
         box(
-          fill: if days <= 7 { rgb("#ecfdf5") } else if days <= 30 {
+          fill: if days <= 7 {
+            rgb("#ecfdf5")
+          } else if days <= 30 {
             rgb("#fffbeb")
-          } else { rgb("#fef2f2") },
+          } else {
+            rgb("#fef2f2")
+          },
           radius: 3pt,
           inset: (x: 6pt, y: 2pt),
           stroke: 1pt
-            + if days <= 7 { rgb("#10b981") } else if days <= 30 {
+            + if days <= 7 {
+              rgb("#10b981")
+            } else if days <= 30 {
               rgb("#f59e0b")
-            } else { rgb("#ef4444") },
+            } else {
+              rgb("#ef4444")
+            },
         )[
           #text(
             size: 8pt,
-            fill: if days <= 7 { rgb("#065f46") } else if days <= 30 {
+            fill: if days <= 7 {
+              rgb("#065f46")
+            } else if days <= 30 {
               rgb("#92400e")
-            } else { rgb("#991b1b") },
+            } else {
+              rgb("#991b1b")
+            },
           )[
             ⏱️ #format-duration(days)
           ]
