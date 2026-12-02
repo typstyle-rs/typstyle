@@ -1,5 +1,5 @@
 ---
-source: tests/src/unit.rs
+source: tests/runner/whole_file.rs
 input_file: tests/fixtures/ai/feat/data-processing.typ
 ---
 // DUMMY
@@ -24,7 +24,9 @@ input_file: tests/fixtures/ai/feat/data-processing.typ
       "A"
     } else if calc.rem(i, 3) == 1 {
       "B"
-    } else { "C" },
+    } else {
+      "C"
+    },
     timestamp: datetime(
       year: 2024,
       month: 6,

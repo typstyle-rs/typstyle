@@ -1,5 +1,5 @@
 ---
-source: tests/src/unit.rs
+source: tests/runner/whole_file.rs
 input_file: tests/fixtures/packages/fletcher-draw.typ
 ---
 /*
@@ -144,7 +144,9 @@ input_file: tests/fixtures/packages/fletcher-draw.typ
     θ
       + if edge.label-side == right {
         +90deg
-      } else { -90deg }
+      } else {
+        -90deg
+      }
   )
 
   if (
@@ -218,7 +220,9 @@ input_file: tests/fixtures/packages/fletcher-draw.typ
     if mark == none { return 0pt }
 
     let is-tip = (pos == 0) == mark.rev
-    let sign = if mark.rev { -1 } else {
+    let sign = if mark.rev {
+      -1
+    } else {
       +1
     }
 
@@ -229,7 +233,9 @@ input_file: tests/fixtures/packages/fletcher-draw.typ
 
     let origin = if is-tip {
       mark.tip-origin
-    } else { mark.tail-origin }
+    } else {
+      mark.tail-origin
+    }
     x -= origin * float(mark.scale)
 
     sign * x * edge.stroke.thickness
@@ -257,11 +263,15 @@ input_file: tests/fixtures/packages/fletcher-draw.typ
   decor = decor.with(
     start: if has-mark-at(0) {
       0.1
-    } else { ε }
+    } else {
+      ε
+    }
       * 100%,
     stop: if has-mark-at(1) {
       0.9
-    } else { 1 - ε }
+    } else {
+      1 - ε
+    }
       * 100%,
   )
 
@@ -335,7 +345,11 @@ input_file: tests/fixtures/packages/fletcher-draw.typ
     if edge.label-side == auto {
       edge.label-side = if (
         calc.abs(θ) < 90deg
-      ) { left } else { right }
+      ) {
+        left
+      } else {
+        right
+      }
     }
 
     place-edge-label-on-curve(
@@ -376,7 +390,9 @@ input_file: tests/fixtures/packages/fletcher-draw.typ
 
   let bend-dir = if edge.bend > 0deg {
     +1
-  } else { -1 }
+  } else {
+    -1
+  }
 
   // Draw arc(s), one for each extrusion shift
   for shift in edge.extrude {
@@ -424,7 +440,11 @@ input_file: tests/fixtures/packages/fletcher-draw.typ
       // Choose label side to be on outside of arc
       edge.label-side = if (
         edge.bend > 0deg
-      ) { left } else { right }
+      ) {
+        left
+      } else {
+        right
+      }
     }
 
     place-edge-label-on-curve(
@@ -475,7 +495,9 @@ input_file: tests/fixtures/packages/fletcher-draw.typ
     let Δθ = wrap-angle-180(
       θs.at(i) - θs.at(i - 1),
     )
-    let dir = if Δθ > 0deg { +1 } else {
+    let dir = if Δθ > 0deg {
+      +1
+    } else {
       -1
     } // +1 if ccw, -1 if cw
 
@@ -691,7 +713,9 @@ input_file: tests/fixtures/packages/fletcher-draw.typ
     )
     let label-options = if (
       label-pos == none
-    ) { (label: none) } else {
+    ) {
+      (label: none)
+    } else {
       (
         label-pos: label-pos,
         label: edge.label,
@@ -1164,7 +1188,9 @@ input_file: tests/fixtures/packages/fletcher-draw.typ
     for axis in range(2) {
       let swap(a, b) = if axis != 1 {
         (a, b)
-      } else { (b, a) }
+      } else {
+        (b, a)
+      }
       let x-range = (
         u-range,
         v-range,
@@ -1235,7 +1261,9 @@ input_file: tests/fixtures/packages/fletcher-draw.typ
           )[#x],
           anchor: if axis == 0 {
             "north"
-          } else { "east" },
+          } else {
+            "east"
+          },
         )
       }
     }
@@ -1245,7 +1273,9 @@ input_file: tests/fixtures/packages/fletcher-draw.typ
         .flip
         .xy {
         ($arrow$, $arrow.t.twohead$)
-      } else { ($u$, $v$) }
+      } else {
+        ($u$, $v$)
+      }
 
       let dir-to-arrow(dir) = {
         if dir == ltr {
@@ -1362,7 +1392,9 @@ input_file: tests/fixtures/packages/fletcher-draw.typ
           given,
           if type(raw) == label {
             raw
-          } else { xyz },
+          } else {
+            xyz
+          },
         )
         let node = node-finder(key)
         node

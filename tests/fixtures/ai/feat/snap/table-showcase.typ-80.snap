@@ -1,5 +1,5 @@
 ---
-source: tests/src/unit.rs
+source: tests/runner/whole_file.rs
 input_file: tests/fixtures/ai/feat/table-showcase.typ
 ---
 // DUMMY
@@ -110,9 +110,13 @@ input_file: tests/fixtures/ai/feat/table-showcase.typ
   columns: (auto,) * 5,
   stroke: 0.5pt,
   fill: (col, row) => {
-    if row == 0 or row == 1 { rgb("#e3f2fd") } else if row >= 8 {
+    if row == 0 or row == 1 {
+      rgb("#e3f2fd")
+    } else if row >= 8 {
       rgb("#f3e5f5")
-    } else if calc.rem(row, 2) == 0 { rgb("#f9f9f9") }
+    } else if calc.rem(row, 2) == 0 {
+      rgb("#f9f9f9")
+    }
   },
 
   // Multi-level header
@@ -231,16 +235,24 @@ input_file: tests/fixtures/ai/feat/table-showcase.typ
   table(
     columns: (auto,) * 6,
     stroke: (x, y) => {
-      if y == 0 { (bottom: 2pt + rgb("#333")) } else if y == metrics.len() + 1 {
+      if y == 0 {
+        (bottom: 2pt + rgb("#333"))
+      } else if y == metrics.len() + 1 {
         (top: 2pt + rgb("#333"))
-      } else { (bottom: 0.5pt + rgb("#ccc")) }
+      } else {
+        (bottom: 0.5pt + rgb("#ccc"))
+      }
     },
     fill: (col, row) => {
-      if row == 0 { rgb("#e1f5fe") } else if (
-        metrics.at(row - 1).performance >= 95
-      ) { rgb("#e8f5e8") } else if metrics.at(row - 1).performance >= 90 {
+      if row == 0 {
+        rgb("#e1f5fe")
+      } else if metrics.at(row - 1).performance >= 95 {
+        rgb("#e8f5e8")
+      } else if metrics.at(row - 1).performance >= 90 {
         rgb("#fff3e0")
-      } else if metrics.at(row - 1).performance < 85 { rgb("#ffebee") }
+      } else if metrics.at(row - 1).performance < 85 {
+        rgb("#ffebee")
+      }
     },
 
     [*Department*],
@@ -257,9 +269,13 @@ input_file: tests/fixtures/ai/feat/table-showcase.typ
         str(m.projects),
         str(m.satisfaction) + "%",
         m.trend,
-        if m.performance >= 95 { "Excellent" } else if m.performance >= 90 {
+        if m.performance >= 95 {
+          "Excellent"
+        } else if m.performance >= 90 {
           "Good"
-        } else if m.performance >= 85 { "Average" } else {
+        } else if m.performance >= 85 {
+          "Average"
+        } else {
           "Needs Improvement"
         },
       ))

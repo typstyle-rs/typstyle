@@ -1,5 +1,5 @@
 ---
-source: tests/src/unit.rs
+source: tests/runner/whole_file.rs
 input_file: tests/fixtures/ai/feat/comprehensive-showcase.typ
 ---
 // DUMMY
@@ -85,9 +85,13 @@ input_file: tests/fixtures/ai/feat/comprehensive-showcase.typ
   // Heading styling with advanced formatting
   show heading: it => {
     let sizes = layout.typography.sizes.headings
-    let size = if it.level == 1 { sizes.h1 } else if it.level == 2 {
+    let size = if it.level == 1 {
+      sizes.h1
+    } else if it.level == 2 {
       sizes.h2
-    } else { sizes.h3 }
+    } else {
+      sizes.h3
+    }
 
     (
       v(layout.spacing.sections)
@@ -275,14 +279,22 @@ input_file: tests/fixtures/ai/feat/comprehensive-showcase.typ
     table(
       columns: (auto, auto, auto, auto, auto, auto),
       stroke: (x, y) => {
-        if y == 0 { (bottom: 2pt + rgb("#333")) } else if y <= 3 {
+        if y == 0 {
+          (bottom: 2pt + rgb("#333"))
+        } else if y <= 3 {
           (bottom: 0.5pt + rgb("#ddd"))
-        } else { (top: 2pt + rgb("#333")) }
+        } else {
+          (top: 2pt + rgb("#333"))
+        }
       },
       fill: (col, row) => {
-        if row == 0 { rgb("#e3f2fd") } else if row == 4 {
+        if row == 0 {
+          rgb("#e3f2fd")
+        } else if row == 4 {
           rgb("#f3e5f5")
-        } else if calc.rem(row, 2) == 0 { rgb("#f8f9fa") }
+        } else if calc.rem(row, 2) == 0 {
+          rgb("#f8f9fa")
+        }
       },
 
       // Header
@@ -527,7 +539,9 @@ input_file: tests/fixtures/ai/feat/comprehensive-showcase.typ
                   + 1e-9
               )
           )
-        } else { none }
+        } else {
+          none
+        }
 
         (
           correlation: correlation-results,
@@ -547,9 +561,13 @@ input_file: tests/fixtures/ai/feat/comprehensive-showcase.typ
       id: i + 1,
       value: 50 + calc.sin(i * 0.5) * 20 + (random(seed: i) - 0.5) * 10,
       timestamp: datetime(year: 2024, month: 6, day: i + 1),
-      category: if calc.rem(i, 3) == 0 { "A" } else if calc.rem(i, 3) == 1 {
+      category: if calc.rem(i, 3) == 0 {
+        "A"
+      } else if calc.rem(i, 3) == 1 {
         "B"
-      } else { "C" },
+      } else {
+        "C"
+      },
     ))
 
     let processed = (data-processor.transform)(

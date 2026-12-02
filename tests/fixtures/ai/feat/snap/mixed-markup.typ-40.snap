@@ -1,5 +1,5 @@
 ---
-source: tests/src/unit.rs
+source: tests/runner/whole_file.rs
 input_file: tests/fixtures/ai/feat/mixed-markup.typ
 ---
 // DUMMY
@@ -64,7 +64,9 @@ Shopping list for #datetime.today().display("[month repr:short] [day]"):
         )
         (
           (
-            if growth > 0 { "+" } else {
+            if growth > 0 {
+              "+"
+            } else {
               ""
             }
           )

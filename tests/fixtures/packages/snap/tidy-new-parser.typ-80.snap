@@ -1,5 +1,5 @@
 ---
-source: tests/src/unit.rs
+source: tests/runner/whole_file.rs
 input_file: tests/fixtures/packages/tidy-new-parser.typ
 ---
 /*
@@ -40,12 +40,16 @@ input_file: tests/fixtures/packages/tidy-new-parser.typ
   for c in text {
     let ignore-char = false
     if c == "\"" and previous-char != "\\" {
-      if literal-mode == none { literal-mode = "\"" } else if (
-        literal-mode == "\""
-      ) { literal-mode = none }
+      if literal-mode == none {
+        literal-mode = "\""
+      } else if literal-mode == "\"" {
+        literal-mode = none
+      }
     }
     if literal-mode == none {
-      if c == "(" { brace-level += 1 } else if c == ")" {
+      if c == "(" {
+        brace-level += 1
+      } else if c == ")" {
         brace-level -= 1
       } else if c == "," and brace-level == 1 {
         if is-named {

@@ -1,5 +1,5 @@
 ---
-source: tests/src/unit.rs
+source: tests/runner/whole_file.rs
 input_file: tests/fixtures/ai/feat/table-showcase.typ
 ---
 // DUMMY
@@ -342,13 +342,19 @@ input_file: tests/fixtures/ai/feat/table-showcase.typ
       } else if (
         metrics.at(row - 1).performance
           >= 95
-      ) { rgb("#e8f5e8") } else if (
+      ) {
+        rgb("#e8f5e8")
+      } else if (
         metrics.at(row - 1).performance
           >= 90
-      ) { rgb("#fff3e0") } else if (
+      ) {
+        rgb("#fff3e0")
+      } else if (
         metrics.at(row - 1).performance
           < 85
-      ) { rgb("#ffebee") }
+      ) {
+        rgb("#ffebee")
+      }
     },
 
     [*Department*],
@@ -371,7 +377,9 @@ input_file: tests/fixtures/ai/feat/table-showcase.typ
           "Good"
         } else if m.performance >= 85 {
           "Average"
-        } else { "Needs Improvement" },
+        } else {
+          "Needs Improvement"
+        },
       ))
       .flatten(),
   ),

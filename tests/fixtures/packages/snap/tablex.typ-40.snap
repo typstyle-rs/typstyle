@@ -1,5 +1,5 @@
 ---
-source: tests/src/unit.rs
+source: tests/runner/whole_file.rs
 input_file: tests/fixtures/packages/tablex.typ
 ---
 // Welcome to tablex!
@@ -516,10 +516,14 @@ input_file: tests/fixtures/packages/tablex.typ
   let result = ()
   let rowspan = if "rowspan" in cell {
     cell.rowspan
-  } else { 1 }
+  } else {
+    1
+  }
   let colspan = if "colspan" in cell {
     cell.colspan
-  } else { 1 }
+  } else {
+    1
+  }
 
   if rowspan < 1 {
     panic(
@@ -4362,7 +4366,9 @@ input_file: tests/fixtures/packages/tablex.typ
         original-cells.map(c => {
           if is-tablex-occupied(c) {
             none
-          } else { c }
+          } else {
+            c
+          }
         }),
       )
 
@@ -4461,7 +4467,9 @@ input_file: tests/fixtures/packages/tablex.typ
         original-cells.map(c => {
           if is-tablex-occupied(c) {
             none
-          } else { c }
+          } else {
+            c
+          }
         }),
       )
 
@@ -4886,7 +4894,11 @@ input_file: tests/fixtures/packages/tablex.typ
       // the same size as the last specified row.
       let last-row-size = if (
         rows.len() == 0
-      ) { auto } else { rows.last() }
+      ) {
+        auto
+      } else {
+        rows.last()
+      }
       for _ in range(
         grid_info.new_row_count
           - row_len,

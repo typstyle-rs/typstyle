@@ -1,5 +1,5 @@
 ---
-source: tests/src/unit.rs
+source: tests/runner/whole_file.rs
 input_file: tests/fixtures/unit/table/colspan.typ
 ---
 #let ofi = [Office]
@@ -15,12 +15,16 @@ input_file: tests/fixtures/unit/table/colspan.typ
   columns: 6 * (1fr,),
   align: (x, y) => if x == 0 or y == 0 {
     left
-  } else { center },
+  } else {
+    center
+  },
   stroke: (x, y) => (
     // Separate black cells with white strokes.
     left: if y == 0 and x > 0 {
       white
-    } else { black },
+    } else {
+      black
+    },
     rest: black,
   ),
   fill: (_, y) => if y == 0 { black },

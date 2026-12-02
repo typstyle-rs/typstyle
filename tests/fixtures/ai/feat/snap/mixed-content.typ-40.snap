@@ -1,5 +1,5 @@
 ---
-source: tests/src/unit.rs
+source: tests/runner/whole_file.rs
 input_file: tests/fixtures/ai/feat/mixed-content.typ
 ---
 #import "@preview/cetz:0.4.0": (
@@ -300,7 +300,9 @@ Our experimental design included three conditions. The results show:
       )
       let significance = if (
         calc.abs(results.mean) > 0.2
-      ) { "significant" } else {
+      ) {
+        "significant"
+      } else {
         "non-significant"
       }
       [

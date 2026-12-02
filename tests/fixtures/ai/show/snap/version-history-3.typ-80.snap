@@ -1,5 +1,5 @@
 ---
-source: tests/src/unit.rs
+source: tests/runner/whole_file.rs
 input_file: tests/fixtures/ai/show/version-history-3.typ
 ---
 #let version-data = (
@@ -52,9 +52,13 @@ input_file: tests/fixtures/ai/show/version-history-3.typ
 }
 
 #let get-version-type(version) = {
-  if version.contains("rc") { "rc" } else if (
-    version.match(regex("v\d+\.\d+\.0$")) != none
-  ) { "minor" } else { "patch" }
+  if version.contains("rc") {
+    "rc"
+  } else if version.match(regex("v\d+\.\d+\.0$")) != none {
+    "minor"
+  } else {
+    "patch"
+  }
 }
 
 #let version-colors = (

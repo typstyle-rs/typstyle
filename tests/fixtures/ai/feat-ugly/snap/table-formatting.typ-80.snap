@@ -1,5 +1,5 @@
 ---
-source: tests/src/unit.rs
+source: tests/runner/whole_file.rs
 input_file: tests/fixtures/ai/feat-ugly/table-formatting.typ
 ---
 // DUMMY
@@ -66,12 +66,16 @@ Tables with terrible spacing:
 #table(
   columns: 3,
   stroke: (x, y) => {
-    if y == 0 { (bottom: 2pt + rgb("#333")) } else {
+    if y == 0 {
+      (bottom: 2pt + rgb("#333"))
+    } else {
       (bottom: 0.5pt + rgb("#ddd"))
     }
   },
   fill: (col, row) => {
-    if row == 0 { rgb("#e3f2fd") } else if calc.rem(row, 2) == 0 {
+    if row == 0 {
+      rgb("#e3f2fd")
+    } else if calc.rem(row, 2) == 0 {
       rgb("#f8f9fa")
     }
   },
