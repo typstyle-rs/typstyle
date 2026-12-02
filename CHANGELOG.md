@@ -2,14 +2,8 @@
 
 ## Unreleased
 
-- Feature: Add `math_formatting = "preserve"` / `--math-formatting=preserve` to copy every
-  equation's source text verbatim, including spacing, comments, and embedded code
-  ([#534](https://github.com/typstyle-rs/typstyle/issues/534)). An enclosing layout may
-  move the equation's opening line, but the equation's own lines are never reindented.
-- Feature: Add `math_formatting = "unaligned"` / `--math-formatting=unaligned` to format
-  math tokens without `&` alignment grids.
-- Breaking: `Config` gains `math_formatting`; exhaustive Rust `Config` literals must add
-  `..Config::default()`. Missing serialized settings default to `"full"`.
+- Feature: Add `math_formatting` / `--math-formatting` modes that change how math is formatted. `preserve` copies every equation's source text verbatim, including spacing, comments, and embedded code; an enclosing layout may move the equation's opening line, but the equation's own lines are never reindented. `unaligned` formats math tokens without `&` alignment grids ([#534](https://github.com/typstyle-rs/typstyle/issues/534)).
+- Feature: Treat block equations as combinable arguments, so a function call whose last argument is a block equation can use the compact layout instead of expanding into an indented argument list.
 
 - Fix: With `--wrap-text=sentence` or `--wrap-text=fill-sentence`, detect sentence boundaries from the surrounding prose instead of each text node in isolation. Breaks no longer land inside a sentence that continues across emphasis, quotes, or raw text, or after known abbreviations, and closing delimiters, labels, and a trailing `\` stay with the sentence they end. Adjacent CJK sentences can now start on new lines without a source space.
   ([#501](https://github.com/typstyle-rs/typstyle/issues/501))

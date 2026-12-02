@@ -1,0 +1,24 @@
+---
+source: tests/runner/whole_file.rs
+input_file: tests/fixtures/unit/code/args/equation.typ
+---
+#figure($ a+b=c $)
+
+#align(center, $
+  a+b \
+  = c
+$)
+
+#figure($
+  a+b \
+  = c
+$)
+
+#figure(
+  $
+    a+b \
+    = c
+  $,
+)
+
+#box($a+b=c$)
