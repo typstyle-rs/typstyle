@@ -188,6 +188,7 @@ When determining if an argument is combinable, Typstyle first removes any outer 
 - *Structured data*: arrays, dictionaries
 - *Function calls*: nested function invocations
 - *Content blocks*: markup content in square brackets, raw blocks
+- *Block equations*: math equations surrounded by spaces, such as `$ x = y $`
 
 #callout.note[
   Typstyle uses extra checks to prevent overly simple expressions from being treated as combinable. These heuristics may be refined in future versions.
