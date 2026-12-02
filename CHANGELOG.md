@@ -7,6 +7,7 @@
 
 - Fix: With `--wrap-text=sentence` or `--wrap-text=fill-sentence`, detect sentence boundaries from the surrounding prose instead of each text node in isolation. Breaks no longer land inside a sentence that continues across emphasis, quotes, or raw text, or after known abbreviations, and closing delimiters, labels, and a trailing `\` stay with the sentence they end. Adjacent CJK sentences can now start on new lines without a source space.
   ([#501](https://github.com/typstyle-rs/typstyle/issues/501))
+- Fix: Treat multiline string literals as multiline content, so enclosing layouts expand instead of pretending to fit on one line. The string's literal bytes and whitespace are preserved.
 
 ## v0.15.3 - [2026-11-15]
 

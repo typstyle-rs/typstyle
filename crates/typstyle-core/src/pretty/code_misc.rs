@@ -11,6 +11,12 @@ impl<'a> Format<'a> for Ident<'a> {
     }
 }
 
+impl<'a> Format<'a> for Str<'a> {
+    fn format_unchecked(self, p: &'a PrettyPrinter<'a>, _ctx: Context) -> ArenaDoc<'a> {
+        p.verbatim_text(self.to_untyped().leaf_text().as_str())
+    }
+}
+
 impl<'a> Format<'a> for ArrayItem<'a> {
     fn format(self, p: &'a PrettyPrinter<'a>, ctx: Context) -> ArenaDoc<'a> {
         p.format_checked(ctx, self)
