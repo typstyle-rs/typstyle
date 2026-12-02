@@ -4,8 +4,7 @@ input_file: tests/fixtures/unit/markup/reflow/multiline.typ
 ---
 /// typstyle: wrap_text
 
-This is a paragraph with a multiline string
-#"This is a multiline
+This is a paragraph with a multiline string #"This is a multiline
 string that spans
 multiple lines" and continues after.
 

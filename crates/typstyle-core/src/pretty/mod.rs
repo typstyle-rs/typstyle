@@ -266,7 +266,7 @@ impl<'a> Format<'a> for Expr<'a> {
             Expr::Int(i) => p.trivia(i.to_untyped()),
             Expr::Float(f) => p.trivia(f.to_untyped()),
             Expr::Numeric(n) => p.trivia(n.to_untyped()),
-            Expr::Str(s) => p.trivia(s.to_untyped()),
+            Expr::Str(s) => s.format_unchecked(p, ctx),
             Expr::CodeBlock(c) => c.format_unchecked(p, ctx),
             Expr::ContentBlock(c) => c.format_unchecked(p, ctx),
             Expr::Parenthesized(paren) => paren.format_unchecked(p, ctx),
