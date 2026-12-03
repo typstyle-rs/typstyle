@@ -82,7 +82,7 @@ impl<'a> PrettyPrinter<'a> {
                 collector.push_comment(self.comment(node));
             };
         }
-        let doc = collector.collect();
+        let doc = collector.collect(self.render_options());
         self.block_indent(doc).group().parens()
     }
 }

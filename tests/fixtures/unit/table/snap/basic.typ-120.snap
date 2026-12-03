@@ -1,5 +1,5 @@
 ---
-source: tests/src/unit.rs
+source: tests/runner/whole_file.rs
 input_file: tests/fixtures/unit/table/basic.typ
 ---
 #table(
@@ -15,6 +15,7 @@ input_file: tests/fixtures/unit/table/basic.typ
   columns: 3,
   gutter: 3pt,
   [Name], [Age], [Strength],
+
   [Hannes],
   [36],
   [GraceGraceGraceGraceGraceGraceGraceGraceGraceGraceGraceGraceGraceGraceGraceGraceGraceGraceGraceGraceGraceGraceGrace],

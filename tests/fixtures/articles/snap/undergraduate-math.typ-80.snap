@@ -1,5 +1,5 @@
 ---
-source: tests/src/unit.rs
+source: tests/runner/whole_file.rs
 input_file: tests/fixtures/articles/undergraduate-math.typ
 ---
 // Meta data
@@ -146,6 +146,7 @@ Your document should contain at least this.
   align: (right, left, right, left),
   column-gutter: (1em, 1.5em, 1em),
   [$x^2$], [`x^2`], [$sqrt(2)$, $root(n, 3)$], [`sqrt(2)`, `root(n, 3)`],
+
   [$x_(i, j)$],
   [`x_(i, j)`],
   [$2 / 3$, $2 \/ 3$],
@@ -193,6 +194,7 @@ Get script letters, such as $cal(P)$ from `$cal(P)$`, by changing the `stylistic
   [$subset$], [`subset`], [$bb(Q)$], [`QQ`, `bb(Q)`], [$not$], [`not`],
   [$subset.eq$], [`subset.eq`], [$bb(N)$], [`NN`, `bb(N)`], [$or$], [`or`],
   [$supset$], [`supset`], [$bb(C)$], [`CC`, `bb(C)`], [$and$], [`and`],
+
   [$supset.eq$],
   [`supset.eq`],
   [$diameter$],
@@ -240,6 +242,7 @@ Get the set complement $A^(sans(c))$ with `A^(sans(c))` (or $A^(complement)$ wit
   align: (right, left, right, left, right, left),
   column-gutter: (1em, 1.5em, 1em, 1.5em, 1em),
   [$f'$], [`f'`, `f prime`], [$dot(a)$], [`dot(a)`], [$tilde(a)$], [`tilde(a)`],
+
   [$f prime.double$],
   [`f prime.double`],
   [$diaer(a)$],
@@ -308,6 +311,7 @@ $ cosec x = 1/(sin x) $
   align: (right, left, right, left, right, left),
   column-gutter: (0.5em, 1em, 0.5em, 1em, 0.5em),
   [$<$], [`<`, `lt`], [$angle$], [`angle`], [$dot$], [`dot`],
+
   [$<=$],
   [`<=`, `lt.eq`],
   [$angle.arc$],
@@ -318,6 +322,7 @@ $ cosec x = 1/(sin x) $
   [$>$], [`>`, `gt`], [$ell$], [`ell`], [$minus.plus$], [`minus.plus`],
   [$>=$], [`>=`, `gt.eq`], [$parallel$], [`parallel`], [$times$], [`times`],
   [$!=$], [`!=`, `eq.not`], [$45 degree$], [`45 degree`], [$div$], [`div`],
+
   [$<<$],
   [`<<`, `lt.double`],
   [$tilde.equiv$],
@@ -348,6 +353,7 @@ $ cosec x = 1/(sin x) $
 
   [$equiv$], [`equiv`], [$tilde.not$], [`tilde.not`], [$diff$], [`diff`],
   [$prec$], [`prec`], [$plus.circle$], [`plus.circle`], [$nabla$], [`nabla`],
+
   [$prec.eq$],
   [`prec.eq`],
   [$minus.circle$],
@@ -356,6 +362,7 @@ $ cosec x = 1/(sin x) $
   [`planck.reduce`],
 
   [$succ$], [`succ`], [$dot.circle$], [`dot.circle`], [$compose$], [`compose`],
+
   [$succ.eq$],
   [`succ.eq`],
   [$times.circle$],
@@ -410,6 +417,7 @@ These do the same.
   column-gutter: (1em, 1.5em, 1em),
   row-gutter: 0.5em,
   [$integral$], [`integral`], [$integral.double$], [`integral.double`],
+
   [$integral.triple$],
   [`integral.triple`],
   [$integral.cont$],
@@ -611,6 +619,7 @@ The last three here are display style.
   ],
 
   [$ 9.8 thin "m/s"^2 $], [`9.8 thin "m/s"^2` @tricky],
+
   [$ lim_(h->0) (f(x+h)-f(x))/h $],
   [
     ```

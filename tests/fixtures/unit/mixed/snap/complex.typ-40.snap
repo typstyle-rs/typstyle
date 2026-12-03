@@ -1,5 +1,5 @@
 ---
-source: tests/src/unit.rs
+source: tests/runner/whole_file.rs
 input_file: tests/fixtures/unit/mixed/complex.typ
 ---
 #let complex_function(
@@ -108,6 +108,7 @@ $
 #table(
   columns: (1fr, 2fr),
   [ * Header 1 *], [*Header    2*],
+
   [Cell   1],
   [  Cell with
     #text(

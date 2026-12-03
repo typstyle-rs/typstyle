@@ -2,6 +2,10 @@
 //!
 //! Comments and blank lines form their own rows instead of being reflowed.
 
+use std::io;
+
+use prettyless::RenderOptions;
+
 use crate::pretty::prelude::*;
 
 /// Collects table or grid cells and reflows them into rows of a fixed column count.
@@ -111,34 +115,107 @@ impl<'a> TableCollector<'a> {
 
     /// Builds the final document, joining rows with hard line breaks and dropping
     /// trailing blank lines.
-    pub fn collect(mut self) -> ArenaDoc<'a> {
+    pub fn collect(mut self, options: RenderOptions) -> ArenaDoc<'a> {
         self.flush_cells();
         while matches!(self.rows.last(), Some(Row::Linebreak)) {
             self.rows.pop();
         }
+        let arena = self.arena;
         let num_rows = self.rows.len();
-        let only_one_row = num_rows == 1;
-        self.arena.intersperse(
-            self.rows.into_iter().enumerate().map(|(i, row)| match row {
+        let mut previous_flat_row: Option<ArenaDoc<'a>> = None;
+        let rows = self.rows.into_iter().enumerate().map(|(i, row)| {
+            let previous = previous_flat_row.take();
+            match row {
                 Row::Cells {
                     mut doc,
                     auto_break,
                 } => {
-                    doc += if only_one_row {
-                        self.arena.text(",").when_group_break()
+                    doc += if num_rows == 1 {
+                        arena.text(",").when_group_break()
                     } else {
-                        self.arena.text(",")
+                        arena.text(",")
                     };
-                    if i + 1 < num_rows && auto_break {
-                        doc += self.arena.line_()
+                    let mut leading_margin = arena.nil();
+                    if self.columns > 1 && num_rows > 1 {
+                        let flat = doc.clone().flatten().partial_union(arena.fail()).into_ref();
+                        previous_flat_row = Some(flat.clone());
+                        if let Some(previous) = previous {
+                            leading_margin = arena.on_nesting(move |indent| {
+                                // Both groups start on their own line at this nesting.
+                                // A broken predecessor already inserts a trailing margin.
+                                let options =
+                                    options.with_width(options.width.saturating_sub(indent));
+                                if previous.render_with(options, &mut io::sink()).is_ok()
+                                    && flat.render_with(options, &mut io::sink()).is_err()
+                                {
+                                    arena.hard_line().into_doc()
+                                } else {
+                                    arena.nil().into_doc()
+                                }
+                            });
+                        }
                     }
-                    doc.group()
+                    if i + 1 < num_rows && auto_break {
+                        doc += arena.line_();
+                    }
+                    leading_margin + doc.group()
                 }
-                Row::Block(doc) => doc + self.arena.text(","),
+                Row::Block(doc) => doc + arena.text(","),
                 Row::Comment(doc) => doc,
-                Row::Linebreak => self.arena.nil(),
-            }),
-            hard_line(),
-        )
+                Row::Linebreak => arena.nil(),
+            }
+        });
+        arena.intersperse(rows, hard_line())
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use crate::{Config, Typstyle};
+
+    #[test]
+    fn separates_short_and_multiline_table_rows() {
+        let input = "\
+#table(columns: 2,
+  [a], [b],
+  [a moderately long description], [another long description],
+  [one more extended description], [the final long description],
+  [c], [d],
+)
+";
+        let expected = "\
+#table(
+  columns: 2,
+  [a], [b],
+
+  [a moderately long description],
+  [another long description],
+
+  [one more extended description],
+  [the final long description],
+
+  [c], [d],
+)
+";
+        let formatter = Typstyle::new(Config::new().with_width(40));
+
+        let formatted = formatter.format_text(input).render().unwrap();
+        assert_eq!(formatted, expected);
+        assert_eq!(
+            formatter.format_text(&formatted).render().unwrap(),
+            formatted
+        );
+    }
+
+    #[test]
+    fn table_pretty_ir_grows_with_row_count() {
+        let formatter = Typstyle::default();
+        let pretty_ir_len = |row_count| {
+            let rows = "  [short], [cell],\n".repeat(row_count);
+            let input = format!("#table(columns: 2,\n{rows})\n");
+            formatter.format_text(input).render_ir().unwrap().len()
+        };
+
+        assert!(pretty_ir_len(8) < 3 * pretty_ir_len(4));
     }
 }

@@ -1,5 +1,5 @@
 ---
-source: tests/src/unit.rs
+source: tests/runner/whole_file.rs
 input_file: tests/fixtures/ai/basic/technical.typ
 ---
 /// typstyle: wrap_text
@@ -225,6 +225,7 @@ and returns detailed error information:
   columns: (auto, auto, 1fr),
   stroke: 0.5pt,
   [*HTTP*], [*Code*], [*Description*],
+
   [400],
   [VALIDATION_ERROR],
   [Request data failed validation],
