@@ -55,8 +55,8 @@ c&=sum_(i=1)^n x_i
 $
 ```
 
-Set `math_formatting: "unaligned"` (or pass `--math-formatting=unaligned`) to
-format math tokens without the alignment grid.
+Set `math_formatting: "unaligned"` to format math tokens without the alignment
+grid.
 
 = Comments in Math
 

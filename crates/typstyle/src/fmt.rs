@@ -69,7 +69,6 @@ impl StyleArgs {
             },
             math_formatting: match self.math_formatting {
                 MathFormattingMode::Full => MathFormatting::Full,
-                MathFormattingMode::Unaligned => MathFormatting::Unaligned,
                 MathFormattingMode::Preserve => MathFormatting::Preserve,
             },
             ..Default::default()

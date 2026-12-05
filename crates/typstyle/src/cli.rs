@@ -153,13 +153,12 @@ pub struct StyleArgs {
     )]
     pub wrap_text: WrapTextMode,
 
-    /// Math formatting policy: full (default), unaligned, or preserve.
+    /// Math formatting policy: full (default) or preserve.
     ///
-    /// `full` formats math and aligns `&` points into a grid; `unaligned` formats
-    /// math tokens without the alignment grid; `preserve` copies every equation's
-    /// source text verbatim, including spacing, line breaks, comments, and embedded
-    /// code. An enclosing layout may move the equation's opening line, but the
-    /// equation's own text is not indented.
+    /// `full` formats math and aligns `&` points into a grid; `preserve` copies
+    /// every equation's source text verbatim, including spacing, line breaks,
+    /// comments, and embedded code. An enclosing layout may move the equation's
+    /// opening line, but the equation's own text is not indented.
     #[arg(long, value_enum, default_value_t = MathFormattingMode::Full, global = true)]
     pub math_formatting: MathFormattingMode,
 }
@@ -182,8 +181,6 @@ pub enum MathFormattingMode {
     /// Format equations with the math layout engine, including `&` alignment grids.
     #[default]
     Full,
-    /// Format equations with the math layout engine, without `&` alignment grids.
-    Unaligned,
     /// Copy equations verbatim without indenting them.
     Preserve,
 }
