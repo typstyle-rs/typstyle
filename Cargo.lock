@@ -4555,7 +4555,7 @@ dependencies = [
 
 [[package]]
 name = "typstyle"
-version = "0.15.3"
+version = "0.15.4"
 dependencies = [
  "anstream",
  "anyhow",
@@ -4580,7 +4580,7 @@ dependencies = [
 
 [[package]]
 name = "typstyle-consistency"
-version = "0.15.3"
+version = "0.15.4"
 dependencies = [
  "anyhow",
  "colored",
@@ -4599,7 +4599,7 @@ dependencies = [
 
 [[package]]
 name = "typstyle-core"
-version = "0.15.3"
+version = "0.15.4"
 dependencies = [
  "criterion",
  "icu_segmenter",
@@ -4618,7 +4618,7 @@ dependencies = [
 
 [[package]]
 name = "typstyle-tests"
-version = "0.15.3"
+version = "0.15.4"
 dependencies = [
  "anyhow",
  "console",
@@ -4635,7 +4635,7 @@ dependencies = [
 
 [[package]]
 name = "typstyle-typlugin"
-version = "0.15.3"
+version = "0.15.4"
 dependencies = [
  "serde_json",
  "typst-syntax",
@@ -4645,7 +4645,7 @@ dependencies = [
 
 [[package]]
 name = "typstyle-wasm"
-version = "0.15.3"
+version = "0.15.4"
 dependencies = [
  "console_error_panic_hook",
  "js-sys",
