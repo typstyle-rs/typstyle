@@ -72,7 +72,7 @@ Format Configuration:
       --wrap-text[=<WRAP_TEXT>]
           Text wrapping mode: none (default), fill (wrap to line width), sentence (one per line), or fill-sentence (both) [default: none] [possible values: none, fill, sentence, fill-sentence]
       --math-formatting <MATH_FORMATTING>
-          Math formatting policy: full (default), unaligned, or preserve [default: full] [possible values: full, unaligned, preserve]
+          Math formatting policy: full (default) or preserve [default: full] [possible values: full, preserve]
 
 Debug Options:
   -a, --ast         Print the AST of the input file

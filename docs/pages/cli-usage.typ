@@ -67,13 +67,6 @@ the equation's own lines are never reindented:
 typstyle --math-formatting=preserve --inplace file.typ
 ```
 
-Full math formatting aligns `&` points by default. Use `unaligned` to format
-math tokens without the alignment grid:
-
-```bash
-typstyle --math-formatting=unaligned --inplace file.typ
-```
-
 === Line Endings
 
 The default `preserve` policy retains consistent LF or CRLF conventions.
