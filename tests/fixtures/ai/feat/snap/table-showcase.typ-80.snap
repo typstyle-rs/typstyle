@@ -18,6 +18,7 @@ input_file: tests/fixtures/ai/feat/table-showcase.typ
   fill: (col, row) => if row == 0 { rgb("#e8f4fd") },
 
   [*Product*], [*Description*], [*Price*], [*Stock*],
+
   [Laptop],
   [High-performance computing device with advanced graphics],
   [\$1,299],

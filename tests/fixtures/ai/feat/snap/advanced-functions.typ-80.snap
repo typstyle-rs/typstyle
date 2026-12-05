@@ -1,5 +1,5 @@
 ---
-source: tests/src/unit.rs
+source: tests/runner/whole_file.rs
 input_file: tests/fixtures/ai/feat/advanced-functions.typ
 ---
 // DUMMY
@@ -42,6 +42,7 @@ input_file: tests/fixtures/ai/feat/advanced-functions.typ
         rows: (auto, auto),
         stroke: 0.5pt,
         [Data A], [Data B], [Data C],
+
         [#format-number(123.456)],
         [#format-number(789.012)],
         [#format-number(345.678)],

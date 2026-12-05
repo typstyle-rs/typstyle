@@ -1,5 +1,5 @@
 ---
-source: tests/src/unit.rs
+source: tests/runner/whole_file.rs
 input_file: tests/fixtures/packages/quill-gallery.typ
 ---
 /// typstyle: wrap_text
@@ -53,6 +53,7 @@ input_file: tests/fixtures/packages/quill-gallery.typ
     raw("ctrl(open: true)"),
 
     [Target], quantum-circuit(1, targ(), 1), raw("targ()"), [Swap target], quantum-circuit(1, swap(), 1), raw("swap()"),
+
     [Permutation \ gate],
     quantum-circuit(1, permute(2, 0, 1), 1, [\ ], 3, [\ ], 3),
     raw("permute(2,0,1)"),
