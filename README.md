@@ -200,6 +200,12 @@ This is a practical subset for recursive discovery, not exact
 - Read from stdin and print the result to stdout:
 
   ```sh
+  cat file.typ | typstyle
+  ```
+
+- Write the formatted output to a file:
+
+  ```sh
   cat file.typ | typstyle > file-formatted.typ
   ```
 
