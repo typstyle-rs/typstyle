@@ -1,5 +1,5 @@
 ---
-source: tests/src/unit.rs
+source: tests/runner/whole_file.rs
 input_file: tests/fixtures/unit/table/complex.typ
 ---
 // Simple table with header and footer
@@ -90,6 +90,7 @@ input_file: tests/fixtures/unit/table/complex.typ
   text(blue)[Colored],
 
   [_Italic_], `code`, $x^2$,
+
   box(width: 2cm)[Constrained],
   align(center)[Centered],
   link("url"),

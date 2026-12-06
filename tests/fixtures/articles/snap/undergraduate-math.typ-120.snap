@@ -1,5 +1,5 @@
 ---
-source: tests/src/unit.rs
+source: tests/runner/whole_file.rs
 input_file: tests/fixtures/articles/undergraduate-math.typ
 ---
 // Meta data
@@ -531,6 +531,7 @@ The last three here are display style.
   ],
 
   [$ 9.8 thin "m/s"^2 $], [`9.8 thin "m/s"^2` @tricky],
+
   [$ lim_(h->0) (f(x+h)-f(x))/h $],
   [
     ```

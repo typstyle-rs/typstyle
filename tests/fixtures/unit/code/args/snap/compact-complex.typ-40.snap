@@ -1,5 +1,5 @@
 ---
-source: tests/src/unit.rs
+source: tests/runner/whole_file.rs
 input_file: tests/fixtures/unit/code/args/compact-complex.typ
 ---
 #let f(..args) = {
@@ -395,6 +395,7 @@ input_file: tests/fixtures/unit/code/args/compact-complex.typ
     columns: (1fr, 2fr),
     rows: (auto, auto),
     [Cell 1], block[Cell 2],
+
     box(width: 100%)[Cell 3],
     stack[
       Stacked

@@ -1,5 +1,5 @@
 ---
-source: tests/src/unit.rs
+source: tests/runner/whole_file.rs
 input_file: tests/fixtures/unit/table/header-footer.typ
 ---
 #table(
@@ -12,6 +12,7 @@ input_file: tests/fixtures/unit/table/header-footer.typ
     repeat: true,
   ),
   [Hydrochloric Acid], [12.0], [92.1],
+
   [Sodium Myreth Sulfate],
   [16.6],
   [104],

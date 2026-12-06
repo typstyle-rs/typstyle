@@ -628,6 +628,7 @@ input_file: tests/fixtures/ai/feat/comprehensive-showcase.typ
         columns: (auto, auto),
         stroke: none,
         [Mean:], [#normal-moments.mean],
+
         [Variance:],
         [#normal-moments.variance],
 
@@ -642,6 +643,7 @@ input_file: tests/fixtures/ai/feat/comprehensive-showcase.typ
         columns: (auto, auto),
         stroke: none,
         [Mean:], [#exp-moments.mean],
+
         [Variance:],
         [#exp-moments.variance],
 
