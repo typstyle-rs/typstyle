@@ -1,5 +1,5 @@
 ---
-source: tests/src/unit.rs
+source: tests/runner/whole_file.rs
 input_file: tests/fixtures/packages/cetz-tree.typ
 ---
 // CeTZ Library for Layouting Tree-Nodes
@@ -79,11 +79,7 @@ input_file: tests/fixtures/packages/cetz-tree.typ
         panic("Unsupported content type " + type(content) + "! " + "Provide your own `draw-node` implementation.")
       }
 
-      if content != none {
-        draw.content((), content, name: "content")
-      } else {
-        draw.content((), [?], name: "content")
-      }
+      if content != none { draw.content((), content, name: "content") } else { draw.content((), [?], name: "content") }
       if draw-node == "rect" {
         draw.rect((rel: (-.1, .1), to: "content.top-left"), (rel: (.1, -.1), to: "content.bottom-right"))
       }
@@ -121,11 +117,7 @@ input_file: tests/fixtures/packages/cetz-tree.typ
         let child = node.children.at(i)
         let (child-min-x, child-max-x) = (none, none)
 
-        (child, child-min-x, child-max-x) = layout-node(
-          child,
-          shift-x,
-          ctx,
-        )
+        (child, child-min-x, child-max-x) = layout-node(child, shift-x, ctx)
         node.children.at(i) = child
 
         left = util.min(child.x, left)
@@ -134,17 +126,11 @@ input_file: tests/fixtures/packages/cetz-tree.typ
         min-x = util.min(min-x, child-min-x)
         max-x = util.max(max-x, child-max-x)
 
-        if child-max-x > right {
-          shift-x = child-max-x
-        }
+        if child-max-x > right { shift-x = child-max-x }
         shift-x += spread
       }
 
-      if parent-position == "begin" {
-        node.x = left
-      } else {
-        node.x = left + (right - left) / 2
-      }
+      if parent-position == "begin" { node.x = left } else { node.x = left + (right - left) / 2 }
 
       node.direct-min-x = left
       node.direct-max-x = right
@@ -175,17 +161,11 @@ input_file: tests/fixtures/packages/cetz-tree.typ
   }
 
   let anchors(node, parent-path) = {
-    if parent-path != none {
-      parent-path += "-"
-    } else {
-      parent-path = ""
-    }
+    if parent-path != none { parent-path += "-" } else { parent-path = "" }
 
     let d = (:)
     d.insert(parent-path + str(node.n), node-position(node))
-    for child in node.children {
-      d += anchors(child, parent-path + str(node.n))
-    }
+    for child in node.children { d += anchors(child, parent-path + str(node.n)) }
     return d
   }
 
@@ -199,13 +179,9 @@ input_file: tests/fixtures/packages/cetz-tree.typ
       draw-node(node, parent-name)
     })
 
-    if parent-name != none {
-      cmds += draw-edge(parent-name, name, node)
-    }
+    if parent-name != none { cmds += draw-edge(parent-name, name, node) }
 
-    for child in node.children {
-      cmds += render(child, name)
-    }
+    for child in node.children { cmds += render(child, name) }
 
     return cmds
   }
@@ -217,20 +193,14 @@ input_file: tests/fixtures/packages/cetz-tree.typ
       name: name,
       style: style.named(),
       before: ctx => {
-        ctx.groups.push((
-          ctx: ctx,
-          anchors: (:),
-          tree-root: layout(root, ctx),
-        ))
+        ctx.groups.push((ctx: ctx, anchors: (:), tree-root: layout(root, ctx)))
         return ctx
       },
       after: ctx => {
         let self = ctx.groups.pop()
         let nodes = ctx.nodes
         ctx = self.ctx
-        if name != none {
-          ctx.nodes.insert(name, nodes.at(name))
-        }
+        if name != none { ctx.nodes.insert(name, nodes.at(name)) }
         return ctx
       },
       custom-anchors-ctx: ctx => {

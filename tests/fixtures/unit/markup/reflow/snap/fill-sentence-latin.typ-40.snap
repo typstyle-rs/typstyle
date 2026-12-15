@@ -1,5 +1,5 @@
 ---
-source: tests/src/unit.rs
+source: tests/runner/whole_file.rs
 input_file: tests/fixtures/unit/markup/reflow/fill-sentence-latin.typ
 ---
 /// typstyle: wrap_text=fill-sentence skip_consistency
@@ -45,9 +45,7 @@ It has a second sentence.
 
 Text before a block equation.
 It continues here.
-$
-  x + y = z
-$
+$ x + y = z $
 Text after the block equation follows.
 It also has two sentences.
 

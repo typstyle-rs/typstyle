@@ -1,19 +1,12 @@
 ---
-source: tests/src/unit.rs
+source: tests/runner/whole_file.rs
 input_file: tests/fixtures/ai/basic/academic.typ
 ---
 /// typstyle: wrap_text
 
-#set page(
-  margin: 1in,
-)
-#set par(
-  justify: true,
-)
-#set text(
-  font: "Times New Roman",
-  size: 12pt,
-)
+#set page(margin: 1in)
+#set par(justify: true)
+#set text(font: "Times New Roman", size: 12pt)
 
 = Abstract
 
@@ -70,30 +63,9 @@ layout.
 
 == Research Questions
 
-1. How
-  does
-  Typst
-  compare
-  to
-  traditional
-  LaTeX
-  systems?
-2. What
-  are
-  the
-  performance
-  characteristics
-  of
-  the
-  formatting
-  engine?
-3. Can
-  Typst
-  handle
-  complex
-  academic
-  documents
-  effectively?
+1. How does Typst compare to traditional LaTeX systems?
+2. What are the performance characteristics of the formatting engine?
+3. Can Typst handle complex academic documents effectively?
 
 = Methodology
 
@@ -107,36 +79,12 @@ components:
 #figure(
   table(
     columns: 3,
-    [Method],
-    [Sample
-      Size],
-    [Duration],
-
-    [Benchmark
-      A],
-    [100],
-    [5
-      min],
-
-    [Benchmark
-      B],
-    [500],
-    [12
-      min],
-
-    [Benchmark
-      C],
-    [1000],
-    [25
-      min],
+    [Method], [Sample Size], [Duration],
+    [Benchmark A], [100], [5 min],
+    [Benchmark B], [500], [12 min],
+    [Benchmark C], [1000], [25 min],
   ),
-  caption: [Performance
-    benchmark
-    results
-    across
-    different
-    document
-    sizes.],
+  caption: [Performance benchmark results across different document sizes.],
 )
 
 The
@@ -147,26 +95,11 @@ be
 expressed
 as:
 
-$
-  sum_(i=1)^n x_i = integral_0^infinity f(x) dif x
-$
+$ sum_(i=1)^n x_i = integral_0^infinity f(x) dif x $
 
 = Results
 
-#figure(
-  rect(
-    width: 100%,
-    height: 100pt,
-    fill: gray.lighten(
-      80%,
-    ),
-  ),
-  caption: [Placeholder
-    for
-    performance
-    visualization
-    chart.],
-)
+#figure(rect(width: 100%, height: 100pt, fill: gray.lighten(80%)), caption: [Placeholder for performance visualization chart.])
 
 Performance
 improved

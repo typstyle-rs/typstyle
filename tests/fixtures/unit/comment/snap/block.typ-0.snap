@@ -1,5 +1,5 @@
 ---
-source: tests/src/unit.rs
+source: tests/runner/whole_file.rs
 input_file: tests/fixtures/unit/comment/block.typ
 ---
 Our study design is as follows:
@@ -7,33 +7,11 @@ Our study design is as follows:
 - 1000 participants.
 - 2x2 data design. */
 
-#if (
-  draw-edge
-    == auto
-) {
-  draw-edge = (
-    source-name,
-    target-name,
-    target-node,
-  ) => {
-    let (
-      a,
-      b,
-    ) = (
-      source-name
-        + "."
-        + direction,
-      target-name
-        + "."
-        + opposite-dir.at(
-          direction,
-        ),
-    )
+#if draw-edge == auto {
+  draw-edge = (source-name, target-name, target-node) => {
+    let (a, b) = (source-name + "." + direction, target-name + "." + opposite-dir.at(direction))
     /* see this */
-    draw.line(
-      a,
-      b,
-    )
+    draw.line(a, b)
     /*
     if direction == "bottom" {
       draw.line(a, (rel: (0, -grow/3)), ((), "-|", b), b)

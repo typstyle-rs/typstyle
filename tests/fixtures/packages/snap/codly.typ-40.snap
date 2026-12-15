@@ -1,5 +1,5 @@
 ---
-source: tests/src/unit.rs
+source: tests/runner/whole_file.rs
 input_file: tests/fixtures/packages/codly.typ
 ---
 /*
@@ -100,15 +100,13 @@ input_file: tests/fixtures/packages/codly.typ
 ) = {
   let pos = rest.pos()
   if pos.len() > 0 {
-    (__codly-args.ranges.update)((
-      (start, end),
-      ..pos,
-    ))
+    (__codly-args.ranges.update)(
+      ((start, end), ..pos),
+    )
   } else {
-    (__codly-args.range.update)((
-      start,
-      end,
-    ))
+    (__codly-args.range.update)(
+      (start, end),
+    )
   }
 }
 
@@ -185,15 +183,10 @@ input_file: tests/fixtures/packages/codly.typ
 ///  Goodbye, world!
 ///  ```
 /// ````, mode: "markup", scale-preview: 100%)
-#let codly-skip(
-  position,
-  length,
-) = {
+#let codly-skip(position, length) = {
   state("codly-skips", ()).update(
     skips => {
-      if skips == none {
-        skips = ()
-      }
+      if skips == none { skips = () }
 
       skips.push((position, length))
       skips
@@ -252,9 +245,7 @@ input_file: tests/fixtures/packages/codly.typ
 /// ```
 ///
 /// Each argument is explained in the docs: https://github.com/Dherse/codly/blob/main/docs.pdf
-#let codly(
-  ..args,
-) = {
+#let codly(..args) = {
   let pos = args.named()
 
   if args.pos().len() > 0 {
@@ -387,31 +378,27 @@ input_file: tests/fixtures/packages/codly.typ
     if highlights == none {
       ()
     } else {
-      highlights
-        .sorted(key: x => x.line)
-        .map(x => {
-          if (
-            not "start" in x
-              or x.start == none
-          ) {
-            x.insert("start", 0)
-          }
+      highlights.sorted(
+        key: x => x.line,
+      ).map(x => {
+        if (
+          not "start" in x or x.start
+            == none
+        ) { x.insert("start", 0) }
 
-          if (
-            not "end" in x
-              or x.end == none
-          ) {
-            x.insert("end", 999999999)
-          }
+        if (
+          not "end" in x or x.end
+            == none
+        ) { x.insert("end", 999999999) }
 
-          if not "fill" in x {
-            x.insert(
-              "fill",
-              default-color,
-            )
-          }
-          x
-        })
+        if not "fill" in x {
+          x.insert(
+            "fill",
+            default-color,
+          )
+        }
+        x
+      })
     }
   }
 
@@ -484,8 +471,8 @@ input_file: tests/fixtures/packages/codly.typ
 
       // Ensure there is a match and it starts at the beginning of the line.
       if (
-        match != none
-          and match.start == 0
+        match != none and match.start
+          == 0
       ) {
         // Calculate the indentation.
         let indent = (
@@ -493,10 +480,9 @@ input_file: tests/fixtures/packages/codly.typ
         )
 
         // Then measure the necessary indent.
-        let indent = first.text.slice(
-          match.start,
-          match.end,
-        )
+        let indent = first
+          .text
+          .slice(match.start, match.end)
         width = measure([#indent]).width
       }
     }
@@ -522,9 +508,9 @@ input_file: tests/fixtures/packages/codly.typ
     // Build a label if the code block has one.
     if block-label != none {
       let lab = label(
-        str(block-label)
-          + ":"
-          + str(it.number),
+        str(block-label) + ":" + str(
+          it.number,
+        ),
       )
 
       return [#l#lab]
@@ -556,10 +542,9 @@ input_file: tests/fixtures/packages/codly.typ
       ) {
         0
       } else if "children" in fields {
-        fields
-          .children
-          .map(get-len)
-          .sum()
+        fields.children.map(
+          get-len,
+        ).sum()
       } else if "text" in fields {
         fields.text.len()
       } else if "child" in fields {
@@ -577,33 +562,30 @@ input_file: tests/fixtures/packages/codly.typ
     let ws_regex = regex("\s")
     let get-flattened-body(elem) = {
       if (
-        elem.has("label")
-          and elem.label
-            == <codly-highlight>
-      ) {
-        return (elem,)
-      }
+        elem.has("label") and elem.label
+          == <codly-highlight>
+      ) { return (elem,) }
 
       if elem.has("children") {
-        elem
-          .children
-          .map(get-flattened-body)
-          .flatten()
+        elem.children.map(
+          get-flattened-body,
+        ).flatten()
       } else if (
         elem.has("child")
           and elem.has("styles")
       ) {
         get-flattened-body(elem.child)
-          .map(x => (elem.func())(
-            x,
-            elem.styles,
-          ))
+          .map(x => (
+            elem.func()
+          )(x, elem.styles))
           .flatten()
       } else if elem.has("text") {
         // Separate the whitespaces at the start of text
         let out = ()
         let ws = none
-        for cluster in elem.text.clusters() {
+        for cluster in elem
+          .text
+          .clusters() {
           let m = cluster.match(
             ws_regex,
           )
@@ -648,12 +630,10 @@ input_file: tests/fixtures/packages/codly.typ
       if collection != none {
         collection.push(child)
       } else if (
-        collection == none
-          and (
-            i >= hl.start
-              or i + len >= hl.start
-          )
-          and (i < hl.end)
+        collection == none and (
+          i >= hl.start or i + len
+            >= hl.start
+        ) and (i < hl.end)
       ) {
         collection = (child,)
       } else {
@@ -661,8 +641,8 @@ input_file: tests/fixtures/packages/codly.typ
       }
 
       let label = if (
-        "label" in hl
-          and hl.label != none
+        "label" in hl and hl.label
+          != none
       ) {
         let reference-by = (
           __codly-args
@@ -722,23 +702,20 @@ input_file: tests/fixtures/packages/codly.typ
           )
           hl.tag
         }
-        place(
-          hide[#figure(
-              kind: "codly-referencer",
-              supplement: none,
-            )[#box(referenced)#box(
-                str(block-label),
-              )]#hl.label],
-        )
+        place(hide[#figure(
+            kind: "codly-referencer",
+            supplement: none,
+          )[#box(referenced)#box(
+              str(block-label),
+            )]#hl.label])
       } else {
         none
       }
 
       if (
-        collection != none
-          and (
-            i + len >= hl.end or last
-          )
+        collection != none and (
+          i + len >= hl.end or last
+        )
       ) {
         if tag == none {
           let content = box(
@@ -765,8 +742,7 @@ input_file: tests/fixtures/packages/codly.typ
             calc.max(
               height-col,
               height-tag,
-            )
-              + 2 * highlight-inset
+            ) + 2 * highlight-inset
           )
           let hl-box = box(
             radius: (
@@ -829,9 +805,9 @@ input_file: tests/fixtures/packages/codly.typ
   // Build a label if the code block has one.
   if block-label != none {
     let lab = label(
-      str(block-label)
-        + ":"
-        + str(it.number),
+      str(block-label) + ":" + str(
+        it.number,
+      ),
     )
 
     return [#l#lab]
@@ -854,8 +830,8 @@ input_file: tests/fixtures/packages/codly.typ
   )
 
   if (
-    type(it) != content
-      or it.func() != raw
+    type(it) != content or it.func()
+      != raw
   ) {
     panic(
       "codly-raw: body must be a raw content",
@@ -874,9 +850,7 @@ input_file: tests/fixtures/packages/codly.typ
     ).get()
   })
 
-  if not enabled {
-    return it
-  }
+  if not enabled { return it }
 
   let args = __codly-args
   let range = (
@@ -906,9 +880,7 @@ input_file: tests/fixtures/packages/codly.typ
   }
 
   let in_range(line) = {
-    if ranges == none {
-      return true
-    }
+    if ranges == none { return true }
 
     // Return true if the line is contained in any of the ranges.
     for r in ranges {
@@ -931,8 +903,8 @@ input_file: tests/fixtures/packages/codly.typ
           return true
         }
       } else if (
-        r.at(0) <= line
-          and line <= r.at(1)
+        r.at(0) <= line and line
+          <= r.at(1)
       ) {
         return true
       }
@@ -1084,18 +1056,16 @@ input_file: tests/fixtures/packages/codly.typ
     ).get()
   })
 
-  let padding = __codly-inset(
-    (__codly-args.inset.type_check)(
-      if "inset" in extra {
-        extrainset
-      } else {
-        state(
-          "codly-inset",
-          __codly-args.inset.default,
-        ).get()
-      },
-    ),
-  )
+  let padding = __codly-inset((
+    __codly-args.inset.type_check
+  )(if "inset" in extra {
+    extrainset
+  } else {
+    state(
+      "codly-inset",
+      __codly-args.inset.default,
+    ).get()
+  }))
 
   let breakable = (
     __codly-args.breakable.type_check
@@ -1133,9 +1103,9 @@ input_file: tests/fixtures/packages/codly.typ
     if skips == none {
       ()
     } else {
-      skips
-        .sorted(key: x => x.at(0))
-        .dedup()
+      skips.sorted(
+        key: x => x.at(0),
+      ).dedup()
     }
   }
 
@@ -1253,40 +1223,38 @@ input_file: tests/fixtures/packages/codly.typ
     ) {
       ()
     } else {
-      annotations
-        .sorted(key: x => x.start)
-        .map(x => {
-          if (
-            (not "end" in x)
-              or x.end == none
-          ) {
-            x.insert("end", x.start)
-          }
+      annotations.sorted(
+        key: x => x.start,
+      ).map(x => {
+        if (
+          (not "end" in x) or x.end
+            == none
+        ) { x.insert("end", x.start) }
 
-          if (not "content" in x) {
-            x.insert("content", none)
-          }
+        if (not "content" in x) {
+          x.insert("content", none)
+        }
 
-          if "label" in x {
-            if block-label == none {
-              panic(
-                "codly: label "
-                  + str(x.label)
-                  + " is only allowed in a figure block",
-              )
-            }
+        if "label" in x {
+          if block-label == none {
+            panic(
+              "codly: label " + str(
+                x.label,
+              ) + " is only allowed in a figure block",
+            )
           }
+        }
 
-          x
-        })
+        x
+      })
     }
 
     // Check for overlapping annotations.
     let current = none
     for a in annotations {
       if (
-        current != none
-          and a.start <= current.end
+        current != none and a.start
+          <= current.end
       ) {
         panic(
           "codly: overlapping annotations",
@@ -1338,14 +1306,12 @@ input_file: tests/fixtures/packages/codly.typ
 
   // Get the height of an individual line.
   let line-height = (
-    measure(
-      raw.line(
-        1,
-        1,
-        "Hello, World!",
-        [Hello, World!],
-      ),
-    ).height
+    measure(raw.line(
+      1,
+      1,
+      "Hello, World!",
+      [Hello, World!],
+    )).height
       + padding.top
       + padding.bottom
   )
@@ -1436,22 +1402,20 @@ input_file: tests/fixtures/packages/codly.typ
             .default,
         ).get()
       })
-      let padding = __codly-inset(
-        (
+      let padding = __codly-inset((
+        __codly-args
+          .lang-inset
+          .type_check
+      )(if "lang-inset" in extra {
+        extra.lang-inset
+      } else {
+        state(
+          "codly-lang-inset",
           __codly-args
             .lang-inset
-            .type_check
-        )(if "lang-inset" in extra {
-          extra.lang-inset
-        } else {
-          state(
-            "codly-lang-inset",
-            __codly-args
-              .lang-inset
-              .default,
-          ).get()
-        }),
-      )
+            .default,
+        ).get()
+      }))
 
       let lang-stroke = (
         __codly-args
@@ -1525,11 +1489,9 @@ input_file: tests/fixtures/packages/codly.typ
         icon + name,
       )
     } else {
-      (language-block)(
-        name,
-        icon,
-        color,
-      )
+      (
+        language-block
+      )(name, icon, color)
     }
   } else if display-names {
     if language-block == auto {
@@ -1548,22 +1510,20 @@ input_file: tests/fixtures/packages/codly.typ
         ).get()
       })
 
-      let padding = __codly-inset(
-        (
+      let padding = __codly-inset((
+        __codly-args
+          .lang-inset
+          .type_check
+      )(if "lang-inset" in extra {
+        extra.lang-inset
+      } else {
+        state(
+          "codly-lang-inset",
           __codly-args
             .lang-inset
-            .type_check
-        )(if "lang-inset" in extra {
-          extra.lang-inset
-        } else {
-          state(
-            "codly-lang-inset",
-            __codly-args
-              .lang-inset
-              .default,
-          ).get()
-        }),
-      )
+            .default,
+        ).get()
+      }))
 
       let lang-stroke = (
         __codly-args
@@ -1638,11 +1598,9 @@ input_file: tests/fixtures/packages/codly.typ
         it.lang,
       )
     } else {
-      (language-block)(
-        it.lang,
-        [],
-        default-color,
-      )
+      (
+        language-block
+      )(it.lang, [], default-color)
     }
   }
 
@@ -1699,10 +1657,9 @@ input_file: tests/fixtures/packages/codly.typ
     none
   }
 
-  for (
-    i,
-    line,
-  ) in it.lines.enumerate() {
+  for (i, line) in it
+    .lines
+    .enumerate() {
     first-annot = false
 
     // Check for annotations
@@ -1720,8 +1677,8 @@ input_file: tests/fixtures/packages/codly.typ
 
     // Cleanup annotations
     if (
-      current-annot != none
-        and i > current-annot.end
+      current-annot != none and i
+        > current-annot.end
     ) {
       current-annot = none
       _ = annotations.remove(0)
@@ -1733,12 +1690,11 @@ input_file: tests/fixtures/packages/codly.typ
         and first-annot
     ) {
       let height = (
-        line-height
-          * (
-            current-annot.end
-              - current-annot.start
-              + 1
-          )
+        line-height * (
+          current-annot.end
+            - current-annot.start
+            + 1
+        )
       )
       let num = annotation-format(
         annots,
@@ -1757,14 +1713,12 @@ input_file: tests/fixtures/packages/codly.typ
         } else {
           num
         }
-        place(
-          hide[#figure(
-              kind: "codly-referencer",
-              supplement: none,
-            )[#box(referenced)#box(
-                str(block-label),
-              )]#current-annot.label],
-        )
+        place(hide[#figure(
+            kind: "codly-referencer",
+            supplement: none,
+          )[#box(referenced)#box(
+              str(block-label),
+            )]#current-annot.label])
       } else {
         none
       }
@@ -1835,11 +1789,10 @@ input_file: tests/fixtures/packages/codly.typ
     }
 
     if (
-      line.number != start
-        or (
-          display-names != true
-            and display-icons != true
-        )
+      line.number != start or (
+        display-names != true
+          and display-icons != true
+      )
     ) {
       items = (..items, l, ..annot())
       continue
@@ -1864,17 +1817,15 @@ input_file: tests/fixtures/packages/codly.typ
       if header != none {
         items.push(l)
       } else {
-        items.push(
-          grid(
-            columns: (
-              1fr,
-              lb.width
-                + padding.left
-                + padding.right,
-            ),
-            l, language-block-final,
+        items.push(grid(
+          columns: (
+            1fr,
+            lb.width
+              + padding.left
+              + padding.right,
           ),
-        )
+          l, language-block-final,
+        ))
       }
     }
   }
@@ -1950,13 +1901,12 @@ input_file: tests/fixtures/packages/codly.typ
   // If the fill or zebra color is a gradient, we will draw it on a separate layer.
   let is-complex-fill = (
     (
-      type(fill) != color
-        and fill != none
+      type(fill) != color and fill
+        != none
+    ) or (
+      type(zebra-color) != color
+        and zebra-color != none
     )
-      or (
-        type(zebra-color) != color
-          and zebra-color != none
-      )
   )
 
   block(
@@ -1968,37 +1918,29 @@ input_file: tests/fixtures/packages/codly.typ
     {
       if is-complex-fill {
         // We use place to draw the fill on a separate layer.
-        place(
-          grid(
-            columns: if has-annotations {
-              (1fr, annot-width)
-            } else {
-              (1fr,)
-            },
-            stroke: none,
-            inset: padding
-              .pairs()
-              .map(((k, x)) => (
-                k,
-                x * 1.5,
-              ))
-              .to-dict(),
-            fill: (
-              x,
-              y,
-            ) => if zebra-color != none
-              and calc.rem(y, 2) == 0 {
-              zebra-color
-            } else {
-              fill
-            },
-            ..header,
-            ..it.lines.map(line => hide(
-              line,
-            )),
-            ..footer,
+        place(grid(
+          columns: if has-annotations {
+            (1fr, annot-width)
+          } else {
+            (1fr,)
+          },
+          stroke: none,
+          inset: padding.pairs().map(
+            ((k, x)) => (k, x * 1.5),
+          ).to-dict(),
+          fill: (x, y) => if zebra-color
+            != none and calc.rem(y, 2)
+            == 0 {
+            zebra-color
+          } else {
+            fill
+          },
+          ..header,
+          ..it.lines.map(
+            line => hide(line),
           ),
-        )
+          ..footer,
+        ))
       }
       if numbers-format != none {
         grid(
@@ -2007,13 +1949,9 @@ input_file: tests/fixtures/packages/codly.typ
           } else {
             (auto, 1fr)
           },
-          inset: padding
-            .pairs()
-            .map(((k, x)) => (
-              k,
-              x * 1.5,
-            ))
-            .to-dict(),
+          inset: padding.pairs().map(
+            ((k, x)) => (k, x * 1.5),
+          ).to-dict(),
           stroke: none,
           align: (
             numbers-alignment,
@@ -2042,21 +1980,17 @@ input_file: tests/fixtures/packages/codly.typ
           } else {
             1fr
           },
-          inset: padding
-            .pairs()
-            .map(((k, x)) => (
-              k,
-              x * 1.5,
-            ))
-            .to-dict(),
+          inset: padding.pairs().map(
+            ((k, x)) => (k, x * 1.5),
+          ).to-dict(),
           stroke: none,
           align: (
             numbers-alignment,
             left + horizon,
           ),
           fill: (x, y) => if zebra-color
-            != none
-            and calc.rem(y, 2) == 0 {
+            != none and calc.rem(y, 2)
+            == 0 {
             zebra-color
           } else {
             fill
@@ -2103,8 +2037,8 @@ input_file: tests/fixtures/packages/codly.typ
     "codly-highlights",
   ).get()
   if (
-    highlights != none
-      and highlights != ()
+    highlights != none and highlights
+      != ()
   ) {
     state("codly-highlights").update(())
   }
@@ -2121,10 +2055,10 @@ input_file: tests/fixtures/packages/codly.typ
   extra: (:),
 ) = context {
   if (
-    it.element != none
-      and it.element.func() == heading
-      and it.element.level
-        == level-highlight
+    it.element
+      != none and it.element.func()
+      == heading and it.element.level
+      == level-highlight
   ) {
     let sep = (
       __codly-args
@@ -2146,17 +2080,13 @@ input_file: tests/fixtures/packages/codly.typ
     ) = __codly-get-parts(it.element)
     link(
       it.target,
-      (
-        ref(label),
-        sep,
-        tag,
-      ).join(),
+      (ref(label), sep, tag).join(),
     )
   } else if (
-    it.element != none
-      and it.element.func() == figure
-      and it.element.kind
-        == "codly-referencer"
+    it.element
+      != none and it.element.func()
+      == figure and it.element.kind
+      == "codly-referencer"
   ) {
     let sep = (
       __codly-args
@@ -2178,11 +2108,7 @@ input_file: tests/fixtures/packages/codly.typ
     ) = __codly-get-parts(it.element)
     link(
       it.target,
-      (
-        ref(label),
-        sep,
-        num,
-      ).join(),
+      (ref(label), sep, num).join(),
     )
   } else if (
     it.element != none
@@ -2251,9 +2177,7 @@ input_file: tests/fixtures/packages/codly.typ
 /// ```typ
 /// #show: codly-init
 /// ```
-#let codly-init(
-  body,
-) = {
+#let codly-init(body) = {
   show figure.where(kind: raw): fig => {
     if "label" in fig.fields() {
       show raw.where(
@@ -2316,9 +2240,7 @@ input_file: tests/fixtures/packages/codly.typ
       state(
         "codly-extra-args",
         (:),
-      ).update(old => {
-        old + extra
-      })
+      ).update(old => { old + extra })
 
       let args = current + extra
       show ref: it => __codly-ref(
@@ -2402,8 +2324,7 @@ input_file: tests/fixtures/packages/codly.typ
       baseline: 0.1em,
       inset: 0pt,
       outset: 0pt,
-    )
-      + h(0.2em),
+    ) + h(0.2em),
     color: rgb("#239DAD"),
   ),
   typc: (
@@ -2416,8 +2337,7 @@ input_file: tests/fixtures/packages/codly.typ
       baseline: 0.1em,
       inset: 0pt,
       outset: 0pt,
-    )
-      + h(0.2em),
+    ) + h(0.2em),
     color: rgb("#239DAD"),
   ),
 )

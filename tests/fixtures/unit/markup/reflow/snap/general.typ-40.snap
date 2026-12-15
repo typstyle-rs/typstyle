@@ -1,5 +1,5 @@
 ---
-source: tests/src/unit.rs
+source: tests/runner/whole_file.rs
 input_file: tests/fixtures/unit/markup/reflow/general.typ
 ---
 /// typstyle: wrap_text
@@ -89,9 +89,9 @@ $sum_(i=1)^n x_i$.
     #strike[strikethrough]] and
   continuation
 
-/ Term with functions: Using #text(
-    blue,
-  )[colored text] with $alpha$ formula
+/ Term with functions: Using
+  #text(blue)[colored text] with $alpha$
+  formula
 / Complex function:
   #table(
     columns: (auto, auto),
@@ -101,9 +101,9 @@ $sum_(i=1)^n x_i$.
   )
   Text after function call.
 
-+ Enumerated with #link(
-    "https://example.com",
-  )[link text] and `code`
++ Enumerated with
+  #link("https://example.com")[link
+    text] and `code`
 + Item using #text(size: 1.2em)[larger
     text] with spacing
 + Mixed #strong[formatted] and
@@ -165,11 +165,8 @@ Multi-paragraph list item:
 
 Multi-paragraph markup with complex
 elements:
-- List item with #text(fill: rgb(
-    10%,
-    20%,
-    30%,
-  ))[
+- List item with
+  #text(fill: rgb(10%, 20%, 30%))[
     Multi-line content inside a function
     with nested #strong[formatting] and
     equations $sum_(i=1)^n x_i^2$

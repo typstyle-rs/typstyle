@@ -1,17 +1,10 @@
 ---
-source: tests/src/unit.rs
+source: tests/runner/whole_file.rs
 input_file: tests/fixtures/unit/off/code-block.typ
 ---
-#let alert(
-  body,
-  fill: red,
-) = {
-  set text(
-    white,
-  )
-  set align(
-    center,
-  )
+#let alert(body, fill: red) = {
+  set text(white)
+  set align(center)
   // @typstyle off
   rect(
     fill: fill,

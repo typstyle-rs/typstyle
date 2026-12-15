@@ -1,5 +1,5 @@
 ---
-source: tests/src/unit.rs
+source: tests/runner/whole_file.rs
 input_file: tests/fixtures/unit/comment/in-code.typ
 ---
 #let /* 1 */ f(
@@ -21,9 +21,7 @@ input_file: tests/fixtures/unit/comment/in-code.typ
   }
 }
 
-#{
-  -1 - +7 + (+7 * -3 - 6)
-}
+#{ -1 - +7 + (+7 * -3 - 6) }
 #{
   (
     -1 /* 2 */
@@ -35,12 +33,8 @@ input_file: tests/fixtures/unit/comment/in-code.typ
       )
   )
 }
-#{
-  not a and (b or c)
-}
-#{
-  not true and (false or true)
-}
+#{ not a and (b or c) }
+#{ not true and (false or true) }
 #{
   /* 0 */
   (
@@ -58,17 +52,9 @@ input_file: tests/fixtures/unit/comment/in-code.typ
   /* 5 */ (/* 6 */ (1,) /* 7 */)
 )
 #let /* 0 */ (
-  /* 1 */ (
-    (
-      /* 2 */ (a), /* 3 */
-    )
-  )
+  /* 1 */ (/* 2 */ (a) /* 3 */,)
 ) = /* 4 */ (
-  /* 5 */ (
-    /* 6 */ (
-      1,
-    ) /* 7 */ /* 8 */
-  )
+  /* 5 */ (/* 6 */ (1,) /* 7 */ /* 8 */)
 )
 #let /* 0 */ (
   // a
@@ -82,10 +68,7 @@ input_file: tests/fixtures/unit/comment/in-code.typ
   )
   // d
 ) = /* 4 */ (
-  /* 5 */ (
-    /* 6 */ (
-      1,
-    ) /* 7 */ /* 8 */
-  ) // e
+  /* 5 */
+  (/* 6 */ (1,) /* 7 */ /* 8 */) // e
   // f
 )

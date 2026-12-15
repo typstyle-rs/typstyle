@@ -1,5 +1,5 @@
 ---
-source: tests/src/unit.rs
+source: tests/runner/whole_file.rs
 input_file: tests/fixtures/ai/show/version-history-1.typ
 ---
 #set page(paper: "a4", margin: 2cm)
@@ -44,11 +44,7 @@ input_file: tests/fixtures/ai/show/version-history-1.typ
   rc: rgb("#dc2626"), // Red
 )
 
-#let version-icons = (
-  minor: "🚀",
-  patch: "🔧",
-  rc: "🧪",
-)
+#let version-icons = (minor: "🚀", patch: "🔧", rc: "🧪")
 
 #align(center)[
   #text(size: 24pt, weight: "bold", fill: rgb("#1f2937"))[

@@ -1,28 +1,12 @@
 ---
-source: tests/src/unit.rs
+source: tests/runner/whole_file.rs
 input_file: tests/fixtures/unit/math/args-sep.typ
 ---
-$
-  sin(x)
-$
-$
-  sin(x,)
-$
-$
-  sin(x, , ,)
-$
-$
-  sin(x, , ,)
-$
-$
-  mat(1, ; , 1)
-$
-$
-  mat(1, ; , ; , 1; 1)
-$
-$
-  mat(; , ; , 1; 1, ,)
-$
-$
-  mat(1, ; , ; , 1 ; 1)
-$
+$ sin(x) $
+$ sin(x,) $
+$ sin(x, , ,) $
+$ sin(x, , ,) $
+$ mat(1, ; , 1) $
+$ mat(1, ; , ; , 1; 1) $
+$ mat(; , ; , 1; 1, ,) $
+$ mat(1, ; , ; , 1 ; 1) $

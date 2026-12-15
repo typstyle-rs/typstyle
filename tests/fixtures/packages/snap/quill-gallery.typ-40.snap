@@ -1,5 +1,5 @@
 ---
-source: tests/src/unit.rs
+source: tests/runner/whole_file.rs
 input_file: tests/fixtures/packages/quill-gallery.typ
 ---
 /// typstyle: wrap_text
@@ -175,9 +175,8 @@ input_file: tests/fixtures/packages/quill-gallery.typ
       ctrl(),
       1,
     ),
-    [#raw("ctrl(1)") \ + \ #raw(
-        "ctrl()",
-      )],
+    [#raw("ctrl(1)") \ + \
+      #raw("ctrl()")],
     [Controlled \ #smallcaps("x")-gate],
     quantum-circuit(
       1,
@@ -188,9 +187,8 @@ input_file: tests/fixtures/packages/quill-gallery.typ
       targ(),
       1,
     ),
-    [#raw("ctrl(1)") \ + \ #raw(
-        "targ()",
-      )],
+    [#raw("ctrl(1)") \ + \
+      #raw("targ()")],
 
     [Swap \ gate],
     quantum-circuit(
@@ -202,9 +200,8 @@ input_file: tests/fixtures/packages/quill-gallery.typ
       swap(),
       1,
     ),
-    [#raw("swap(1)") \ + \ #raw(
-        "swap()",
-      )],
+    [#raw("swap(1)") \ + \
+      #raw("swap()")],
     [Controlled \ Hadamard],
     quantum-circuit(
       1,

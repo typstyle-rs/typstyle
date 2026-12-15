@@ -1,5 +1,5 @@
 ---
-source: tests/src/unit.rs
+source: tests/runner/whole_file.rs
 input_file: tests/fixtures/ai/basic/basic.typ
 ---
 /// typstyle: wrap_text
@@ -18,12 +18,7 @@ def hello_world():
 ```
 
 #let custom_function(content) = {
-  box(
-    fill: rgb("#e8f4fd"),
-    inset: 8pt,
-    radius: 4pt,
-    content,
-  )
+  box(fill: rgb("#e8f4fd"), inset: 8pt, radius: 4pt, content)
 }
 
 #custom_function[This is a custom styled box!]

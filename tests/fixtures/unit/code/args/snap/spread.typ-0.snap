@@ -1,21 +1,7 @@
 ---
-source: tests/src/unit.rs
+source: tests/runner/whole_file.rs
 input_file: tests/fixtures/unit/code/args/spread.typ
 ---
-#let tree(
-  root,
-  draw-node: auto,
-  draw-edge: auto,
-  direction: "down",
-  parent-position: "center",
-  grow: 1,
-  spread: 1,
-  name: none,
-  ..style,
-) = {}
+#let tree(root, draw-node: auto, draw-edge: auto, direction: "down", parent-position: "center", grow: 1, spread: 1, name: none, ..style) = {}
 
-#let f = (
-  ..,
-) => {
-  1
-}
+#let f = (..) => 1

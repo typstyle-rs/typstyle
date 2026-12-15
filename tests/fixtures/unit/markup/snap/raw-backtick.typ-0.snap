@@ -1,16 +1,8 @@
 ---
-source: tests/src/unit.rs
+source: tests/runner/whole_file.rs
 input_file: tests/fixtures/unit/markup/raw-backtick.typ
 ---
-#(
-  ``` ` ```,
-)
-#(
-  ```js` ```
-)
-#(
-  ```js`code` ```
-)
-#(
-  ```md`code`+other`code` ```
-)
+#(``` ` ```,)
+#(```js` ```)
+#(```js`code` ```)
+#(```md`code`+other`code` ```)

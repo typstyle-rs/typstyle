@@ -1,5 +1,5 @@
 ---
-source: tests/src/unit.rs
+source: tests/runner/whole_file.rs
 input_file: tests/fixtures/ai/feat/argument-patterns.typ
 ---
 // DUMMY
@@ -99,10 +99,7 @@ Compact layout with combinable last arguments:
     size: 11pt,
     spacing: 1.2,
   ),
-  options: (
-    numbered: true,
-    toc: false,
-  ),
+  options: (numbered: true, toc: false),
 ) = {
   set text(
     font: styling.font,

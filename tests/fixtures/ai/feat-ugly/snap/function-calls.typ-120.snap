@@ -1,5 +1,5 @@
 ---
-source: tests/src/unit.rs
+source: tests/runner/whole_file.rs
 input_file: tests/fixtures/ai/feat-ugly/function-calls.typ
 ---
 // Function Call Formatting - BEFORE Typstyle
@@ -19,11 +19,7 @@ Function calls with terrible spacing and formatting:
 
 Inconsistent argument formatting:
 
-#let my_function(
-  arg1,
-  arg2,
-  args: none,
-) = {
+#let my_function(arg1, arg2, args: none) = {
   // terrible function body alignment
 }
 
@@ -36,11 +32,7 @@ Inconsistent argument formatting:
 #create-chart(
   data: sample-data,
   title: "Performance Metrics",
-  options: (
-    width: 400,
-    height: 300,
-    colors: ("blue", "red", "green"),
-  ),
+  options: (width: 400, height: 300, colors: ("blue", "red", "green")),
 )
 
 == Parentheses Removal

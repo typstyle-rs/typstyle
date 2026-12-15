@@ -1,5 +1,5 @@
 ---
-source: tests/src/unit.rs
+source: tests/runner/whole_file.rs
 input_file: tests/fixtures/ai/feat/advanced-functions.typ
 ---
 // DUMMY
@@ -14,10 +14,7 @@ input_file: tests/fixtures/ai/feat/advanced-functions.typ
   metadata: (
     version: "2.1",
     tags: ("academic", "research", "typst"),
-    config: (
-      line-height: 1.5,
-      margins: (x: 1in, y: 1.2in),
-    ),
+    config: (line-height: 1.5, margins: (x: 1in, y: 1.2in)),
   ),
   content,
 ) = {
@@ -78,12 +75,7 @@ input_file: tests/fixtures/ai/feat/advanced-functions.typ
 // Demonstrating parentheses removal and complex expressions
 #let data = (
   measurements: "raw-values",
-  analysis: (
-    statistics: (
-      mean: "calculate-mean",
-      std-dev: "calculate-std",
-    ),
-  ),
+  analysis: (statistics: (mean: "calculate-mean", std-dev: "calculate-std")),
 )
 
 // Function with trailing commas and comments
@@ -114,27 +106,13 @@ input_file: tests/fixtures/ai/feat/advanced-functions.typ
     primary: rgb("#2563eb"),
     secondary: rgb("#7c3aed"),
     accent: rgb("#f59e0b"),
-    background: (
-      light: rgb("#ffffff"),
-      dark: rgb("#1f2937"),
-    ),
+    background: (light: rgb("#ffffff"), dark: rgb("#1f2937")),
   ),
   typography: (
-    headings: (
-      font: "Libertinus Serif",
-      weights: (h1: 700, h2: 600, h3: 500),
-    ),
-    body: (
-      font: "Libertinus Serif",
-      size: 11pt,
-      leading: 0.65em,
-    ),
+    headings: (font: "Libertinus Serif", weights: (h1: 700, h2: 600, h3: 500)),
+    body: (font: "Libertinus Serif", size: 11pt, leading: 0.65em),
   ),
-  spacing: (
-    sections: 1.5em,
-    paragraphs: 0.65em,
-    items: 0.35em,
-  ),
+  spacing: (sections: 1.5em, paragraphs: 0.65em, items: 0.35em),
 )
 
 // @typstyle off - demonstrating escape hatch
@@ -154,17 +132,11 @@ input_file: tests/fixtures/ai/feat/advanced-functions.typ
 }
 
 // Example usage with the render-document function
-#render-document(
-  authors: ("Dr. Jane Smith", "Prof. John Doe"),
-  metadata: (
-    version: "3.0",
-    tags: ("typography", "formatting", "demonstration"),
-    config: (
-      line-height: 1.6,
-      margins: (x: 1.25in, y: 1in),
-    ),
-  ),
-)[
+#render-document(authors: ("Dr. Jane Smith", "Prof. John Doe"), metadata: (
+  version: "3.0",
+  tags: ("typography", "formatting", "demonstration"),
+  config: (line-height: 1.6, margins: (x: 1.25in, y: 1in)),
+))[
   = Introduction
 
   This document demonstrates advanced function call formatting and argument handling in Typstyle.
@@ -182,12 +154,10 @@ input_file: tests/fixtures/ai/feat/advanced-functions.typ
   #table(
     columns: 3,
     [ID], [Value], [Category],
-    ..sample-data
-      .map(item => (
-        str(item.id),
-        str(calc.round(item.value, digits: 3)),
-        item.category,
-      ))
-      .flatten(),
+    ..sample-data.map(item => (
+      str(item.id),
+      str(calc.round(item.value, digits: 3)),
+      item.category,
+    )).flatten(),
   )
 ]

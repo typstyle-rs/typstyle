@@ -1,56 +1,28 @@
 ---
-source: tests/src/unit.rs
+source: tests/runner/whole_file.rs
 input_file: tests/fixtures/unit/table/cell-ugly.typ
 ---
 #table(
   columns: 3,
-  table.header(
-    [Substance],
-    [Subcritical °C],
-    [Supercritical °C],
-  ),
+  table.header([Substance], [Subcritical °C], [Supercritical °C]),
   [Hydrochloric Acid],
-  [12.0],
-  [92.1],
+  [12.0], [92.1],
   [Sodium Myreth Sulfate],
-  [16.6],
-  [104],
+  [16.6], [104],
   [Potassium Hydroxide],
-  table.cell(
-    colspan: 2,
-  )[24.7],
+  table.cell(colspan: 2)[24.7],
 )
 
 
-#import table: (
-  cell,
-  header,
-)
+#import table: cell, header
 
 #table(
   columns: 2,
   align: center,
-  header(
-    [*Trip progress*],
-    [*Itinerary*],
-  ),
-  cell(
-    align: right,
-    fill: fuchsia.lighten(
-      80%,
-    ),
-    [🚗],
-  ),
+  header([*Trip progress*], [*Itinerary*]),
+  cell(align: right, fill: fuchsia.lighten(80%), [🚗]),
   [Get in, folks!],
-  [🚗],
-  [Eat curbside hotdog],
-  cell(
-    align: left,
-  )[🌴🚗],
-  cell(
-    inset: 0.06em,
-    text(
-      1.62em,
-    )[🛖🌅🌊],
-  ),
+  [🚗], [Eat curbside hotdog],
+  cell(align: left)[🌴🚗],
+  cell(inset: 0.06em, text(1.62em)[🛖🌅🌊]),
 )

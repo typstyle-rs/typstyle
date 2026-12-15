@@ -35,10 +35,7 @@ input_file: tests/fixtures/ai/feat/table-showcase.typ
   columns: (1fr, 2fr, 1fr),
   rows: (auto, auto, 1fr, auto),
   inset: 0.5em,
-  stroke: (x, y) => (
-    left: if x > 0 { 0.5pt },
-    top: if y > 0 { 0.5pt },
-  ),
+  stroke: (x, y) => (left: if x > 0 { 0.5pt }, top: if y > 0 { 0.5pt }),
   fill: (col, row) => {
     if row == 0 { rgb("#f0f0f0") } else if col == 1 { rgb("#f8f8f8") }
   },
@@ -262,24 +259,22 @@ input_file: tests/fixtures/ai/feat/table-showcase.typ
     [*Trend*],
     [*Status*],
 
-    ..metrics
-      .map(m => (
-        m.department,
-        str(m.performance) + "%",
-        str(m.projects),
-        str(m.satisfaction) + "%",
-        m.trend,
-        if m.performance >= 95 {
-          "Excellent"
-        } else if m.performance >= 90 {
-          "Good"
-        } else if m.performance >= 85 {
-          "Average"
-        } else {
-          "Needs Improvement"
-        },
-      ))
-      .flatten(),
+    ..metrics.map(m => (
+      m.department,
+      str(m.performance) + "%",
+      str(m.projects),
+      str(m.satisfaction) + "%",
+      m.trend,
+      if m.performance >= 95 {
+        "Excellent"
+      } else if m.performance >= 90 {
+        "Good"
+      } else if m.performance >= 85 {
+        "Average"
+      } else {
+        "Needs Improvement"
+      },
+    )).flatten(),
   ),
   caption: [Department Performance Metrics with Automated Formatting],
   placement: auto,

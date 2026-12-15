@@ -1,5 +1,5 @@
 ---
-source: tests/src/unit.rs
+source: tests/runner/whole_file.rs
 input_file: tests/fixtures/unit/code/for-loop-line-break.typ
 ---
 #import "@preview/cetz:0.2.2"
@@ -26,11 +26,7 @@ input_file: tests/fixtures/unit/code/for-loop-line-break.typ
     pppppppppppppppppppppppppppppppppppppppppp,
     cccccccccccccccccccccccccccccccc,
     b,
-  ) in (
-    (111111, 111111111, 1),
-  ) {
-    "111111111111111111111111111111111"
-  }
+  ) in ((111111, 111111111, 1),) { "111111111111111111111111111111111" }
 }
 
 
@@ -43,16 +39,10 @@ input_file: tests/fixtures/unit/code/for-loop-line-break.typ
 
 #{
   let arr = (1,)
-  for (i, n) in arr
-    .rev()
-    .rev()
-    .rev()
-    .rev()
-    .rev()
-    .rev()
-    .rev()
-    .rev()
-    .enumerate() {
+  for (
+    i,
+    n,
+  ) in arr.rev().rev().rev().rev().rev().rev().rev().rev().enumerate() {
     11111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111
   }
 }

@@ -1,10 +1,9 @@
 ---
-source: tests/src/unit.rs
+source: tests/runner/whole_file.rs
 input_file: tests/fixtures/unit/comment/in-math.typ
 ---
 $
-  /* 0 */
-  arrow./* 1 */l
+  /* 0 */ arrow./* 1 */l
   (A/* 2 */A)
   a/* 3 */_/* 4 */b/* 5 */^/* 6 */c
   /* 7 */ A/* 8 */'/* 9 */'

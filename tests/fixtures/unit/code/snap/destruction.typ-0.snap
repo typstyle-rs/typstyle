@@ -1,80 +1,23 @@
 ---
-source: tests/src/unit.rs
+source: tests/runner/whole_file.rs
 input_file: tests/fixtures/unit/code/destruction.typ
 ---
-#let (
-  n,
-  ..,
-) = layout-node(
-  node,
-  0,
-  ctx,
-)
+#let (n, ..) = layout-node(node, 0, ctx)
 
 #grid(
-  columns: (
-    1fr,
-  )
-    * calc.min(
-      3,
-      authors.len(),
-    ),
+  columns: (1fr,) * calc.min(3, authors.len()),
   gutter: 1em,
-  ..authors.map(
-    author => align(
-      center,
-      text(
-        font: author-font,
-        author,
-      ),
-    ),
-  ),
+  ..authors.map(author => align(center, text(font: author-font, author))),
 )
 
-#let books = (
-  Shakespeare: "Hamlet",
-  Homer: (
-    "The Odyssey",
-    "The Iliad",
-  ),
-  Austen: "Persuasion",
-)
+#let books = (Shakespeare: "Hamlet", Homer: ("The Odyssey", "The Iliad"), Austen: "Persuasion")
 
 #let (Austen,) = books
 Austen wrote #Austen.
 
-#let (
-  Homer: h,
-) = books
+#let (Homer: h) = books
 Homer wrote #h.
 
-#let (
-  a,
-  b: (
-    ..,
-    d,
-  ),
-  ..c,
-) = (
-  a: 1,
-  b: (
-    c: 4,
-    d: 5,
-  ),
-)
-#let (a,) = (
-  a: 1,
-  b: (
-    c: 4,
-    d: 5,
-  ),
-)
-#let (
-  ..,
-) = (
-  a: 1,
-  b: (
-    c: 4,
-    d: 5,
-  ),
-)
+#let (a, b: (.., d), ..c) = (a: 1, b: (c: 4, d: 5))
+#let (a,) = (a: 1, b: (c: 4, d: 5))
+#let (..) = (a: 1, b: (c: 4, d: 5))

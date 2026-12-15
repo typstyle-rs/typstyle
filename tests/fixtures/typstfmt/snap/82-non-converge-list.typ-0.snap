@@ -1,12 +1,8 @@
 ---
-source: tests/src/unit.rs
+source: tests/runner/whole_file.rs
 input_file: tests/fixtures/typstfmt/82-non-converge-list.typ
 ---
-#let f(
-  t,
-) = {
-  t
-}
+#let f(t) = t
 We have next things:
 - thing 1;
 - thing 2;

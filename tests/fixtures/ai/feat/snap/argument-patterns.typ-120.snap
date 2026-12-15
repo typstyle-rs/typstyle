@@ -1,5 +1,5 @@
 ---
-source: tests/src/unit.rs
+source: tests/runner/whole_file.rs
 input_file: tests/fixtures/ai/feat/argument-patterns.typ
 ---
 // DUMMY
@@ -10,11 +10,7 @@ input_file: tests/fixtures/ai/feat/argument-patterns.typ
 
 When the first space contains a newline, arguments spread across lines:
 
-#let document-config(
-  title,
-  authors,
-  date: datetime.today(),
-) = {
+#let document-config(title, authors, date: datetime.today()) = {
   // Configuration logic
 }
 
@@ -26,34 +22,19 @@ When the first space contains a newline, arguments spread across lines:
 
 Compact layout with combinable last arguments:
 
-#figure(
-  caption: [Data visualization],
-  placement: top,
-  table(
-    columns: 3,
-    [A], [B], [C],
-    [1], [2], [3],
-    [4], [5], [6],
-  ),
-)
+#figure(caption: [Data visualization], placement: top, table(
+  columns: 3,
+  [A], [B], [C],
+  [1], [2], [3],
+  [4], [5], [6],
+))
 
 == Complex Nested Arguments
 
 #let process-pipeline(
   input-data,
-  transformations: (
-    normalize: true,
-    filter-outliers: true,
-    fill-missing: "mean",
-  ),
-  output-format: (
-    type: "json",
-    compression: "gzip",
-    metadata: (
-      timestamp: datetime.today(),
-      version: "1.0",
-    ),
-  ),
+  transformations: (normalize: true, filter-outliers: true, fill-missing: "mean"),
+  output-format: (type: "json", compression: "gzip", metadata: (timestamp: datetime.today(), version: "1.0")),
 ) = {
   // Processing logic
 }
@@ -86,24 +67,11 @@ Compact layout with combinable last arguments:
 
 #let create-document(
   content,
-  metadata: (
-    title: "Document",
-    author: "Unknown",
-  ),
-  styling: (
-    font: "Liberation Serif",
-    size: 11pt,
-    spacing: 1.2,
-  ),
-  options: (
-    numbered: true,
-    toc: false,
-  ),
+  metadata: (title: "Document", author: "Unknown"),
+  styling: (font: "Liberation Serif", size: 11pt, spacing: 1.2),
+  options: (numbered: true, toc: false),
 ) = {
-  set text(
-    font: styling.font,
-    size: styling.size,
-  )
+  set text(font: styling.font, size: styling.size)
 
   if options.toc {
     outline()

@@ -1,5 +1,5 @@
 ---
-source: tests/src/unit.rs
+source: tests/runner/whole_file.rs
 input_file: tests/fixtures/unit/math/args-long.typ
 ---
 // issues/141
@@ -9,18 +9,6 @@ $
     "b very very very very very very very long case".
   )
 $
-$
-  f(x) = abs(
-    "aaaaaaaaaaa very very very very very very very very very very very very very very very very very long arg"
-  )
-$
-$
-  (a + b) = abs(
-    "aaaaaaaa very very very very very very very very very very very very very very very very very long arg"
-  )
-$
-$
-  f[x] = abs(
-    "aaaaaaaaaaa very very very very very very very very very very very very very very very very very long arg"
-  )
-$
+$ f(x) = abs("aaaaaaaaaaa very very very very very very very very very very very very very very very very very long arg") $
+$ (a + b) = abs("aaaaaaaa very very very very very very very very very very very very very very very very very long arg") $
+$ f[x] = abs("aaaaaaaaaaa very very very very very very very very very very very very very very very very very long arg") $

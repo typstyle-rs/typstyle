@@ -1,5 +1,5 @@
 ---
-source: tests/src/unit.rs
+source: tests/runner/whole_file.rs
 input_file: tests/fixtures/unit/markup/reflow/marker.typ
 ---
 /// typstyle: wrap_text
@@ -150,17 +150,9 @@ starts
 here.
 
 // === enum markers ===
-01. Item
-  with
-  leading
-  zero.
-007. Another
-  item
-  with
-  leading
-  zeros.
-18446744073709551615. That's
-  OK
+01. Item with leading zero.
+007. Another item with leading zeros.
+18446744073709551615. That's OK
 18446744073709551616.
 This
 will

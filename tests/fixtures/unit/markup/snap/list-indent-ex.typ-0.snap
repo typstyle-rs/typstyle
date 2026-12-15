@@ -1,11 +1,9 @@
 ---
-source: tests/src/unit.rs
+source: tests/runner/whole_file.rs
 input_file: tests/fixtures/unit/markup/list-indent-ex.typ
 ---
 #{
-  [
-    - single
-  ]
+  [- single]
   [
     - indented
     - less

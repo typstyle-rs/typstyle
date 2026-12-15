@@ -1,5 +1,5 @@
 ---
-source: tests/src/unit.rs
+source: tests/runner/whole_file.rs
 input_file: tests/fixtures/articles/undergraduate-math.typ
 ---
 // Meta data
@@ -9,24 +9,19 @@ input_file: tests/fixtures/articles/undergraduate-math.typ
 #let headcolor = rgb("004225")
 
 // Margin and footer
-#set page(
-  margin: 0.5in,
-  footer: context {
-    if counter(page).display() == "2" {
-      grid(
-        columns: (1fr, 1fr),
-        [],
-        block(
-          inset: 4pt,
-          stroke: (top: headcolor),
-          text(headcolor)[johanvx (https://github.com/johanvx) #h(1fr) #datetime.today().display()],
-        ),
-      )
-    } else {
-      []
-    }
-  },
-)
+#set page(margin: 0.5in, footer: context {
+  if counter(page).display() == "2" {
+    grid(
+      columns: (1fr, 1fr),
+      [],
+      block(inset: 4pt, stroke: (top: headcolor), text(
+        headcolor,
+      )[johanvx (https://github.com/johanvx) #h(1fr) #datetime.today().display()]),
+    )
+  } else {
+    []
+  }
+})
 
 // Font size
 #let scriptsize = 7pt
@@ -68,9 +63,7 @@ input_file: tests/fixtures/articles/undergraduate-math.typ
 // No idea
 #show "?!": box(text(orange, [No idea #emoji.face.unhappy]))
 // Tricky figure numbering
-#set figure(numbering: n => {
-  ([??], [!!], [?!]).at(n)
-})
+#set figure(numbering: n => { ([??], [!!], [?!]).at(n) })
 // No prefix
 #set ref(supplement: "")
 
@@ -78,14 +71,7 @@ input_file: tests/fixtures/articles/undergraduate-math.typ
 #set par(justify: true)
 
 // Run-in sections, like LaTeX \paragraph
-#show heading.where(
-  level: 1,
-): it => text(
-  size: normalsize,
-  weight: "bold",
-  fill: headcolor,
-  it.body + h(0.67em),
-)
+#show heading.where(level: 1): it => text(size: normalsize, weight: "bold", fill: headcolor, it.body + h(0.67em))
 
 // Black raw code
 #show raw.where(block: false): it => { it.text }
@@ -111,12 +97,10 @@ The original version is available at #link("https://gitlab.com/jim.hefferon/unde
 //    [??], [Unavailable until typst #sys.version.],
 //  )
 // ) <unavailable>
-#figure(
-  table(
-    columns: (1fr, 2fr),
-    [!!], [Tricky. A simpler method is needed.],
-  ),
-) <tricky>
+#figure(table(
+  columns: (1fr, 2fr),
+  [!!], [Tricky. A simpler method is needed.],
+)) <tricky>
 // #figure(
 //   table(
 //     columns: (1fr, 2fr),

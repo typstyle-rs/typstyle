@@ -1,5 +1,5 @@
 ---
-source: tests/src/unit.rs
+source: tests/runner/whole_file.rs
 input_file: tests/fixtures/unit/markup/reflow/commented.typ
 ---
 /// typstyle: wrap_text
@@ -9,9 +9,9 @@ the flow of text or create a new line. The formatter should handle
 // multiple comments spread across
 several lines while maintaining proper *formatting* and `code elements`.
 
-Here's text with /* block-style comments */ mixed with *strong text* and $"math" "equations"$ to ensure /* multi-line
-                                                                                                        block comments */
-don't interfere with text flow or // inline elements.
+Here's text with /* block-style comments */ mixed with *strong text* and $"math" "equations"$ to ensure
+/* multi-line
+block comments */ don't interfere with text flow or // inline elements.
 
 Testing comments near special characters: a + b // comment after plus
 x - y /* comment after minus */

@@ -97,8 +97,7 @@ input_file: tests/fixtures/ai/show/version-history-2.typ
   } else if (
     version.match(
       regex("v\d+\.\d+\.0$"),
-    )
-      != none
+    ) != none
   ) {
     "minor"
   } else {
@@ -122,16 +121,14 @@ input_file: tests/fixtures/ai/show/version-history-2.typ
       str(calc.round(
         days / 30.4,
         digits: 1,
-      ))
-        + " months"
+      )) + " months"
     )
   } else {
     (
       str(calc.round(
         days / 365,
         digits: 1,
-      ))
-        + " years"
+      )) + " years"
     )
   }
 }
@@ -307,25 +304,22 @@ input_file: tests/fixtures/ai/show/version-history-2.typ
           },
           radius: 3pt,
           inset: (x: 6pt, y: 2pt),
-          stroke: 1pt
-            + if days <= 7 {
-              rgb("#10b981")
-            } else if days <= 30 {
-              rgb("#f59e0b")
-            } else {
-              rgb("#ef4444")
-            },
+          stroke: 1pt + if days <= 7 {
+            rgb("#10b981")
+          } else if days <= 30 {
+            rgb("#f59e0b")
+          } else {
+            rgb("#ef4444")
+          },
         )[
-          #text(
-            size: 8pt,
-            fill: if days <= 7 {
-              rgb("#065f46")
-            } else if days <= 30 {
-              rgb("#92400e")
-            } else {
-              rgb("#991b1b")
-            },
-          )[
+          #text(size: 8pt, fill: if days
+            <= 7 {
+            rgb("#065f46")
+          } else if days <= 30 {
+            rgb("#92400e")
+          } else {
+            rgb("#991b1b")
+          })[
             ⏱️ #format-duration(days)
           ]
         ],

@@ -1,48 +1,22 @@
 ---
-source: tests/src/unit.rs
+source: tests/runner/whole_file.rs
 input_file: tests/fixtures/unit/code/if-short.typ
 ---
 #table(
-  fill: (
-    x,
-    y,
-  ) => if y
-    == 0 {
-    white.darken(
-      15%,
-    )
-  } else {
-    none
-  },
-  align: (
-    x,
-    y,
-  ) => if y
-    == 0 {
-    center
-  } else {
-    horizon
-  },
+  fill: (x, y) => if y == 0 { white.darken(15%) } else { none },
+  align: (x, y) => if y == 0 { center } else { horizon },
   [Hi],
   [there],
 )
 
-#if true {
-  [a]
-} else [
+#if true { [a] } else [
   bbb
 ]
 
-#let a = if true {
-  0
-} else {
-  1
-}
+#let a = if true { 0 } else { 1 }
 
 #{
-  if true {
-    [a]
-  } else [
+  if true { [a] } else [
     bbb
   ]
 }

@@ -1,5 +1,5 @@
 ---
-source: tests/src/unit.rs
+source: tests/runner/whole_file.rs
 input_file: tests/fixtures/unit/table/basic-cmt.typ
 ---
 #table(columns: 2, [Name], [Age], [Hannes], [10], /* 1 */)
@@ -19,27 +19,15 @@ input_file: tests/fixtures/unit/table/basic-cmt.typ
 
 
 #table(
-  columns: (
-    auto,
-    1fr,
-    auto,
-  ),
+  columns: (auto, 1fr, auto),
   // aaa
   gutter: 3pt,
-  [Name],
-  [Age],
-  [Strength],
+  [Name], [Age], [Strength],
   // bbb
-  [Hannes],
-  [36],
-  [Grace],
+  [Hannes], [36], [Grace],
 
-  [Irma],
-  [50],
-  [Resourcefulness],
+  [Irma], [50], [Resourcefulness],
 
-  [Vikram],
-  [49],
-  [Perseverance],
+  [Vikram], [49], [Perseverance],
   // ccc
 )

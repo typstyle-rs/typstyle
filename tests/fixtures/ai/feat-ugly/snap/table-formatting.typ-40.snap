@@ -1,5 +1,5 @@
 ---
-source: tests/src/unit.rs
+source: tests/runner/whole_file.rs
 input_file: tests/fixtures/ai/feat-ugly/table-formatting.typ
 ---
 // DUMMY
@@ -20,9 +20,8 @@ Tables with terrible spacing:
 #table(
   columns: (auto, 1fr, auto),
   stroke: 0.5pt,
-  fill: (col, row) => if row == 0 {
-    rgb("#e8f4fd")
-  },
+  fill: (col, row) => if row
+    == 0 { rgb("#e8f4fd") },
   [*Product*],
   [*Description*],
   [*Price*],
@@ -63,8 +62,7 @@ Tables with terrible spacing:
   fill: (col, row) => if calc.rem(
     col + row,
     2,
-  )
-    == 0 { rgb("#f8f8f8") },
+  ) == 0 { rgb("#f8f8f8") },
   [*Left Column*], [*Right Column*],
   [Content A], [Content B],
   [Content C], [Content D],

@@ -1,5 +1,5 @@
 ---
-source: tests/src/unit.rs
+source: tests/runner/whole_file.rs
 input_file: tests/fixtures/packages/cetz-tree.typ
 ---
 // CeTZ Library for Layouting Tree-Nodes
@@ -88,8 +88,8 @@ input_file: tests/fixtures/packages/cetz-tree.typ
   }
 
   if (
-    draw-node == auto
-      or draw-node in ("rect",)
+    draw-node == auto or draw-node
+      in ("rect",)
   ) {
     draw-node = (node, parent-name) => {
       let content = node.content
@@ -194,7 +194,9 @@ input_file: tests/fixtures/packages/cetz-tree.typ
       let (min-x, max-x) = (none, none)
       let (left, right) = (none, none)
 
-      let n-children = node.children.len()
+      let n-children = node
+        .children
+        .len()
       for i in range(0, n-children) {
         let child = node.children.at(i)
         let (
@@ -249,11 +251,10 @@ input_file: tests/fixtures/packages/cetz-tree.typ
   }
 
   let layout(node, ctx) = {
-    let (n, ..) = layout-node(
-      node,
-      0,
-      ctx,
-    )
+    let (
+      n,
+      ..,
+    ) = layout-node(node, 0, ctx)
     return n
   }
 
@@ -296,10 +297,9 @@ input_file: tests/fixtures/packages/cetz-tree.typ
 
   let render(node, parent-name) = {
     let name = (
-      "node-"
-        + str(node.depth)
-        + "-"
-        + str(node.n)
+      "node-" + str(
+        node.depth,
+      ) + "-" + str(node.n)
     )
 
     let cmds = ()

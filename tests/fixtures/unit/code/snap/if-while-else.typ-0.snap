@@ -1,10 +1,5 @@
 ---
-source: tests/src/unit.rs
+source: tests/runner/whole_file.rs
 input_file: tests/fixtures/unit/code/if-while-else.typ
 ---
-#if (
-  if true {}
-    == while false {}
-) {
-  true
-} else {}
+#if if true {} == while false {} { true } else {}

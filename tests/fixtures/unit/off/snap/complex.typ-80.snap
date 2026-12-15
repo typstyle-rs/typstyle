@@ -1,5 +1,5 @@
 ---
-source: tests/src/unit.rs
+source: tests/runner/whole_file.rs
 input_file: tests/fixtures/unit/off/complex.typ
 ---
 // DUMMY
@@ -27,9 +27,7 @@ input_file: tests/fixtures/unit/off/complex.typ
   ),
 
   // Destructuring patterns with off
-  patterns: {
-    let (first, /* @typstyle off */ ..   rest, last) = (1, 2, 3)
-  },
+  patterns: { let (first, /* @typstyle off */ ..   rest, last) = (1, 2, 3) },
 
   // Code blocks with mid-line off directives
   code: {

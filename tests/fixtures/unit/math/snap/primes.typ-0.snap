@@ -1,17 +1,8 @@
 ---
-source: tests/src/unit.rs
+source: tests/runner/whole_file.rs
 input_file: tests/fixtures/unit/math/primes.typ
-snapshot_kind: text
 ---
-$
-  a'
-$
-$
-  a''''''
-$
-$
-  a+b''
-$
-$
-  (a'+b)'''
-$
+$ a' $
+$ a'''''' $
+$ a+b'' $
+$ (a'+b)''' $

@@ -1,5 +1,5 @@
 ---
-source: tests/src/unit.rs
+source: tests/runner/whole_file.rs
 input_file: tests/fixtures/unit/markup/reflow/unicode.typ
 ---
 /// typstyle: wrap_text
@@ -47,9 +47,7 @@ URLs:
 متن
 فارسی
 با
-#link(
-  "https://example.com/페이지",
-)[لینک]
+#link("https://example.com/페이지")[لینک]
 و
 עברית
 טקסט.

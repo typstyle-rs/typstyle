@@ -1,45 +1,19 @@
 ---
-source: tests/src/unit.rs
+source: tests/runner/whole_file.rs
 input_file: tests/fixtures/ai/basic/technical.typ
 ---
 /// typstyle: wrap_text
 
-#set page(
-  margin: (
-    x: 2cm,
-    y: 2.5cm,
-  ),
-)
-#set text(
-  font: "Libertinus Sans",
-  size: 10pt,
-)
-#set heading(
-  numbering: "1.1",
-)
+#set page(margin: (x: 2cm, y: 2.5cm))
+#set text(font: "Libertinus Sans", size: 10pt)
+#set heading(numbering: "1.1")
 
-#align(
-  center,
-)[
-  #text(
-    size: 24pt,
-    weight: "bold",
-  )[REST
-    API
-    Documentation]
+#align(center)[
+  #text(size: 24pt, weight: "bold")[REST API Documentation]
 
-  #v(
-    0.5cm,
-  )
+  #v(0.5cm)
 
-  #text(
-    size: 14pt,
-  )[Version
-    2.1.0
-    •
-    Updated
-    May
-    2025]
+  #text(size: 14pt)[Version 2.1.0 • Updated May 2025]
 ]
 
 #outline()
@@ -91,50 +65,12 @@ Authorization: Bearer YOUR_API_KEY
 ```
 
 == Rate Limiting
-- *Standard
-  users:*
-  100
-  requests
-  per
-  minute
-- *Premium
-  users:*
-  1000
-  requests
-  per
-  minute
-- *Enterprise
-  users:*
-  10000
-  requests
-  per
-  minute
+- *Standard users:* 100 requests per minute
+- *Premium users:* 1000 requests per minute
+- *Enterprise users:* 10000 requests per minute
 
-#rect(
-  width: 100%,
-  fill: rgb(
-    "#fff3cd",
-  ),
-  inset: 10pt,
-  stroke: (
-    left: 4pt
-      + rgb(
-        "#856404",
-      ),
-  ),
-)[
-  *Note:*
-  Rate
-  limits
-  are
-  enforced
-  per
-  API
-  key.
-  Exceeding
-  limits
-  returns
-  HTTP 429.
+#rect(width: 100%, fill: rgb("#fff3cd"), inset: 10pt, stroke: (left: 4pt + rgb("#856404")))[
+  *Note:* Rate limits are enforced per API key. Exceeding limits returns HTTP 429.
 ]
 
 = User Endpoints
@@ -155,56 +91,13 @@ pagination.
 === Parameters
 
 #table(
-  columns: (
-    auto,
-    auto,
-    auto,
-    1fr,
-  ),
+  columns: (auto, auto, auto, 1fr),
   stroke: 0.5pt,
-  [*Name*],
-  [*Type*],
-  [*Required*],
-  [*Description*],
-
-  [page],
-  [integer],
-  [No],
-  [Page
-    number
-    (default:
-    1)],
-
-  [limit],
-  [integer],
-  [No],
-  [Items
-    per
-    page
-    (max:
-    100,
-    default:
-    20)],
-
-  [status],
-  [string],
-  [No],
-  [Filter
-    by
-    status:
-    active,
-    inactive,
-    pending],
-
-  [search],
-  [string],
-  [No],
-  [Search
-    users
-    by
-    name
-    or
-    email],
+  [*Name*], [*Type*], [*Required*], [*Description*],
+  [page], [integer], [No], [Page number (default: 1)],
+  [limit], [integer], [No], [Items per page (max: 100, default: 20)],
+  [status], [string], [No], [Filter by status: active, inactive, pending],
+  [search], [string], [No], [Search users by name or email],
 )
 
 === Example Request
@@ -249,51 +142,13 @@ account.
 === Request Body
 
 #table(
-  columns: (
-    auto,
-    auto,
-    auto,
-    1fr,
-  ),
+  columns: (auto, auto, auto, 1fr),
   stroke: 0.5pt,
-  [*Field*],
-  [*Type*],
-  [*Required*],
-  [*Description*],
-
-  [email],
-  [string],
-  [Yes],
-  [Valid
-    email
-    address
-    (unique)],
-
-  [name],
-  [string],
-  [Yes],
-  [Full
-    name
-    (2-100
-    characters)],
-
-  [password],
-  [string],
-  [Yes],
-  [Password
-    (min
-    8
-    characters)],
-
-  [role],
-  [string],
-  [No],
-  [User
-    role:
-    admin,
-    user
-    (default:
-    user)],
+  [*Field*], [*Type*], [*Required*], [*Description*],
+  [email], [string], [Yes], [Valid email address (unique)],
+  [name], [string], [Yes], [Full name (2-100 characters)],
+  [password], [string], [Yes], [Password (min 8 characters)],
+  [role], [string], [No], [User role: admin, user (default: user)],
 )
 
 === Example Request
@@ -313,33 +168,13 @@ curl -X POST "https://api.example.com/v2/users" \
 === Response Codes
 
 #table(
-  columns: (
-    auto,
-    1fr,
-  ),
+  columns: (auto, 1fr),
   stroke: 0.5pt,
-  [*Code*],
-  [*Description*],
-
-  [201],
-  [User
-    created
-    successfully],
-
-  [400],
-  [Invalid
-    input
-    data],
-
-  [409],
-  [Email
-    already
-    exists],
-
-  [429],
-  [Rate
-    limit
-    exceeded],
+  [*Code*], [*Description*],
+  [201], [User created successfully],
+  [400], [Invalid input data],
+  [409], [Email already exists],
+  [429], [Rate limit exceeded],
 )
 
 = Error Handling
@@ -375,52 +210,15 @@ information:
 == Common Error Codes
 
 #table(
-  columns: (
-    auto,
-    auto,
-    1fr,
-  ),
+  columns: (auto, auto, 1fr),
   stroke: 0.5pt,
-  [*HTTP*],
-  [*Code*],
-  [*Description*],
-
-  [400],
-  [VALIDATION_ERROR],
-  [Request
-    data
-    failed
-    validation],
-
-  [401],
-  [UNAUTHORIZED],
-  [Invalid
-    or
-    missing
-    API
-    key],
-
-  [403],
-  [FORBIDDEN],
-  [Insufficient
-    permissions],
-
-  [404],
-  [NOT_FOUND],
-  [Resource
-    not
-    found],
-
-  [429],
-  [RATE_LIMITED],
-  [Too
-    many
-    requests],
-
-  [500],
-  [INTERNAL_ERROR],
-  [Server
-    error],
+  [*HTTP*], [*Code*], [*Description*],
+  [400], [VALIDATION_ERROR], [Request data failed validation],
+  [401], [UNAUTHORIZED], [Invalid or missing API key],
+  [403], [FORBIDDEN], [Insufficient permissions],
+  [404], [NOT_FOUND], [Resource not found],
+  [429], [RATE_LIMITED], [Too many requests],
+  [500], [INTERNAL_ERROR], [Server error],
 )
 
 = SDKs and Libraries
@@ -434,42 +232,11 @@ popular
 programming
 languages:
 
-- *JavaScript/Node.js:*
-  `npm install @company/api-client`
-- *Python:*
-  `pip install company-api-client`
-- *PHP:*
-  `composer require company/api-client`
-- *Go:*
-  `go get github.com/company/api-client-go`
+- *JavaScript/Node.js:* `npm install @company/api-client`
+- *Python:* `pip install company-api-client`
+- *PHP:* `composer require company/api-client`
+- *Go:* `go get github.com/company/api-client-go`
 
-#rect(
-  width: 100%,
-  fill: rgb(
-    "#d1ecf1",
-  ),
-  inset: 10pt,
-  stroke: (
-    left: 4pt
-      + rgb(
-        "#0c5460",
-      ),
-  ),
-)[
-  *Need
-  Help?*
-  Contact
-  our
-  developer
-  support
-  team
-  at
-  dev-support
-  or
-  visit
-  our
-  community
-  forum
-  at
-  forum.example.com.
+#rect(width: 100%, fill: rgb("#d1ecf1"), inset: 10pt, stroke: (left: 4pt + rgb("#0c5460")))[
+  *Need Help?* Contact our developer support team at dev-support or visit our community forum at forum.example.com.
 ]

@@ -1,5 +1,5 @@
 ---
-source: tests/src/unit.rs
+source: tests/runner/whole_file.rs
 input_file: tests/fixtures/unit/markup/content-compact2.typ
 ---
 #align(center, table(
@@ -11,6 +11,4 @@ input_file: tests/fixtures/unit/markup/content-compact2.typ
 ))
 
 #let list = (1,)
-#[#while list.len() > 0 {
-  list.pop()
-}\ ]
+#[#while list.len() > 0 { list.pop() }\ ]

@@ -1,11 +1,8 @@
 ---
-source: tests/src/unit.rs
+source: tests/runner/whole_file.rs
 input_file: tests/fixtures/unit/code/show-closure-1.typ
-snapshot_kind: text
 ---
-#let project(
-  title: "",
-) = {
+#let project(title: "") = {
   show heading: it => box(width: 100%)[
     #v(0.50em)
     #set text(font: heading-font)

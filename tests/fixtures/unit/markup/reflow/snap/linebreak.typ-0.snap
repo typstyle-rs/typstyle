@@ -1,5 +1,5 @@
 ---
-source: tests/src/unit.rs
+source: tests/runner/whole_file.rs
 input_file: tests/fixtures/unit/markup/reflow/linebreak.typ
 ---
 /// typstyle: wrap_text
@@ -40,7 +40,6 @@ h
 #[
 
 
-  3
-  4
+  3 4
 
 ]

@@ -1,17 +1,11 @@
 ---
-source: tests/src/unit.rs
+source: tests/runner/whole_file.rs
 input_file: tests/fixtures/unit/math/linebreak.typ
 ---
 $\ $
 $a\ $
-$
-  \
-$
-$
-  a\
-$
+$ \ $
+$ a\ $
 $\$$
 $\ $
-$
-  \
-$
+$ \ $

@@ -1,95 +1,24 @@
 ---
-source: tests/src/unit.rs
+source: tests/runner/whole_file.rs
 input_file: tests/fixtures/unit/table/dense.typ
 ---
-#align(
-  center,
-  table(
-    columns: 4,
-    align: (
-      right,
-      left,
-      right,
-      left,
-    ),
-    column-gutter: (
-      1em,
-      1.5em,
-      1em,
-    ),
-    [$alpha$],
-    [`alpha`],
-    [$xi$, $Xi$],
-    [`xi`, `Xi`],
-
-    [$beta$],
-    [`beta`],
-    [$omicron$],
-    [`omicron`],
-
-    [$gamma$, $Gamma$],
-    [`gamma`, `Gamma`],
-    [$pi$, $Pi$],
-    [`pi`, `Pi`],
-
-    [$delta$, $Delta$],
-    [`delta`, `Delta`],
-    [$pi.alt$],
-    [`pi.alt`],
-
-    [$epsilon.alt$],
-    [`epsilon.alt`],
-    [$rho$],
-    [`rho`],
-
-    [$epsilon$],
-    [`epsilon`],
-    [$rho.alt$],
-    [`rho.alt`],
-
-    [$zeta$],
-    [`zeta`],
-    [$sigma$, $Sigma$],
-    [`sigma`, `Sigma`],
-
-    [$eta$],
-    [`eta`],
-    [$sigma.alt$],
-    [`sigma.alt`],
-
-    [$theta$, $Theta$],
-    [`theta`, `Theta`],
-    [$tau$],
-    [`tau`],
-
-    [$theta.alt$],
-    [`theta.alt`],
-    [$upsilon$, $Upsilon$],
-    [`upsilon`, `Upsilon`],
-
-    [$iota$],
-    [`iota`],
-    [$phi.alt$, $Phi$],
-    [`phi.alt`, `Phi`],
-
-    [$kappa$],
-    [`kappa`],
-    [$phi$],
-    [`phi`],
-
-    [$lambda$, $Lambda$],
-    [`lambda`, `Lambda`],
-    [$chi$],
-    [`chi`],
-
-    [$mu$],
-    [`mu`],
-    [$psi$, $Psi$],
-    [`psi`, `Psi`],
-
-    [$nu$],
-    [`nu`],
-    [$omega$, $Omega$],
-    [`omega`, `Omega`],
-  ),
-)
+#align(center, table(
+  columns: 4,
+  align: (right, left, right, left),
+  column-gutter: (1em, 1.5em, 1em),
+  [$alpha$], [`alpha`], [$xi$, $Xi$], [`xi`, `Xi`],
+  [$beta$], [`beta`], [$omicron$], [`omicron`],
+  [$gamma$, $Gamma$], [`gamma`, `Gamma`], [$pi$, $Pi$], [`pi`, `Pi`],
+  [$delta$, $Delta$], [`delta`, `Delta`], [$pi.alt$], [`pi.alt`],
+  [$epsilon.alt$], [`epsilon.alt`], [$rho$], [`rho`],
+  [$epsilon$], [`epsilon`], [$rho.alt$], [`rho.alt`],
+  [$zeta$], [`zeta`], [$sigma$, $Sigma$], [`sigma`, `Sigma`],
+  [$eta$], [`eta`], [$sigma.alt$], [`sigma.alt`],
+  [$theta$, $Theta$], [`theta`, `Theta`], [$tau$], [`tau`],
+  [$theta.alt$], [`theta.alt`], [$upsilon$, $Upsilon$], [`upsilon`, `Upsilon`],
+  [$iota$], [`iota`], [$phi.alt$, $Phi$], [`phi.alt`, `Phi`],
+  [$kappa$], [`kappa`], [$phi$], [`phi`],
+  [$lambda$, $Lambda$], [`lambda`, `Lambda`], [$chi$], [`chi`],
+  [$mu$], [`mu`], [$psi$, $Psi$], [`psi`, `Psi`],
+  [$nu$], [`nu`], [$omega$, $Omega$], [`omega`, `Omega`],
+))

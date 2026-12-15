@@ -1,5 +1,5 @@
 ---
-source: tests/src/unit.rs
+source: tests/runner/whole_file.rs
 input_file: tests/fixtures/unit/markup/reflow/nested.typ
 ---
 /// typstyle: wrap_text
@@ -45,9 +45,9 @@ input_file: tests/fixtures/unit/markup/reflow/nested.typ
         deeply
 
         #[
-          nested formatting and #text(
-            tracking: 1.5pt,
-          )[tracked text] for testing
+          nested formatting and
+          #text(tracking: 1.5pt)[tracked
+            text] for testing
         ]
       ]
     ]

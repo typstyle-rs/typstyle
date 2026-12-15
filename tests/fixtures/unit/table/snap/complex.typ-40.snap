@@ -1,5 +1,5 @@
 ---
-source: tests/src/unit.rs
+source: tests/runner/whole_file.rs
 input_file: tests/fixtures/unit/table/complex.typ
 ---
 // Simple table with header and footer
@@ -49,11 +49,10 @@ input_file: tests/fixtures/unit/table/complex.typ
   columns: (auto, 1fr, auto),
   inset: 8pt,
   stroke: 0.5pt,
-  align: (x, y) => (
-    left,
-    center,
-    right,
-  ).at(x),
+  align: (
+    x,
+    y,
+  ) => (left, center, right).at(x),
   table.hline(
     start: 1,
     end: 3,
@@ -73,11 +72,10 @@ input_file: tests/fixtures/unit/table/complex.typ
   )[Wide spanning content with #box(width: 50%)[constrained box]],
   table.cell(
     fill: rgb("eee"),
-    [Nested table: ]
-      + table(
-        [A],
-        [B],
-      ),
+    [Nested table: ] + table(
+      [A],
+      [B],
+    ),
   ),
 )
 

@@ -1,5 +1,5 @@
 ---
-source: tests/src/unit.rs
+source: tests/runner/whole_file.rs
 input_file: tests/fixtures/ai/feat-ugly/function-calls.typ
 ---
 // Function Call Formatting - BEFORE Typstyle
@@ -81,8 +81,12 @@ Unnecessary parentheses are removed automatically:
 
 // But preserved around identifiers for safety
 #let name = "test"
-#let obj1 = (name: 1)      // identifier - parens removed
-#let obj2 = ((name): 1)    // expression - parens preserved
+#let obj1 = (
+  name: 1,
+)      // identifier - parens removed
+#let obj2 = (
+  (name): 1,
+)    // expression - parens preserved
 
 == Long Function Calls
 

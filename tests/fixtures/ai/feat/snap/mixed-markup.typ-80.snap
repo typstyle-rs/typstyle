@@ -1,5 +1,5 @@
 ---
-source: tests/src/unit.rs
+source: tests/runner/whole_file.rs
 input_file: tests/fixtures/ai/feat/mixed-markup.typ
 ---
 // DUMMY
@@ -40,20 +40,17 @@ Shopping list for #datetime.today().display("[month repr:short] [day]"):
   columns: 3,
   [*Month*], [*Sales*], [*Growth*],
 
-  ..sales-data
-    .enumerate()
-    .map(((i, data)) => (
-      data.month,
-      "$" + str(data.sales),
-      if i == 0 {
-        "—"
-      } else {
-        let prev = sales-data.at(i - 1).sales
-        let growth = calc.round((data.sales - prev) / prev * 100, digits: 1)
-        (if growth > 0 { "+" } else { "" }) + str(growth) + "%"
-      },
-    ))
-    .flatten(),
+  ..sales-data.enumerate().map(((i, data)) => (
+    data.month,
+    "$" + str(data.sales),
+    if i == 0 {
+      "—"
+    } else {
+      let prev = sales-data.at(i - 1).sales
+      let growth = calc.round((data.sales - prev) / prev * 100, digits: 1)
+      (if growth > 0 { "+" } else { "" }) + str(growth) + "%"
+    },
+  )).flatten(),
 )
 
 == Function Integration

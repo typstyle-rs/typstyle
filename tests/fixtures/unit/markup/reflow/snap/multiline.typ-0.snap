@@ -1,5 +1,5 @@
 ---
-source: tests/src/unit.rs
+source: tests/runner/whole_file.rs
 input_file: tests/fixtures/unit/markup/reflow/multiline.typ
 ---
 /// typstyle: wrap_text
@@ -68,36 +68,21 @@ multiline
 content.
 
 #[
-  Text
-  before
+  Text before
   `
 Raw
     with multiple
   lines here
 `
-  Text
-  after
-  on
-  same
-  line.
+  Text after on same line.
 ]
 
 #{
   [
-    Mixed
-    content:
-    `inline`
-    then
-    `
+    Mixed content: `inline` then `
      multiline raw
 block here
-   `
-    then
-    more
-    `inline code`
-    and
-    regular
-    text.
+   ` then more `inline code` and regular text.
   ]
 }
 

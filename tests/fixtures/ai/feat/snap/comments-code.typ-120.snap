@@ -1,5 +1,5 @@
 ---
-source: tests/src/unit.rs
+source: tests/runner/whole_file.rs
 input_file: tests/fixtures/ai/feat/comments-code.typ
 ---
 // DUMMY
@@ -81,11 +81,7 @@ input_file: tests/fixtures/ai/feat/comments-code.typ
     // Consistent spacing around headings
     (
       v(1em)
-        + text(
-          size: size,
-          weight: "bold",
-          font: if heading-font != none { heading-font } else { font },
-        )[#it.body]
+        + text(size: size, weight: "bold", font: if heading-font != none { heading-font } else { font })[#it.body]
         + v(0.5em)
     )
   }
@@ -196,12 +192,7 @@ input_file: tests/fixtures/ai/feat/comments-code.typ
     }
 
     // Calculate standard deviation
-    let variance = (
-      values.fold(0, (sum, val) => {
-        sum + calc.pow(val - mean, 2)
-      })
-        / values.len()
-    )
+    let variance = values.fold(0, (sum, val) => { sum + calc.pow(val - mean, 2) }) / values.len()
     let std-dev = calc.sqrt(variance)
 
     // Return results as dictionary
@@ -222,9 +213,7 @@ input_file: tests/fixtures/ai/feat/comments-code.typ
     for item in data {
       let cat = item.category
       // Create new group if it doesn't exist
-      if cat not in groups {
-        groups.insert(cat, ())
-      }
+      if cat not in groups { groups.insert(cat, ()) }
       // Add item to appropriate group
       groups.at(cat).push(item)
     }
@@ -362,13 +351,7 @@ input_file: tests/fixtures/ai/feat/comments-code.typ
   columns: (auto, auto, auto, auto, auto),
   stroke: 0.5pt,
   [*Name*], [*Average*], [*Grade*], [*Status*], [*Attendance*],
-  ..processed
-    .map(s => (
-      s.name,
-      str(s.average) + "%",
-      s.grade,
-      s.status,
-      str(calc.round(s.attendance * 100, digits: 1)) + "%",
-    ))
-    .flatten(),
+  ..processed.map(
+    s => (s.name, str(s.average) + "%", s.grade, s.status, str(calc.round(s.attendance * 100, digits: 1)) + "%"),
+  ).flatten(),
 )

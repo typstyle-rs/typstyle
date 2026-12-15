@@ -1,5 +1,5 @@
 ---
-source: tests/src/unit.rs
+source: tests/runner/whole_file.rs
 input_file: tests/fixtures/ai/feat/mixed-content.typ
 ---
 #import "@preview/cetz:0.4.0": canvas, draw
@@ -42,32 +42,13 @@ $ y = sin(x) + epsilon $ where $epsilon tilde cal(N)(0, 0.15^2)$
     let data = generate-sample-data()
 
     // Create plot
-    plot.plot(
-      size: (8, 6),
-      x-tick-step: 2,
-      y-tick-step: 0.5,
-      x-min: 0,
-      x-max: 10,
-      y-min: -2,
-      y-max: 2,
-      {
-        // Plot data points
-        plot.add(
-          data,
-          style: (stroke: blue + 0.5pt),
-          mark: "o",
-          mark-size: 0.05,
-        )
+    plot.plot(size: (8, 6), x-tick-step: 2, y-tick-step: 0.5, x-min: 0, x-max: 10, y-min: -2, y-max: 2, {
+      // Plot data points
+      plot.add(data, style: (stroke: blue + 0.5pt), mark: "o", mark-size: 0.05)
 
-        // Plot theoretical sine curve
-        plot.add(
-          domain: (0, 10),
-          x => calc.sin(x),
-          style: (stroke: red + 1pt),
-          samples: 100,
-        )
-      },
-    )
+      // Plot theoretical sine curve
+      plot.add(domain: (0, 10), x => calc.sin(x), style: (stroke: red + 1pt), samples: 100)
+    })
   }),
   caption: [Sample data (blue points) compared to theoretical sine function (red line)],
 )

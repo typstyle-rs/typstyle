@@ -1,5 +1,5 @@
 ---
-source: tests/src/unit.rs
+source: tests/runner/whole_file.rs
 input_file: tests/fixtures/unit/markup/reflow/general.typ
 ---
 /// typstyle: wrap_text
@@ -115,9 +115,7 @@ add
 a
 complex
 equation:
-$
-  integral_0^infinity e^(-x^2) dif x = sqrt(pi)/2
-$
+$ integral_0^infinity e^(-x^2) dif x = sqrt(pi)/2 $
 surrounded
 by
 text.
@@ -179,194 +177,45 @@ $sum_(i=1)^n x_i$.
 
 // Testing comments and special characters Let's include #hashtags and @mentions with $theta$ and `const`.
 
-- Simple
-  list
-  item
-  with
-  *bold
-  text*
-  and
-  $alpha$
-  equation
-- Multi-line
-  list
-  item
-  with
-  `code`
-  and
-  continuation
-  with
-  extra
-  spaces
-- List
-  with
-  equation:
-  $f(x) = sin(x)$
-  and
-  _emphasis_
+- Simple list item with *bold text* and $alpha$ equation
+- Multi-line list item with `code` and continuation with extra spaces
+- List with equation: $f(x) = sin(x)$ and _emphasis_
 
-/ Term: Definition
-  with
-  *strong*
-  and
-  $beta$
-  mixed
+/ Term: Definition with *strong* and $beta$ mixed
 / Complex Term:
-  Multi-line
-  definition
-  with
-  `code block`
-  and
-  $integral$
-  equation
-/ Technical: Uses
-  ```ts Array<T>```
-  with
-  *important*
-  notes
-  about
-  $theta$
+  Multi-line definition with `code block` and $integral$ equation
+/ Technical: Uses ```ts Array<T>``` with *important* notes about $theta$
 
-+ First
-  enumerated
-  item
-  with
-  `inline code`
-  and
-  $x^2$
-  equation
-+ Second
-  item
-  with
-  *bold*
-  and
-  multiple
-  spaces
-+ Mixed
-  content:
-  _emphasis_,
-  $pi$,
-  and
-  `const`
++ First enumerated item with `inline code` and $x^2$ equation
++ Second item with *bold* and multiple spaces
++ Mixed content: _emphasis_, $pi$, and `const`
 
-- Nested
-  items
-  Just
-  nested
-  items:
-  - Sub-item
-    with
-    $alpha$
-    and
-    *bold*
-  - Another
-    with
-    `code`
-    and
-    line
-    breaks
-  - Mixed
-    _formatting_
-    and
-    $beta$
-    here
+- Nested items Just nested items:
+  - Sub-item with $alpha$ and *bold*
+  - Another with `code` and line breaks
+  - Mixed _formatting_ and $beta$ here
 
-- List
-  item
-  with
-  #strong[bold
-    text
-    inside
-    function]
-  and
-  regular
-  text
-- Item
-  with
-  nested
-  functions
-  #emph[emphasized
-    with
-    #strike[strikethrough]]
-  and
-  continuation
+- List item with #strong[bold text inside function] and regular text
+- Item with nested functions #emph[emphasized with #strike[strikethrough]] and continuation
 
-/ Term with functions: Using
-  #text(
-    blue,
-  )[colored
-    text]
-  with
-  $alpha$
-  formula
+/ Term with functions: Using #text(blue)[colored text] with $alpha$ formula
 / Complex function:
   #table(
-    columns: (
-      auto,
-      auto,
-    ),
-    [*Header
-    1*],
-    [*Header
-    2*],
-
-    [Content],
-    [More
-      #emph[styled]
-      content],
+    columns: (auto, auto),
+    [*Header 1*], [*Header 2*],
+    [Content], [More #emph[styled] content],
   )
-  Text
-  after
-  function
-  call.
+  Text after function call.
 
-+ Enumerated
-  with
-  #link(
-    "https://example.com",
-  )[link
-    text]
-  and
-  `code`
-+ Item
-  using
-  #text(
-    size: 1.2em,
-  )[larger
-    text]
-  with
-  spacing
-+ Mixed
-  #strong[formatted]
-  and
-  #emph[emphasized]
-  content
-  with
-  $E = m c^2$
++ Enumerated with #link("https://example.com")[link text] and `code`
++ Item using #text(size: 1.2em)[larger text] with spacing
++ Mixed #strong[formatted] and #emph[emphasized] content with $E = m c^2$
 
 - #block[
-    Multi-line
-    block
-    content
-    with
-    nested
-    #strong[formatting]
-    and
-    extra
-    spaces
+    Multi-line block content with nested #strong[formatting] and extra spaces
   ]
 
-/ Functions with parameters: Definition
-  using
-  #text(
-    weight: "bold",
-    size: 12pt,
-  )[Formatted
-    text
-    with
-    spaces]
-  and
-  $"equations"$
+/ Functions with parameters: Definition using #text(weight: "bold", size: 12pt)[Formatted text with spaces] and $"equations"$
 
 = Heading with *mixed* `formatting` and $"math"$ elements
 Text
@@ -378,96 +227,16 @@ headings.
 Multi-paragraph
 list
 item:
-- This
-  is
-  a
-  list
-  item
-  with
-  multiple
-  paragraphs.
+- This is a list item with multiple paragraphs.
 
-  Second
-  paragraph
-  in
-  the
-  same
-  list
-  item
-  with
-  irregular
-  spacing.
+  Second paragraph in the same list item with irregular spacing.
 
-  Third
-  paragraph
-  with
-  *strong*,
-  _emphasized_,
-  and
-  `code`
-  elements.
+  Third paragraph with *strong*, _emphasized_, and `code` elements.
 
-- List
-  item
-  with
-  a
-  footnote#footnote[This
-    is
-    a
-    footnote
-    with
-    *formatting*
-    and
-    $"equations"$
-    that
-    should
-    correctly
-    reflow]
-  and
-  continuation.
+- List item with a footnote#footnote[This is a footnote with *formatting* and $"equations"$ that should correctly reflow] and continuation.
 
 / Term with long content:
-  This
-  is
-  a
-  very
-  long
-  description
-  that
-  will
-  likely
-  need
-  to
-  wrap
-  when
-  formatted
-  properly.
-  It
-  contains
-  *strong
-  text*,
-  `inline code`,
-  and
-  $"math" = "elements"$
-  with
-  various
-  spacing
-  patterns
-  to
-  test
-  how
-  reflow
-  handles
-  complex
-  term
-  definitions
-  that
-  extend
-  beyond
-  the
-  normal
-  line
-  length.
+  This is a very long description that will likely need to wrap when formatted properly. It contains *strong text*, `inline code`, and $"math" = "elements"$ with various spacing patterns to test how reflow handles complex term definitions that extend beyond the normal line length.
 
 #figure(
   ```python
@@ -475,13 +244,7 @@ item:
       # This is a code block with syntax highlighting
       return "test" + " " + "string"
   ```,
-  caption: [Figure
-    with
-    *formatted*
-    caption
-    and
-    $"math"$
-    elements],
+  caption: [Figure with *formatted* caption and $"math"$ elements],
 )
 
 Multi-paragraph
@@ -489,57 +252,18 @@ markup
 with
 complex
 elements:
-- List
-  item
-  with
-  #text(
-    fill: rgb(
-      10%,
-      20%,
-      30%,
-    ),
-  )[
-    Multi-line
-    content
-    inside
-    a
-    function
-    with
-    nested
-    #strong[formatting]
-    and
-    equations
-    $sum_(i=1)^n x_i^2$
+- List item with #text(fill: rgb(10%, 20%, 30%))[
+    Multi-line content inside a function with nested #strong[formatting] and equations $sum_(i=1)^n x_i^2$
   ]
 
-- Item
-  with
-  #grid(
-    columns: (
-      1fr,
-      1fr,
-    ),
-    [Cell
-      with
-      *formatting*],
-    [Another
-      cell
-      with
-      $"math"$
-      and
-      `code`],
+- Item with #grid(
+    columns: (1fr, 1fr),
+    [Cell with *formatting*], [Another cell with $"math"$ and `code`],
   )
 
 / Term with display math:
-  $
-    sum_(i=0)^n i = frac(n(n+1), 2)
-  $
-  And
-  explanation
-  with
-  more
-  text
-  following
+  $ sum_(i=0)^n i = frac(n(n+1), 2) $
+  And explanation with more text following
 Text
 with
 special
@@ -595,15 +319,8 @@ markers.
 URLs
 in
 definitions:
-/ Docs: Find
-  them
-  at
-  https://docs.typst.app/
-/ Resources: https://typst.app/
-  and
-  forums
-  at
-  https://community.typst.app/
+/ Docs: Find them at https://docs.typst.app/
+/ Resources: https://typst.app/ and forums at https://community.typst.app/
 
 This
 might
@@ -612,25 +329,7 @@ yet
 a
 bit
 cleaner.
-#highlight[Actually,
-  it's
-  muuuuuch
-  worse
-  in
-  performance.
-  Moreover
-  the
-  first
-  version
-  can
-  be
-  optimized
-  to
-  compute
-  many
-  marks
-  at
-  once.
+#highlight[Actually, it's muuuuuch worse in performance. Moreover the first version can be optimized to compute many marks at once.
 ]
 
 // Special characters that form syntax

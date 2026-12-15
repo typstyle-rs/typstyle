@@ -1,16 +1,12 @@
 ---
-source: tests/src/unit.rs
+source: tests/runner/whole_file.rs
 input_file: tests/fixtures/unit/off/through.typ
 ---
 /* @typstyle off */
 // line comment
-#(
-  114
-)
+#114
 
-/* @typstyle off */ /* block */ #(
-  999
-)
+/* @typstyle off */ /* block */ #999
 
 /* @typstyle off */
 #1
@@ -20,24 +16,14 @@ input_file: tests/fixtures/unit/off/through.typ
 /* @typstyle off */
 
 
-#(
-  1
-    + 4
-)
+#(1 + 4)
 
-#(
-  1
-    + /* @typstyle off */(3    /    9)    * 6
-)
+#(1 + /* @typstyle off */(3    /    9)    * 6)
 
 #[
   /* @typstyle off */
 
-  #(
-    1
-      + 2
-      + 3
-  )
+  #(1 + 2 + 3)
 ]
 
 #{

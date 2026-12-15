@@ -1,15 +1,12 @@
 ---
-source: tests/src/unit.rs
+source: tests/runner/whole_file.rs
 input_file: tests/fixtures/typstfmt/124-block-comment.typ
 ---
 #let test(..args) = (
   // do something
 )
 
-#test(
-  a: "test test test test test",
-  b: "test test test test test",
-)[ /* test */
+#test(a: "test test test test test", b: "test test test test test")[ /* test */
   test test test test test test test test test test test test test test test test test test test test test test test test
 ][ /* test */
   test test test test test test test test test test test test test test test test test test test test test test test test

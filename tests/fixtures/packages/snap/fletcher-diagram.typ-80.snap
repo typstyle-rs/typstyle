@@ -44,13 +44,7 @@ input_file: tests/fixtures/packages/fletcher-diagram.typ
     )
   }
 
-  (
-    flip: (
-      x: axes.at(0) in (rtl, ttb),
-      y: axes.at(1) in (rtl, ttb),
-      xy: flip,
-    ),
-  )
+  (flip: (x: axes.at(0) in (rtl, ttb), y: axes.at(1) in (rtl, ttb), xy: flip))
 }
 
 
@@ -137,10 +131,9 @@ input_file: tests/fixtures/packages/fletcher-diagram.typ
       } else {
         rect.size.at(1 - axis)
       }
-      cell-sizes.at(axis).at(indices.at(axis)) = calc.max(
-        cell-sizes.at(axis).at(indices.at(axis)),
-        rect.size.at(axis),
-      )
+      cell-sizes.at(axis).at(
+        indices.at(axis),
+      ) = calc.max(cell-sizes.at(axis).at(indices.at(axis)), rect.size.at(axis))
     }
   }
 
@@ -162,22 +155,19 @@ input_file: tests/fixtures/packages/fletcher-diagram.typ
 /// -> dictionary
 #let compute-cell-centers(grid) = {
   // (x: (c1x, c2x, ...), y: ...)
-  let centers = array
-    .zip(grid.cell-sizes, grid.spacing)
-    .map(((sizes, spacing)) => {
-      array
-        .zip(cumsum(sizes), sizes, range(sizes.len()))
-        .map(((end, size, i)) => end - size / 2 + spacing * i)
-    })
-
-  let bounding-size = array
-    .zip(centers, grid.cell-sizes)
-    .map(((centers, sizes)) => centers.at(-1) + sizes.at(-1) / 2)
-
-  (
-    centers: centers,
-    bounding-size: bounding-size,
+  let centers = array.zip(grid.cell-sizes, grid.spacing).map(
+    ((sizes, spacing)) => {
+      array.zip(cumsum(sizes), sizes, range(sizes.len())).map(
+        ((end, size, i)) => end - size / 2 + spacing * i,
+      )
+    },
   )
+
+  let bounding-size = array.zip(centers, grid.cell-sizes).map(
+    ((centers, sizes)) => centers.at(-1) + sizes.at(-1) / 2,
+  )
+
+  (centers: centers, bounding-size: bounding-size)
 }
 
 /// Determine the number, sizes and relative positions of rows and columns in
@@ -186,19 +176,15 @@ input_file: tests/fixtures/packages/fletcher-diagram.typ
 /// Rows and columns are sized to fit nodes. Coordinates are not required to
 /// start at the origin, `(0,0)`.
 #let compute-grid(rects, verts, options) = {
-  let grid = (
-    axes: options.axes,
-    spacing: options.spacing,
-  )
+  let grid = (axes: options.axes, spacing: options.spacing)
 
   grid += interpret-axes(grid.axes)
   grid += compute-cell-sizes(grid, verts, rects)
 
   // enforce minimum cell size
-  grid.cell-sizes = grid
-    .cell-sizes
-    .zip(options.cell-size)
-    .map(((sizes, min-size)) => sizes.map(calc.max.with(min-size)))
+  grid.cell-sizes = grid.cell-sizes.zip(options.cell-size).map(
+    ((sizes, min-size)) => sizes.map(calc.max.with(min-size)),
+  )
 
   grid += compute-cell-centers(grid)
 
@@ -225,7 +211,9 @@ input_file: tests/fixtures/packages/fletcher-diagram.typ
       } else if child.value.class == "edge" {
         let edge = child.value
         edge.vertices.at(0) = map-auto(edge.vertices.at(0), (x, y))
-        if edge.label != none { edge.label = $edge.label$ } // why is this needed?
+        if edge.label != none {
+          edge.label = $edge.label$
+        } // why is this needed?
         edge.vertices.at(-1) = map-auto(edge.vertices.at(-1), (rel: (1, 0)))
         edge.node-index = none
         edges.push(edge)
@@ -245,16 +233,11 @@ input_file: tests/fixtures/packages/fletcher-diagram.typ
   // turn matrix into an array of nodes
   for (y, row) in matrix.enumerate() {
     for (x, item) in row.enumerate() {
-      if not is-space(item) {
-        nodes.push(node((x, y), $item$).value)
-      }
+      if not is-space(item) { nodes.push(node((x, y), $item$).value) }
     }
   }
 
-  (
-    nodes: nodes,
-    edges: edges,
-  )
+  (nodes: nodes, edges: edges)
 }
 
 
@@ -264,7 +247,9 @@ input_file: tests/fixtures/packages/fletcher-diagram.typ
     error("Unexpected named argument(s) #..0.", args.named().keys())
   }
 
-  let positional-args = args.pos().flatten().join() + [] // join to ensure sequence
+  let positional-args = (
+    args.pos().flatten().join() + []
+  ) // join to ensure sequence
   let objects = positional-args.children
 
   let nodes = ()
@@ -289,10 +274,7 @@ input_file: tests/fixtures/packages/fletcher-diagram.typ
     }
   }
 
-  (
-    nodes: nodes,
-    edges: edges,
-  )
+  (nodes: nodes, edges: edges)
 }
 
 
@@ -520,25 +502,22 @@ input_file: tests/fixtures/packages/fletcher-diagram.typ
     let (ctx-with-uv-anchors, nodes) = resolve-node-coordinates(nodes, ctx: ctx)
 
     // nodes and edges whose uv coordinates can be resolved without knowing the grid
-    let rects-affecting-grid = nodes
-      .filter(node => not is-nan-vector(node.pos.uv))
-      .map(node => (center: node.pos.uv, size: node.size))
+    let rects-affecting-grid = nodes.filter(
+      node => not is-nan-vector(node.pos.uv),
+    ).map(node => (center: node.pos.uv, size: node.size))
 
     let vertices-affecting-grid = (
-      edges
-        .map(edge => {
-          resolve-edge-vertices(
-            edge,
-            ctx: ctx-with-uv-anchors + (target-system: "uv"),
-            nodes,
-          )
-        })
-        .join()
-        + ()
+      edges.map(edge => {
+        resolve-edge-vertices(
+          edge,
+          ctx: ctx-with-uv-anchors + (target-system: "uv"),
+          nodes,
+        )
+      }).join() + ()
     ) // coerce none to ()
-    vertices-affecting-grid = vertices-affecting-grid.filter(vert => {
-      not is-nan-vector(vert)
-    })
+    vertices-affecting-grid = vertices-affecting-grid.filter(
+      vert => not is-nan-vector(vert),
+    )
 
     // determine diagram's elastic grid layout
     let grid = compute-grid(
@@ -548,14 +527,14 @@ input_file: tests/fixtures/packages/fletcher-diagram.typ
     )
 
     // now with grid determined, compute final (physical) coordinates for nodes and edges
-    let (ctx-with-xyz-anchors, nodes) = resolve-node-coordinates(nodes, ctx: (
-      target-system: "xyz",
-      grid: grid,
-    ))
-    let (_, nodes) = resolve-node-coordinates(nodes, ctx: (
-      target-system: "uv",
-      grid: grid,
-    ))
+    let (ctx-with-xyz-anchors, nodes) = resolve-node-coordinates(
+      nodes,
+      ctx: (target-system: "xyz", grid: grid),
+    )
+    let (_, nodes) = resolve-node-coordinates(
+      nodes,
+      ctx: (target-system: "uv", grid: grid),
+    )
 
     // resolve enclosing nodes
     let (extra-anchors, nodes) = resolve-node-enclosures(

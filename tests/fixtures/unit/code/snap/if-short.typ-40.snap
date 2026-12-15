@@ -1,7 +1,6 @@
 ---
 source: tests/runner/whole_file.rs
 input_file: tests/fixtures/unit/code/if-short.typ
-snapshot_kind: text
 ---
 #table(
   fill: (x, y) => if y == 0 {
@@ -18,18 +17,14 @@ snapshot_kind: text
   [there],
 )
 
-#if true {
-  [a]
-} else [
+#if true { [a] } else [
   bbb
 ]
 
 #let a = if true { 0 } else { 1 }
 
 #{
-  if true {
-    [a]
-  } else [
+  if true { [a] } else [
     bbb
   ]
 }

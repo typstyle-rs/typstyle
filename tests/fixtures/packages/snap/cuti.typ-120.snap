@@ -1,5 +1,5 @@
 ---
-source: tests/src/unit.rs
+source: tests/runner/whole_file.rs
 input_file: tests/fixtures/packages/cuti.typ
 ---
 /*
@@ -26,9 +26,7 @@ input_file: tests/fixtures/packages/cuti.typ
 }
 
 #let regex-fakebold(reg-exp: ".+", base-weight: auto, s, ..params) = {
-  show regex(reg-exp): it => {
-    fakebold(base-weight: base-weight, it, ..params)
-  }
+  show regex(reg-exp): it => { fakebold(base-weight: base-weight, it, ..params) }
   s
 }
 
@@ -48,23 +46,16 @@ input_file: tests/fixtures/packages/cuti.typ
 }
 
 #let regex-fakeitalic(reg-exp: ".+?", ang: -18.4deg, s) = {
-  show regex(reg-exp): it => {
-    box(skew(ax: ang, reflow: false, it))
-  }
+  show regex(reg-exp): it => { box(skew(ax: ang, reflow: false, it)) }
   s
 }
 
-#let fakeitalic(
-  ang: -18.4deg,
-  s,
-) = regex-fakeitalic(
+#let fakeitalic(ang: -18.4deg, s) = regex-fakeitalic(
   reg-exp: "(?:\b[^\p{Script=Han}\p{Script=Hiragana}\p{Script=Katakana}\p{Script=Hangul}！-･〇-〰—]+?\b|[\p{Script=Han}\p{Script=Hiragana}\p{Script=Katakana}\p{Script=Hangul}])",
   s,
 )
 
 #let fakesc(s, scaling: 0.75) = {
-  show regex("\p{Ll}+"): it => {
-    context text(scaling * 1em, stroke: 0.01em + text.fill, upper(it))
-  }
+  show regex("\p{Ll}+"): it => { context text(scaling * 1em, stroke: 0.01em + text.fill, upper(it)) }
   text(s)
 }

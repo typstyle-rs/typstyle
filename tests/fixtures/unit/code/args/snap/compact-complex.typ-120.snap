@@ -1,5 +1,5 @@
 ---
-source: tests/src/unit.rs
+source: tests/runner/whole_file.rs
 input_file: tests/fixtures/unit/code/args/compact-complex.typ
 ---
 #let f(..args) = {
@@ -33,14 +33,10 @@ input_file: tests/fixtures/unit/code/args/compact-complex.typ
 #f("pos1", name1: [named1], "pos2", name2: [named2], "pos3")
 
 // Function calls with only named arguments
-#f(
-  last: "z",
-  first: "a",
-  middle: {
-    let x = 1
-    x + 1
-  },
-)
+#f(last: "z", first: "a", middle: {
+  let x = 1
+  x + 1
+})
 
 // Nested function calls with named arguments
 #f(
@@ -153,28 +149,13 @@ input_file: tests/fixtures/unit/code/args/compact-complex.typ
 )
 
 // Similar markup structures
-#f(
-  text(red)[colored],
-  text(blue)[colored],
-  text(green)[colored],
-  text(purple)[colored],
-)
+#f(text(red)[colored], text(blue)[colored], text(green)[colored], text(purple)[colored])
 
 // Similar nested function patterns
-#f(
-  f(1, [nested], { 0 + 1 }),
-  f(2, [nested], { 0 + 2 }),
-  f(3, [nested], { 0 + 3 }),
-  f(4, [nested], { 0 + 4 }),
-)
+#f(f(1, [nested], { 0 + 1 }), f(2, [nested], { 0 + 2 }), f(3, [nested], { 0 + 3 }), f(4, [nested], { 0 + 4 }))
 
 // Similar tuple structures with content blocks
-#f(
-  ([Block A], 1, "first"),
-  ([Block B], 2, "second"),
-  ([Block C], 3, "third"),
-  ([Block D], 4, "fourth"),
-)
+#f(([Block A], 1, "first"), ([Block B], 2, "second"), ([Block C], 3, "third"), ([Block D], 4, "fourth"))
 
 //==================================================
 // NESTED STRUCTURES
@@ -205,10 +186,7 @@ input_file: tests/fixtures/unit/code/args/compact-complex.typ
   (shallow: 3),
   (
     complex: (
-      nested: (
-        dict: "value",
-        array: (1, 2, 3),
-      ),
+      nested: (dict: "value", array: (1, 2, 3)),
       blocks: [
         Multiple line
         content here
@@ -245,11 +223,7 @@ input_file: tests/fixtures/unit/code/args/compact-complex.typ
 // Heavy argument in first position
 #f(
   {
-    let complex = (
-      data: [Nested content],
-      style: (color: blue, size: 12pt),
-      blocks: [Multiple #emph[formatted] lines],
-    )
+    let complex = (data: [Nested content], style: (color: blue, size: 12pt), blocks: [Multiple #emph[formatted] lines])
     complex.blocks
   },
   [simple text],
@@ -281,16 +255,10 @@ input_file: tests/fixtures/unit/code/args/compact-complex.typ
   (x: 1),
   block[
     Deep nesting example with
-    #stack(
-      dir: ttb,
-      spacing: 2em,
-      [First layer],
-      [Second with #emph[markup]],
-      box(width: 80%)[
-        Constrained box content
-        spanning multiple lines
-      ],
-    )
+    #stack(dir: ttb, spacing: 2em, [First layer], [Second with #emph[markup]], box(width: 80%)[
+      Constrained box content
+      spanning multiple lines
+    ])
   ],
   "last",
 )
@@ -345,21 +313,16 @@ input_file: tests/fixtures/unit/code/args/compact-complex.typ
 //==================================================
 
 // Complex function calls with nested structures
-#f(
-  f([A], (x: 1), [B]),
-  block[Content #f((width: 2cm))],
-  f((dir: ltr), [1], [2]),
-  grid(
-    columns: (1fr, 2fr),
-    rows: (auto, auto),
-    [Cell 1], block[Cell 2],
-    box(width: 100%)[Cell 3],
-    stack[
-      Stacked
-      Content
-    ],
-  ),
-)
+#f(f([A], (x: 1), [B]), block[Content #f((width: 2cm))], f((dir: ltr), [1], [2]), grid(
+  columns: (1fr, 2fr),
+  rows: (auto, auto),
+  [Cell 1], block[Cell 2],
+  box(width: 100%)[Cell 3],
+  stack[
+    Stacked
+    Content
+  ],
+))
 
 // Complex layout with shapes and grids
 #f(rect(width: 2cm), circle(radius: 1cm), square(size: 1cm), [
@@ -372,13 +335,8 @@ input_file: tests/fixtures/unit/code/args/compact-complex.typ
 ])
 
 // Nested function calls
-#f(1, f(2, 3), f(4, 5), f(
-  "nested",
-  "function",
-  "calls",
-  [with multiple
-    lines of content],
-))
+#f(1, f(2, 3), f(4, 5), f("nested", "function", "calls", [with multiple
+  lines of content]))
 
 // Mixed code and content structures
 #f(
@@ -392,17 +350,10 @@ input_file: tests/fixtures/unit/code/args/compact-complex.typ
   }),
   f((ax: 1), [text]),
   {
-    let nested = f(
-      data: [Content],
-      style: (
-        size: 12pt,
-        color: blue,
-      ),
-      block: [
-        Formatted #emph[text]
-        with #strong[markup]
-      ],
-    )
+    let nested = f(data: [Content], style: (size: 12pt, color: blue), block: [
+      Formatted #emph[text]
+      with #strong[markup]
+    ])
     nested
   },
 )
@@ -412,25 +363,12 @@ input_file: tests/fixtures/unit/code/args/compact-complex.typ
 //==================================================
 
 // Dictionary with multiple entries
-#f(
-  (a: 1),
-  (b: 2),
-  (c: 3),
-  (
-    very: "long",
-    dictionary: "with",
-    multiple: "entries",
-    that: "spans",
-    several: "lines",
-  ),
-)
+#f((a: 1), (b: 2), (c: 3), (very: "long", dictionary: "with", multiple: "entries", that: "spans", several: "lines"))
 
 // Code blocks with loops
 #f([inline], emph[markup], text(red)[colored], {
   let result = ""
-  for i in range(5) {
-    result += str(i)
-  }
+  for i in range(5) { result += str(i) }
   result
 })
 
@@ -507,23 +445,7 @@ input_file: tests/fixtures/unit/code/args/compact-complex.typ
 )
 
 // Nested structures with inconsistent parentheses
-#f(
-  ("A", "B"),
-  ("C",),
-  ("D", "E"),
-)
+#f(("A", "B"), ("C",), ("D", "E"))
 
 // Dictionary with extra parentheses and similar last argument
-#f(
-  (
-    (
-      key1: "value1",
-      key2: "value2",
-    )
-  ),
-  "middle",
-  (
-    key3: "value3",
-    key4: "value4",
-  ),
-)
+#f((key1: "value1", key2: "value2"), "middle", (key3: "value3", key4: "value4"))

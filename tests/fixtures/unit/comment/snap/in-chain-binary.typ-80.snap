@@ -1,7 +1,6 @@
 ---
-source: tests/src/unit.rs
+source: tests/runner/whole_file.rs
 input_file: tests/fixtures/unit/comment/in-chain-binary.typ
-snapshot_kind: text
 ---
 #{
   let a = (
@@ -13,7 +12,8 @@ snapshot_kind: text
       + 5555555555555
       - 6666666 /* 6 */
       + /* 7 */7777777
-      - 9999999 / /* 8 */10000000 // 9
+      - 9999999
+        / /* 8 */10000000 // 9
       + 111111111111
         * 333 /* 10 */
         / 222 /* 11 */

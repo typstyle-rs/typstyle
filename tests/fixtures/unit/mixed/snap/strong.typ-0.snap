@@ -1,11 +1,9 @@
 ---
-source: tests/src/unit.rs
+source: tests/runner/whole_file.rs
 input_file: tests/fixtures/unit/mixed/strong.typ
 ---
 This is *strong.* \
 This is #strong[too.] \
 
-#show strong: set text(
-  red,
-)
+#show strong: set text(red)
 And this is *evermore.*

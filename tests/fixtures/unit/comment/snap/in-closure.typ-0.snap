@@ -1,5 +1,5 @@
 ---
-source: tests/src/unit.rs
+source: tests/runner/whole_file.rs
 input_file: tests/fixtures/unit/comment/in-closure.typ
 ---
 #let conf(
@@ -9,34 +9,12 @@ input_file: tests/fixtures/unit/comment/in-closure.typ
   lang: "zh", // language
   doctype: "book", //comments
   doc, // all comments will be kept by typstyle
-) = {
-  doc
-}
+) = { doc }
 
-#let f() /* 0 */ = /* 1 */ () => /* 2 */ {
-  none
-}
-#let g(
-  ..,
-) /* 0 */ = /* 1 */ () => /* 2 */ {
-  none
-}
-#let h(
-  ..,
-) /* 0 */ = /* 1 */ () => /* 2 */ {
-  none
-}
+#let f() /* 0 */ = /* 1 */ () => /* 2 */ none
+#let g(..) /* 0 */ = /* 1 */ () => /* 2 */ none
+#let h(..) /* 0 */ = /* 1 */ () => /* 2 */ { none }
 
-#let f = /* 0 */ () /* 1 */ => /* 2 */ {
-  none
-}
-#let g = /* 0 */ (
-  ..,
-) /* 1 */ => /* 2 */ {
-  none
-}
-#let h = /* 0 */ (
-  ..,
-) /* 1 */ => /* 2 */ {
-  none
-}
+#let f = /* 0 */ () /* 1 */ => /* 2 */ none
+#let g = /* 0 */ (..) /* 1 */ => /* 2 */ none
+#let h = /* 0 */ (..) /* 1 */ => /* 2 */ { none }

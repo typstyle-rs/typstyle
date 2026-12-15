@@ -1,51 +1,21 @@
 ---
-source: tests/src/unit.rs
+source: tests/runner/whole_file.rs
 input_file: tests/fixtures/unit/math/attach-hash.typ
 ---
-#let my_sum = text(
-  red,
-)[$sum$]
-#let my_dict = (
-  my_field: 666,
-)
+#let my_sum = text(red)[$sum$]
+#let my_dict = (my_field: 666)
 
-$
-  #my_sum _123^456
-$
-$
-  #my_sum'_123^456
-$
-$
-  #my_sum '_123^'456
-$
-$
-  #my_sum'_123^' 456
-$
-$
-  #my_sum _#my_sum^#my_sum _#my_sum^#my_sum
-$
-$
-  #my_dict.my_field _#my_dict.my_field^#my_dict.my_field
-$
-$
-  eq.not_eq.not^eq.not_eq.not
-$
-$
-  eq.not^eq.not_eq.not
-$
-$
-  #sym.eq.not _#sym.eq.not^#sym.eq.not _#sym.eq.not
-$
-$
-  #sym.eq.not^#sym.eq.not _#sym.eq.not
-$
+$ #my_sum _123^456 $
+$ #my_sum'_123^456 $
+$ #my_sum '_123^'456 $
+$ #my_sum'_123^' 456 $
+$ #my_sum _#my_sum^#my_sum _#my_sum^#my_sum $
+$ #my_dict.my_field _#my_dict.my_field^#my_dict.my_field $
+$ eq.not_eq.not^eq.not_eq.not $
+$ eq.not^eq.not_eq.not $
+$ #sym.eq.not _#sym.eq.not^#sym.eq.not _#sym.eq.not $
+$ #sym.eq.not^#sym.eq.not _#sym.eq.not $
 
-$
-  #1 _#2^#3 _#4
-$
-$
-  #1 _#2^#3 _#4
-$
-$
-  #1 _#2^#3 _#4
-$
+$ #1 _#2^#3 _#4 $
+$ #1 _#2^#3 _#4 $
+$ #1 _#2^#3 _#4 $

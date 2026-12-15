@@ -1,18 +1,9 @@
 ---
-source: tests/src/unit.rs
+source: tests/runner/whole_file.rs
 input_file: tests/fixtures/unit/math/sqrt.typ
 ---
-$
-  √123
-$
-$
-  ∛2345
-$
-$
-  ∜2345^3
-$
+$ √123 $
+$ ∛2345 $
+$ ∜2345^3 $
 
-#assert(
-  $√123$
-    == $√123$,
-)
+#assert($√123$ == $√123$)

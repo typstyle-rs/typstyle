@@ -7,11 +7,9 @@ input_file: tests/fixtures/unit/code/for-loop-line-break.typ
 #let 六面体 = {
   import cetz.draw: *
   import cetz: *
-  let neg(u) = if u == 0 {
-    1
-  } else {
-    -1
-  }
+  let neg(
+    u,
+  ) = if u == 0 { 1 } else { -1 }
   for (p, c) in (
     ((0, 0, 0), black),
     ((1, 1, 0), red),
@@ -19,29 +17,26 @@ input_file: tests/fixtures/unit/code/for-loop-line-break.typ
     ((0, 1, 1), green),
   ) {
     line(
-      vector.add(p, (
-        0,
-        0,
-        neg(p.at(2)),
-      )),
+      vector.add(
+        p,
+        (0, 0, neg(p.at(2))),
+      ),
       p,
       stroke: c,
     )
     line(
-      vector.add(p, (
-        0,
-        neg(p.at(1)),
-        0,
-      )),
+      vector.add(
+        p,
+        (0, neg(p.at(1)), 0),
+      ),
       p,
       stroke: c,
     )
     line(
-      vector.add(p, (
-        neg(p.at(0)),
-        0,
-        0,
-      )),
+      vector.add(
+        p,
+        (neg(p.at(0)), 0, 0),
+      ),
       p,
       stroke: c,
     )
@@ -54,9 +49,7 @@ input_file: tests/fixtures/unit/code/for-loop-line-break.typ
     pppppppppppppppppppppppppppppppppppppppppp,
     cccccccccccccccccccccccccccccccc,
     b,
-  ) in (
-    (111111, 111111111, 1),
-  ) {
+  ) in ((111111, 111111111, 1),) {
     "111111111111111111111111111111111"
   }
 }

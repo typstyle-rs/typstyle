@@ -1,37 +1,19 @@
 ---
-source: tests/src/unit.rs
+source: tests/runner/whole_file.rs
 input_file: tests/fixtures/unit/code/show-chain.typ
 ---
-#let a = (
-  b: (
-    f: (
-      body,
-      theme: auto,
-    ) => {
-      none
-    },
-  ),
-)
+#let a = (b: (f: (body, theme: auto) => none))
 #let c = a.b
 
-#show: (
-  a
-    .b
-    .f
-    .with(theme: {
-      let t = none
-      t
-    })
-)
+#show: a.b.f.with(theme: {
+  let t = none
+  t
+})
 
-#show: (
-  c
-    .f
-    .with(theme: {
-      let t = none
-      t
-    })
-)
+#show: c.f.with(theme: {
+  let t = none
+  t
+})
 
 #show: (
   a /* 1 */
@@ -53,20 +35,15 @@ input_file: tests/fixtures/unit/code/show-chain.typ
 )
 
 #{
-  show: a
-    .b
-    .f
-    .with(theme: {
-      let t = none
-      t
-    })
+  show: a.b.f.with(theme: {
+    let t = none
+    t
+  })
 
-  show: c
-    .f
-    .with(theme: {
-      let t = none
-      t
-    })
+  show: c.f.with(theme: {
+    let t = none
+    t
+  })
 
   show: a /* 1 */
     ./* 2 */b /* 3 */

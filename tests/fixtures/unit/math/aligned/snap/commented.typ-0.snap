@@ -1,5 +1,5 @@
 ---
-source: tests/src/unit.rs
+source: tests/runner/whole_file.rs
 input_file: tests/fixtures/unit/math/aligned/commented.typ
 ---
 // Pure block comments in simple alignments
@@ -19,9 +19,7 @@ $
 $
 
 // Block comments in single line
-$
-  p /* c1 */ &= /* c2 */ q /* c3 */ &= /* c4 */ r /* c5 */
-$
+$ p /* c1 */ &= /* c2 */ q /* c3 */ &= /* c4 */ r /* c5 */ $
 
 // Empty block comments
 $

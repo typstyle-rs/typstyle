@@ -1,7 +1,6 @@
 ---
-source: tests/src/unit.rs
+source: tests/runner/whole_file.rs
 input_file: tests/fixtures/unit/comment/in-block-short.typ
-snapshot_kind: text
 ---
 #let o = {
   // comments
@@ -61,9 +60,7 @@ snapshot_kind: text
   /* comments */
 }
 
-#let a = {
-  543
-}
+#let a = { 543 }
 
 #let a = {
   543 /* something */

@@ -61,12 +61,10 @@ input_file: tests/fixtures/ai/feat/advanced-functions.typ
       transform: x => x,
       options: (:),
     ) = {
-      raw-data
-        .filter(filters.fold(true, (
-          acc,
-          f,
-        ) => acc and f))
-        .map(transform)
+      raw-data.filter(filters.fold(
+        true,
+        (acc, f) => acc and f,
+      )).map(transform)
     }
 
     // Complex conditional with nested function calls
@@ -118,10 +116,9 @@ input_file: tests/fixtures/ai/feat/advanced-functions.typ
   layout(size => {
     let column-width = (
       (
-        size.width
-          - gutter * (columns - 1)
-      )
-        / columns
+        size.width - gutter
+          * (columns - 1)
+      ) / columns
     )
     // More layout calculations...
   })
@@ -208,31 +205,28 @@ input_file: tests/fixtures/ai/feat/advanced-functions.typ
 
   = Data Processing
 
-  #let sample-data = range(10).map(
-    x => (
-      id: x,
-      value: calc.pow(x, 2)
-        + calc.sin(x),
-      category: if calc.rem(x, 2) == 0 {
-        "even"
-      } else {
-        "odd"
-      },
-    ),
-  )
+  #let sample-data = range(
+    10,
+  ).map(x => (
+    id: x,
+    value: calc.pow(x, 2) + calc.sin(x),
+    category: if calc.rem(x, 2) == 0 {
+      "even"
+    } else {
+      "odd"
+    },
+  ))
 
   #table(
     columns: 3,
     [ID], [Value], [Category],
-    ..sample-data
-      .map(item => (
-        str(item.id),
-        str(calc.round(
-          item.value,
-          digits: 3,
-        )),
-        item.category,
-      ))
-      .flatten(),
+    ..sample-data.map(item => (
+      str(item.id),
+      str(calc.round(
+        item.value,
+        digits: 3,
+      )),
+      item.category,
+    )).flatten(),
   )
 ]

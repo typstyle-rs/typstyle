@@ -1,5 +1,5 @@
 ---
-source: tests/src/unit.rs
+source: tests/runner/whole_file.rs
 input_file: tests/fixtures/unit/markup/reflow/exclusive.typ
 ---
 /// typstyle: wrap_text
@@ -13,20 +13,10 @@ except
 $"inline equation"$
 and
 `raw`:
-- This
-  is
-  a
-  list
-$
-  "block equation"
-$
-#figure(
-  [Figures],
-)
-#figure(
-  [Labeled
-    figures],
-) <label>
+- This is a list
+$ "block equation" $
+#figure([Figures])
+#figure([Labeled figures]) <label>
 That's
 all!
 Wait,
@@ -54,35 +44,13 @@ break
 before
 \ -
 markers
-#[Never
-  \ /
-  Give
-  \ =
-  You
-  \ +
-  Up
-  \
+#[Never \ / Give \ = You \ + Up \
 ]
-#(
-  [Man!\
-  ],
-  [\
-    What\
-    can\
-    I\
-    say\
-    ?],
-)
+#([Man!\ ], [\ What\ can\ I\ say\ ?])
 
-#let fig = (
-  ..,
-) => []
-#fig(
-  "image1",
-)[Caption] <label1>
-#fig(
-  "image2",
-)[Caption] <label2>
+#let fig = (..) => []
+#fig("image1")[Caption] <label1>
+#fig("image2")[Caption] <label2>
 
 This
 is
@@ -117,17 +85,13 @@ Not
 Not
 #while false {}
 Not
-#for i in range(
-  5,
-) {}
+#for i in range(5) {}
 Not
 #context 1
 And
 block
 equations:
-$
-  eq
-$
+$ eq $
 And
 also
 ``` block

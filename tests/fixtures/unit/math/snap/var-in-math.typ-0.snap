@@ -1,28 +1,10 @@
 ---
-source: tests/src/unit.rs
+source: tests/runner/whole_file.rs
 input_file: tests/fixtures/unit/math/var-in-math.typ
 ---
-#let f(
-  content,
-) = {
-  if (
-    type(
-      content,
-    )
-      in (
-        float,
-        int,
-      )
-  ) {
-    content = $#content$
-  }
-}
+#let f(content) = { if type(content) in (float, int) { content = $#content$ } }
 
-$
-  lr([sum_(k = 0)^n e^(k^2)], size: #50%)
-$
+$ lr([sum_(k = 0)^n e^(k^2)], size: #50%) $
 
 #let x = 5
-$
-  #x < 17
-$
+$ #x < 17 $

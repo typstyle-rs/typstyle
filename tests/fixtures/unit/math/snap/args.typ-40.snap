@@ -1,11 +1,10 @@
 ---
-source: tests/src/unit.rs
+source: tests/runner/whole_file.rs
 input_file: tests/fixtures/unit/math/args.typ
 ---
-#let fun(..args) = raw(
-  lang: "typc",
-  repr(args),
-)
+#let fun(
+  ..args,
+) = raw(lang: "typc", repr(args))
 $fun(1, #2 ; 3, 4)$
 $fun(1, named: #2 ; 3, 4)$
 $fun(1, named: #2;3, 4)$

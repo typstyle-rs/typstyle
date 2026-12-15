@@ -1,14 +1,10 @@
 ---
-source: tests/src/unit.rs
+source: tests/runner/whole_file.rs
 input_file: tests/fixtures/articles/serve.typ
 ---
-#import "/github-pages/docs/book.typ": (
-  book-page,
-)
+#import "/github-pages/docs/book.typ": book-page
 
-#show: book-page.with(
-  title: "CLI Serve Command",
-)
+#show: book-page.with(title: "CLI Serve Command")
 
 = The serve command
 

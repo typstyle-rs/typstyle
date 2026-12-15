@@ -1,5 +1,5 @@
 ---
-source: tests/src/unit.rs
+source: tests/runner/whole_file.rs
 input_file: tests/fixtures/unit/code/args/simple.typ
 ---
 #text[123]
@@ -35,10 +35,6 @@ input_file: tests/fixtures/unit/code/args/simple.typ
   `
 `,
 )
-#f(
-  ```
-  ```,
-)
-#f(
-  (),
-)
+#f(```
+```)
+#f(())

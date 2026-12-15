@@ -1,5 +1,5 @@
 ---
-source: tests/src/unit.rs
+source: tests/runner/whole_file.rs
 input_file: tests/fixtures/unit/code/block-short.typ
 ---
 #let o = {}
@@ -10,9 +10,7 @@ input_file: tests/fixtures/unit/code/block-short.typ
 
 #let o = {}
 
-#let o = {
-  true
-}
+#let o = { true }
 
 #let b = {
   "114"

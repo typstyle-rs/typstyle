@@ -1,27 +1,10 @@
 ---
-source: tests/src/unit.rs
+source: tests/runner/whole_file.rs
 input_file: tests/fixtures/unit/code/paren-in-key.typ
-snapshot_kind: text
 ---
 #let name = "naming";
-#let a = (
-  name: 1,
-)
-#let b = (
-  (
-    name
-  ): 1,
-)
-#let c = (
-  (
-    name
-  ): 1,
-)
-#let d = (
-  "name": 1,
-)
-#let e = (
-  (
-    "name"
-  ): 1,
-)
+#let a = (name: 1)
+#let b = ((name): 1)
+#let c = ((name): 1)
+#let d = ("name": 1)
+#let e = ("name": 1)

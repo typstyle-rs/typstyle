@@ -1,13 +1,8 @@
 ---
-source: tests/src/unit.rs
+source: tests/runner/whole_file.rs
 input_file: tests/fixtures/unit/math/var-in-math.typ
-snapshot_kind: text
 ---
-#let f(content) = {
-  if type(content) in (float, int) {
-    content = $#content$
-  }
-}
+#let f(content) = { if type(content) in (float, int) { content = $#content$ } }
 
 $ lr([sum_(k = 0)^n e^(k^2)], size: #50%) $
 

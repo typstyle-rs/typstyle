@@ -189,9 +189,9 @@ Here we compare multiple datasets generated under different conditions:
   )
 
   let params = base-effects.at(condition)
-  let samples = range(20).map(i => (
-    params.effect + (random(seed: i) - 0.5) * params.variance
-  ))
+  let samples = range(20).map(
+    i => params.effect + (random(seed: i) - 0.5) * params.variance,
+  )
 
   (
     condition: condition,

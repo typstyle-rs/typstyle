@@ -1,5 +1,5 @@
 ---
-source: tests/src/unit.rs
+source: tests/runner/whole_file.rs
 input_file: tests/fixtures/ai/feat-ugly/code-blocks.typ
 ---
 // DUMMY
@@ -60,16 +60,8 @@ Simple functions:
 
 Complex functions with proper formatting:
 
-#let process-data(
-  input,
-  transform: x => x,
-  filter: none,
-) = {
-  let filtered = if filter != none {
-    input.filter(filter)
-  } else {
-    input
-  }
+#let process-data(input, transform: x => x, filter: none) = {
+  let filtered = if filter != none { input.filter(filter) } else { input }
 
   filtered.map(transform)
 }

@@ -1,54 +1,18 @@
 ---
-source: tests/src/unit.rs
+source: tests/runner/whole_file.rs
 input_file: tests/fixtures/unit/off/complex.typ
 ---
 // DUMMY
 
 #let complex_structure = (
   // Arrays with multiple ugly sections
-  arrays: (
-    /* @typstyle off */
-    4-   3,
-    5
-      + 8,
-    6
-      * 2
-      / 3,
-    7,
-    8,
-    /* @typstyle off */
-    .. (16   -9,  ),
-    11
-      * 1,
-    12
-      / 1,
-  ),
+  arrays: (/* @typstyle off */ 4-   3, 5 + 8, 6 * 2 / 3, 7, 8, /* @typstyle off */ .. (16   -9,  ), 11 * 1, 12 / 1),
 
   // Dictionary with inline off directives
-  dict: (
-    name: "Alice",
-    /* @typstyle off */
-    city:"Paris"+""+"",
-    age: 25,
-    /* @typstyle off */
-    id:123*1,
-    status: "active"
-      + "",
-  ),
+  dict: (name: "Alice", /* @typstyle off */ city:"Paris"+""+"", age: 25, /* @typstyle off */ id:123*1, status: "active" + ""),
 
   // Destructuring patterns with off
-  patterns: {
-    let (
-      first,
-      /* @typstyle off */
-      ..   rest,
-      last,
-    ) = (
-      1,
-      2,
-      3,
-    )
-  },
+  patterns: { let (first, /* @typstyle off */ ..   rest, last) = (1, 2, 3) },
 
   // Code blocks with mid-line off directives
   code: {
@@ -58,29 +22,15 @@ input_file: tests/fixtures/unit/off/complex.typ
     let z = 3
 
     // Function definition with off mid-parameter list
-    let my_func(
-      param2,
-      /* @typstyle off */
-      param3: 1*4 +     2,
-      param4: none,
-    ) = {
+    let my_func(param2, /* @typstyle off */ param3: 1*4 +     2, param4: none) = {
       // Text styling with off between attributes
-      text(
-        size: 12pt,
-        /* @typstyle off */
-        weight:"bold",
-        fill: red,
-      )[Styled text]
+      text(size: 12pt, /* @typstyle off */ weight:"bold", fill: red)[Styled text]
     }
 
     // Show rule with off in unexpected places
     show heading: it => [
-      #set text(
-        blue,
-      ); /* @typstyle off */ #set text(size:14pt,weight:"bold")
-      #it.body; /* @typstyle off */ #h(  5pt )#text(
-        red,
-      )[*x*]
+      #set text(blue); /* @typstyle off */ #set text(size:14pt,weight:"bold")
+      #it.body; /* @typstyle off */ #h(  5pt )#text(red)[*x*]
     ]
 
     my_func
@@ -108,8 +58,7 @@ input_file: tests/fixtures/unit/off/complex.typ
     // Complex nesting with off at various depths
     #align(
       center,
-      /* @typstyle off */
-      box(width:100%,height:50pt, /* @typstyle off */ fill:blue,stroke:red)[
+      /* @typstyle off */ box(width:100%,height:50pt, /* @typstyle off */ fill:blue,stroke:red)[
         Nested content with /* @typstyle off */ #stack(dir:ttb,spacing:5pt, [A], [B])
       ],
     )

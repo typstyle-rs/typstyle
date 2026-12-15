@@ -1,5 +1,5 @@
 ---
-source: tests/src/unit.rs
+source: tests/runner/whole_file.rs
 input_file: tests/fixtures/articles/physics-experiment.typ
 ---
 #set text(lang: "zh")
@@ -12,23 +12,14 @@ input_file: tests/fixtures/articles/physics-experiment.typ
     align: horizon + center,
     columns: (auto,) + (auto,) * 10,
     [级次 $k$], ..range(-2, 3).map(x => table.cell(str(x), colspan: 2)),
-    [谱线 / 衍射角 $theta$],
-    ..range(10).map(x => if (calc.odd(x)) {
-      "右"
-    } else {
-      "左"
-    }),
-    ..("紫光", "绿光", "黄光1", "黄光2")
-      .map(x => {
-        let blank = [#h(2em)]
-        let res = (x,) + (blank,) * 4
-        if (x == "紫光") {
-          res += (table.cell(rowspan: 4, blank),) * 2
-        }
-        res += (blank,) * 4
-        res
-      })
-      .flatten(),
+    [谱线 / 衍射角 $theta$], ..range(10).map(x => if (calc.odd(x)) { "右" } else { "左" }),
+    ..("紫光", "绿光", "黄光1", "黄光2").map(x => {
+      let blank = [#h(2em)]
+      let res = (x,) + (blank,) * 4
+      if (x == "紫光") { res += (table.cell(rowspan: 4, blank),) * 2 }
+      res += (blank,) * 4
+      res
+    }).flatten(),
   ),
   caption: "测量记录",
 ) <record>

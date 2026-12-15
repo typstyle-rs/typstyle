@@ -1,10 +1,8 @@
 ---
-source: tests/src/unit.rs
+source: tests/runner/whole_file.rs
 input_file: tests/fixtures/unit/math/equation-flavor.typ
 ---
-$
-  F(x) = integral_0^x f(t) dif t
-$
+$ F(x) = integral_0^x f(t) dif t $
 
 $ F(x) = integral_0^x f(t) dif t $
 
@@ -22,13 +20,9 @@ $ F(f) $
 
 $F(g)$
 
-$
-  F(h)
-$
+$ F(h) $
 
-$
-  F(i)
-$
+$ F(i) $
 
 $G(0)
 H(0)$

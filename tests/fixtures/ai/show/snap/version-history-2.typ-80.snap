@@ -47,7 +47,11 @@ input_file: tests/fixtures/ai/show/version-history-2.typ
   let parts = date-str.split(" ")
   let month = parts.at(0)
   let day = int(parts.at(1).replace(",", ""))
-  let year = if parts.len() > 2 { int(parts.at(2)) } else { 2025 } // Default to 2025 for recent dates
+  let year = if parts.len() > 2 {
+    int(parts.at(2))
+  } else {
+    2025
+  } // Default to 2025 for recent dates
 
   let base-year = 2023
   let year-offset = (year - base-year) * 365
@@ -153,7 +157,10 @@ input_file: tests/fixtures/ai/show/version-history-2.typ
   // Time gap visualization
   if i < time-diffs.len() {
     let days = time-diffs.at(i)
-    let scaled-spacing = calc.max(0.3, calc.min(2.0, days / 30)) // Scale between 0.3cm and 2cm
+    let scaled-spacing = calc.max(
+      0.3,
+      calc.min(2.0, days / 30),
+    ) // Scale between 0.3cm and 2cm
 
     v(0.2cm)
 
@@ -164,27 +171,23 @@ input_file: tests/fixtures/ai/show/version-history-2.typ
         spacing: 0.5cm,
 
         // Vertical line with variable height
-        line(
-          angle: 90deg,
-          length: scaled-spacing * 1cm,
-          stroke: (
-            paint: if days <= 7 {
-              rgb("#10b981")
-            } else if days <= 30 {
-              rgb("#f59e0b")
-            } else {
-              rgb("#ef4444")
-            },
-            thickness: 3pt,
-            dash: if days <= 7 {
-              none
-            } else if days <= 30 {
-              "dashed"
-            } else {
-              "dotted"
-            },
-          ),
-        ),
+        line(angle: 90deg, length: scaled-spacing * 1cm, stroke: (
+          paint: if days <= 7 {
+            rgb("#10b981")
+          } else if days <= 30 {
+            rgb("#f59e0b")
+          } else {
+            rgb("#ef4444")
+          },
+          thickness: 3pt,
+          dash: if days <= 7 {
+            none
+          } else if days <= 30 {
+            "dashed"
+          } else {
+            "dotted"
+          },
+        )),
 
         // Duration label
         box(
@@ -197,25 +200,21 @@ input_file: tests/fixtures/ai/show/version-history-2.typ
           },
           radius: 3pt,
           inset: (x: 6pt, y: 2pt),
-          stroke: 1pt
-            + if days <= 7 {
-              rgb("#10b981")
-            } else if days <= 30 {
-              rgb("#f59e0b")
-            } else {
-              rgb("#ef4444")
-            },
+          stroke: 1pt + if days <= 7 {
+            rgb("#10b981")
+          } else if days <= 30 {
+            rgb("#f59e0b")
+          } else {
+            rgb("#ef4444")
+          },
         )[
-          #text(
-            size: 8pt,
-            fill: if days <= 7 {
-              rgb("#065f46")
-            } else if days <= 30 {
-              rgb("#92400e")
-            } else {
-              rgb("#991b1b")
-            },
-          )[
+          #text(size: 8pt, fill: if days <= 7 {
+            rgb("#065f46")
+          } else if days <= 30 {
+            rgb("#92400e")
+          } else {
+            rgb("#991b1b")
+          })[
             ⏱️ #format-duration(days)
           ]
         ],

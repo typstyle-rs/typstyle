@@ -1,5 +1,5 @@
 ---
-source: tests/src/unit.rs
+source: tests/runner/whole_file.rs
 input_file: tests/fixtures/unit/comment/in-equation.typ
 ---
 .
@@ -74,10 +74,7 @@ $// 1
   ...// 2
   a$
 .
-$
-  /* 1 */
-  ... /* 2 */
-$
+$ /* 1 */ ... /* 2 */ $
 .
 $
   /* 1
@@ -108,7 +105,5 @@ $
 
 $\ /* a */$
 $\ /* b */$
-$
-  \ /* c */
-$
+$ \ /* c */ $
 $\ /* d */$

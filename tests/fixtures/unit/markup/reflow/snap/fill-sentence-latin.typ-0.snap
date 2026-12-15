@@ -1,5 +1,5 @@
 ---
-source: tests/src/unit.rs
+source: tests/runner/whole_file.rs
 input_file: tests/fixtures/unit/markup/reflow/fill-sentence-latin.typ
 ---
 /// typstyle: wrap_text=fill-sentence skip_consistency
@@ -136,10 +136,7 @@ is
 #value.
 The
 computed
-#(
-  1
-    + 2
-)
+#(1 + 2)
 result
 is
 stable.
@@ -166,9 +163,7 @@ equation.
 It
 continues
 here.
-$
-  x + y = z
-$
+$ x + y = z $
 Text
 after
 the
@@ -187,113 +182,32 @@ with
 a
 label. <lbl>
 
-- A
-  list
-  item
-  has
-  one
-  sentence
-  that
-  is
-  long
-  enough
-  to
-  wrap
-  at
-  narrow
-  widths.
-  It
-  has
-  another
-  sentence
-  with
-  #value.
-- A
-  second
-  item.
-  It
-  is
-  short.
+- A list item has one sentence that is long enough to wrap at narrow widths.
+  It has another sentence with #value.
+- A second item.
+  It is short.
 
-+ An
-  enum
-  item
-  with
-  one
-  sentence.
-  And
-  a
-  second
-  one.
++ An enum item with one sentence.
+  And a second one.
 
-/ Term: The
-  description
-  has
-  one
-  sentence.
-  It
-  has
-  another
-  sentence
-  too.
+/ Term: The description has one sentence.
+  It has another sentence too.
 
 #[
-  Outer
-  content
-  starts
-  here.
-  It
-  has
-  a
-  second
-  sentence
-  with
-  #value
-  inside.
+  Outer content starts here.
+  It has a second sentence with #value inside.
 
   #[
-    Nested
-    content
-    has
-    one
-    sentence
-    that
-    is
-    long
-    enough
-    to
-    need
-    wrapping
-    at
-    the
-    narrow
-    snapshot
-    widths.
-    Final
-    nested
-    sentence.
+    Nested content has one sentence that is long enough to need wrapping at the narrow snapshot widths.
+    Final nested sentence.
   ]
 ]
 
 #figure(
   [
-    Figure
-    body
-    sentence
-    one.
-    Figure
-    body
-    sentence
-    two
-    with
-    #value.
+    Figure body sentence one.
+    Figure body sentence two with #value.
   ],
-  caption: [Caption
-    first
-    sentence.
-    Caption
-    second
-    sentence
-    with
-    $x + y$.],
+  caption: [Caption first sentence.
+    Caption second sentence with $x + y$.],
 )

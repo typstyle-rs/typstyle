@@ -1,13 +1,12 @@
 ---
-source: tests/src/unit.rs
+source: tests/runner/whole_file.rs
 input_file: tests/fixtures/unit/code/chain/binary-0.typ
 ---
 #{
   let f(x) = x
   f(
-    "Unsupported content type "
-      + type(content)
-      + "! "
-      + "Provide your own `draw-node` implementation.",
+    "Unsupported content type " + type(
+      content,
+    ) + "! " + "Provide your own `draw-node` implementation.",
   )
 }

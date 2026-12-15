@@ -1,5 +1,5 @@
 ---
-source: tests/src/unit.rs
+source: tests/runner/whole_file.rs
 input_file: tests/fixtures/unit/code/chain/call-last-indent.typ
 ---
 #{
@@ -9,9 +9,8 @@ input_file: tests/fixtures/unit/code/chain/call-last-indent.typ
     repr(tree) + repr(depth) + repr(sibling)
   }
   let children
-  children = tree
-    .slice(1)
-    .enumerate()
-    .map(((n, c)) => build-node(c, depth: depth + 1, sibling: n))
+  children = tree.slice(1).enumerate().map(
+    ((n, c)) => build-node(c, depth: depth + 1, sibling: n),
+  )
   children
 }

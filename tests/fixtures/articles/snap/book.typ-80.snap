@@ -1,5 +1,5 @@
 ---
-source: tests/src/unit.rs
+source: tests/runner/whole_file.rs
 input_file: tests/fixtures/articles/book.typ
 ---
 // DUMMY
@@ -48,9 +48,7 @@ input_file: tests/fixtures/articles/book.typ
   ],
 )
 
-#build-meta(
-  dest-dir: "../dist",
-)
+#build-meta(dest-dir: "../dist")
 
 #get-book-meta()
 

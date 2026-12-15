@@ -1,5 +1,5 @@
 ---
-source: tests/src/unit.rs
+source: tests/runner/whole_file.rs
 input_file: tests/fixtures/unit/table/complex.typ
 ---
 // Simple table with header and footer
@@ -53,11 +53,10 @@ input_file: tests/fixtures/unit/table/complex.typ
   table.cell(colspan: 3)[Wide spanning content with #box(width: 50%)[constrained box]],
   table.cell(
     fill: rgb("eee"),
-    [Nested table: ]
-      + table(
-        [A],
-        [B],
-      ),
+    [Nested table: ] + table(
+      [A],
+      [B],
+    ),
   ),
 )
 
@@ -78,10 +77,7 @@ input_file: tests/fixtures/unit/table/complex.typ
     #table(
       columns: 2,
       [A1], [B1],
-      [A2],
-      table.cell(
-        fill: blue.lighten(80%),
-      )[B2],
+      [A2], table.cell(fill: blue.lighten(80%))[B2],
     )
   ],
   [Side],
@@ -95,11 +91,7 @@ input_file: tests/fixtures/unit/table/complex.typ
   rows: auto,
   gutter: 5pt,
   align(center + horizon)[First],
-  grid.cell(
-    colspan: 2,
-    fill: rgb("eee"),
-    [Long content that spans two columns],
-  ),
+  grid.cell(colspan: 2, fill: rgb("eee"), [Long content that spans two columns]),
   grid.cell(rowspan: 2)[
     #align(right)[Side content] \
     With multiple lines
@@ -184,14 +176,8 @@ input_file: tests/fixtures/unit/table/complex.typ
 #table(
   columns: (auto, 1fr, auto),
   inset: (x: 12pt, y: 6pt),
-  fill: gradient.linear(
-    ..color.map.rainbow.slice(0, 3),
-  ),
-  stroke: (
-    thickness: 0.5pt,
-    dash: "dotted",
-    paint: blue.darken(20%),
-  ),
+  fill: gradient.linear(..color.map.rainbow.slice(0, 3)),
+  stroke: (thickness: 0.5pt, dash: "dotted", paint: blue.darken(20%)),
   table.header(
 
     table.cell(colspan: 3)[
@@ -209,17 +195,10 @@ input_file: tests/fixtures/unit/table/complex.typ
       [C], align(right)[D],
     )
   ],
-  table.cell(
-    colspan: 2,
-    fill: gradient.radial(blue, red),
-  )[
+  table.cell(colspan: 2, fill: gradient.radial(blue, red))[
     #align(center)[
       Fancy gradient cell with
-      #stack(
-        spacing: 3pt,
-        [Line 1],
-        [Line 2],
-      )
+      #stack(spacing: 3pt, [Line 1], [Line 2])
     ]
   ],
   table.cell(colspan: 2)[

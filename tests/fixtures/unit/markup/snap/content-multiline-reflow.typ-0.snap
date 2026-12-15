@@ -1,5 +1,5 @@
 ---
-source: tests/src/unit.rs
+source: tests/runner/whole_file.rs
 input_file: tests/fixtures/unit/markup/content-multiline-reflow.typ
 ---
 /// typstyle: wrap_text
@@ -19,11 +19,8 @@ input_file: tests/fixtures/unit/markup/content-multiline-reflow.typ
 ]
 #[02
 ]
-#[
-  10]
-#[
-  11
-]
+#[ 10]
+#[ 11 ]
 #[
   12
 ]
@@ -36,65 +33,33 @@ input_file: tests/fixtures/unit/markup/content-multiline-reflow.typ
   22
 ]
 
-#[0
-  0]
-#[0
-  1
+#[0 0]
+#[0 1
 ]
-#[0
-  2
+#[0 2
 ]
+#[ 1 0]
+#[ 1 1 ]
 #[
-  1
-  0]
-#[
-  1
-  1
+  1 2
 ]
 #[
-  1
-  2
+  2 0]
+#[
+  2 1
 ]
 #[
-  2
-  0]
-#[
-  2
-  1
-]
-#[
-  2
-  2
+  2 2
 ]
 
 #[/*  */00/*  */]
-#[
-  /*  */
-  10/*  */]
-#[/*  */01
-  /*  */
-]
-#[
-  /*  */
-  11
-  /*  */
-]
-#[/*  */0
-  0/*  */]
-#[
-  /*  */
-  1
-  0/*  */]
-#[/*  */0
-  1
-  /*  */
-]
-#[
-  /*  */
-  1
-  1
-  /*  */
-]
+#[/*  */ 10/*  */]
+#[/*  */01 /*  */]
+#[/*  */ 11 /*  */]
+#[/*  */0 0/*  */]
+#[/*  */ 1 0/*  */]
+#[/*  */0 1 /*  */]
+#[/*  */ 1 1 /*  */]
 
 #[
   // a
@@ -105,8 +70,7 @@ input_file: tests/fixtures/unit/markup/content-multiline-reflow.typ
 #[
   // c
   20]
-#[02
-  // d
+#[02 // d
 ]
 
 #[
@@ -131,18 +95,14 @@ input_file: tests/fixtures/unit/markup/content-multiline-reflow.typ
         */]
 #[
   /*
-   */
-  10/*
-     */]
+   */ 10/*
+         */]
 #[/*
-   */01
-  /*
-   */
+   */01 /*
+         */
 ]
 #[
   /*
-   */
-  11
-  /*
-   */
+   */ 11 /*
+          */
 ]

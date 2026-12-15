@@ -1,5 +1,5 @@
 ---
-source: tests/src/unit.rs
+source: tests/runner/whole_file.rs
 input_file: tests/fixtures/packages/cuti.typ
 ---
 /*
@@ -17,9 +17,9 @@ input_file: tests/fixtures/packages/cuti.typ
   ..params,
 ) = {
   assert(
-    base-weight in (auto, none)
-      or type(base-weight)
-        in (str, int),
+    base-weight in (auto, none) or type(
+      base-weight,
+    ) in (str, int),
     message: "`base-weight` should be `auto`, `none`, `int` or `str` type.",
   )
   set text(weight: base-weight) if (
@@ -59,9 +59,9 @@ input_file: tests/fixtures/packages/cuti.typ
   s,
   ..params,
 ) = {
-  show text
-    .where(weight: "bold")
-    .or(strong): it => {
+  show text.where(weight: "bold").or(
+    strong,
+  ): it => {
     regex-fakebold(
       reg-exp: reg-exp,
       base-weight: base-weight,
@@ -96,11 +96,9 @@ input_file: tests/fixtures/packages/cuti.typ
   s,
 ) = {
   show regex(reg-exp): it => {
-    box(skew(
-      ax: ang,
-      reflow: false,
-      it,
-    ))
+    box(
+      skew(ax: ang, reflow: false, it),
+    )
   }
   s
 }

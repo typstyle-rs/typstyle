@@ -1,12 +1,8 @@
 ---
-source: tests/src/unit.rs
+source: tests/runner/whole_file.rs
 input_file: tests/fixtures/unit/code/include.typ
-snapshot_kind: text
 ---
 #include "cond.typ"
 #import "cond.typ"
 #import "cond.typ" as test
-#import "cond.typ": (
-  a as c,
-  b as d,
-)
+#import "cond.typ": a as c, b as d

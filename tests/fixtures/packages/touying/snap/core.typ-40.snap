@@ -1,5 +1,5 @@
 ---
-source: tests/src/unit.rs
+source: tests/runner/whole_file.rs
 input_file: tests/fixtures/packages/touying/core.typ
 ---
 /*
@@ -96,9 +96,9 @@ input_file: tests/fixtures/packages/touying/core.typ
   current-headings,
 ) = {
   if current-headings != () {
-    if current-headings
-      .at(-1)
-      .has("label") {
+    if current-headings.at(-1).has(
+      "label",
+    ) {
       str(current-headings.at(-1).label)
     }
   }
@@ -115,11 +115,10 @@ input_file: tests/fixtures/packages/touying/core.typ
     self.headings,
   )
   if (
-    last-heading-label
-      in (
-        "touying:hidden",
-        "touying:skip",
-      )
+    last-heading-label in (
+      "touying:hidden",
+      "touying:skip",
+    )
   ) {
     return if default == auto {
       self.slide-fn
@@ -128,9 +127,9 @@ input_file: tests/fixtures/packages/touying/core.typ
     }
   }
   if (
-    last-heading-depth == 1
-      and self.new-section-slide-fn
-        != none
+    last-heading-depth
+      == 1 and self.new-section-slide-fn
+      != none
   ) {
     self.new-section-slide-fn
   } else if (
@@ -198,9 +197,9 @@ input_file: tests/fixtures/packages/touying/core.typ
     message: "`self.slide-level` must be an integer",
   )
   assert(
-    "slide-fn" in self
-      and type(self.slide-fn)
-        == function,
+    "slide-fn" in self and type(
+      self.slide-fn,
+    ) == function,
     message: "`self.slide-fn` must be a function",
   )
   let slide-level = self.slide-level
@@ -240,9 +239,9 @@ input_file: tests/fixtures/packages/touying/core.typ
       it
     }
   }
-  children = children
-    .map(sequence-to-array)
-    .flatten()
+  children = children.map(
+    sequence-to-array,
+  ).flatten()
   let call-slide-fn-and-reset(
     self,
     already-slide-wrapper: false,
@@ -321,11 +320,10 @@ input_file: tests/fixtures/packages/touying/core.typ
         new-start,
         is-first-slide,
       ) = call-slide-fn-and-reset(
-        self
-          + (
-            headings: current-headings,
-            is-first-slide: is-first-slide,
-          ),
+        self + (
+          headings: current-headings,
+          is-first-slide: is-first-slide,
+        ),
         slide-fn,
         current-slide.sum(
           default: none,
@@ -344,15 +342,13 @@ input_file: tests/fixtures/packages/touying/core.typ
         current-slide,
       )
       if (
-        current-slide != ()
-          or _get-slide-fn(
-            self
-              + (
-                headings: current-headings,
-              ),
-            default: none,
-          )
-            != none
+        current-slide
+          != () or _get-slide-fn(
+          self + (
+            headings: current-headings,
+          ),
+          default: none,
+        ) != none
       ) {
         (
           cont,
@@ -362,11 +358,10 @@ input_file: tests/fixtures/packages/touying/core.typ
           new-start,
           is-first-slide,
         ) = call-slide-fn-and-reset(
-          self
-            + (
-              headings: current-headings,
-              is-first-slide: is-first-slide,
-            ),
+          self + (
+            headings: current-headings,
+            is-first-slide: is-first-slide,
+          ),
           slide-fn,
           current-slide.sum(
             default: none,
@@ -383,11 +378,10 @@ input_file: tests/fixtures/packages/touying/core.typ
         new-start,
         is-first-slide,
       ) = call-slide-fn-and-reset(
-        self
-          + (
-            headings: current-headings,
-            is-first-slide: is-first-slide,
-          ),
+        self + (
+          headings: current-headings,
+          is-first-slide: is-first-slide,
+        ),
         already-slide-wrapper: true,
         child.value.fn,
         none,
@@ -423,11 +417,10 @@ input_file: tests/fixtures/packages/touying/core.typ
           new-start,
           is-first-slide,
         ) = call-slide-fn-and-reset(
-          self
-            + (
-              headings: current-headings,
-              is-first-slide: is-first-slide,
-            ),
+          self + (
+            headings: current-headings,
+            is-first-slide: is-first-slide,
+          ),
           slide-fn,
           current-slide.sum(
             default: none,
@@ -456,11 +449,10 @@ input_file: tests/fixtures/packages/touying/core.typ
         new-start,
         is-first-slide,
       ) = call-slide-fn-and-reset(
-        self
-          + (
-            headings: current-headings,
-            is-first-slide: is-first-slide,
-          ),
+        self + (
+          headings: current-headings,
+          is-first-slide: is-first-slide,
+        ),
         slide-fn,
         current-slide.sum(
           default: none,
@@ -492,13 +484,11 @@ input_file: tests/fixtures/packages/touying/core.typ
       )
       if (
         _get-slide-fn(
-          self
-            + (
-              headings: current-headings,
-            ),
+          self + (
+            headings: current-headings,
+          ),
           default: none,
-        )
-          != none
+        ) != none
           or child.depth
             <= last-heading-depth
           or current-slide != ()
@@ -538,11 +528,10 @@ input_file: tests/fixtures/packages/touying/core.typ
             new-start,
             is-first-slide,
           ) = call-slide-fn-and-reset(
-            self
-              + (
-                headings: current-headings,
-                is-first-slide: is-first-slide,
-              ),
+            self + (
+              headings: current-headings,
+              is-first-slide: is-first-slide,
+            ),
             slide-fn,
             current-slide.sum(
               default: none,
@@ -558,11 +547,10 @@ input_file: tests/fixtures/packages/touying/core.typ
 
       if (
         not child.has("label")
-          or str(child.label)
-            not in (
-              "touying:hidden",
-              "touying:skip",
-            )
+          or str(child.label) not in (
+            "touying:hidden",
+            "touying:skip",
+          )
       ) {
         if (
           child.depth == 1
@@ -578,11 +566,10 @@ input_file: tests/fixtures/packages/touying/core.typ
             new-start,
             is-first-slide,
           ) = call-slide-fn-and-reset(
-            self
-              + (
-                headings: current-headings,
-                is-first-slide: is-first-slide,
-              ),
+            self + (
+              headings: current-headings,
+              is-first-slide: is-first-slide,
+            ),
             new-section-slide-fn,
             none,
             recaller-map,
@@ -602,11 +589,10 @@ input_file: tests/fixtures/packages/touying/core.typ
             new-start,
             is-first-slide,
           ) = call-slide-fn-and-reset(
-            self
-              + (
-                headings: current-headings,
-                is-first-slide: is-first-slide,
-              ),
+            self + (
+              headings: current-headings,
+              is-first-slide: is-first-slide,
+            ),
             new-subsection-slide-fn,
             none,
             recaller-map,
@@ -626,11 +612,10 @@ input_file: tests/fixtures/packages/touying/core.typ
             new-start,
             is-first-slide,
           ) = call-slide-fn-and-reset(
-            self
-              + (
-                headings: current-headings,
-                is-first-slide: is-first-slide,
-              ),
+            self + (
+              headings: current-headings,
+              is-first-slide: is-first-slide,
+            ),
             new-subsubsection-slide-fn,
             none,
             recaller-map,
@@ -650,11 +635,10 @@ input_file: tests/fixtures/packages/touying/core.typ
             new-start,
             is-first-slide,
           ) = call-slide-fn-and-reset(
-            self
-              + (
-                headings: current-headings,
-                is-first-slide: is-first-slide,
-              ),
+            self + (
+              headings: current-headings,
+              is-first-slide: is-first-slide,
+            ),
             new-subsubsubsection-slide-fn,
             none,
             recaller-map,
@@ -666,8 +650,7 @@ input_file: tests/fixtures/packages/touying/core.typ
       self.at(
         "auto-offset-for-heading",
         default: true,
-      )
-        and utils.is-heading(child)
+      ) and utils.is-heading(child)
     ) {
       let fields = child.fields()
       let lbl = fields.remove(
@@ -711,11 +694,10 @@ input_file: tests/fixtures/packages/touying/core.typ
           new-start,
           is-first-slide,
         ) = call-slide-fn-and-reset(
-          self
-            + (
-              headings: current-headings,
-              is-first-slide: is-first-slide,
-            ),
+          self + (
+            headings: current-headings,
+            is-first-slide: is-first-slide,
+          ),
           slide-fn,
           current-slide.sum(
             default: none,
@@ -755,11 +737,10 @@ input_file: tests/fixtures/packages/touying/core.typ
           new-start,
           is-first-slide,
         ) = call-slide-fn-and-reset(
-          self
-            + (
-              headings: current-headings,
-              is-first-slide: is-first-slide,
-            ),
+          self + (
+            headings: current-headings,
+            is-first-slide: is-first-slide,
+          ),
           slide-fn,
           current-slide.sum(
             default: none,
@@ -834,11 +815,10 @@ input_file: tests/fixtures/packages/touying/core.typ
       new-start,
       is-first-slide,
     ) = call-slide-fn-and-reset(
-      self
-        + (
-          headings: current-headings,
-          is-first-slide: is-first-slide,
-        ),
+      self + (
+        headings: current-headings,
+        is-first-slide: is-first-slide,
+      ),
       slide-fn,
       current-slide.sum(default: none),
       recaller-map,
@@ -915,15 +895,15 @@ input_file: tests/fixtures/packages/touying/core.typ
 
 
 /// Uncover content after the `#pause` mark in next subslide.
-#let pause = [#metadata((
-  kind: "touying-pause",
-))<touying-temporary-mark>]
+#let pause = [#metadata(
+  (kind: "touying-pause"),
+)<touying-temporary-mark>]
 
 
 /// Display content after the `#meanwhile` mark meanwhile.
-#let meanwhile = [#metadata((
-  kind: "touying-meanwhile",
-))<touying-temporary-mark>]
+#let meanwhile = [#metadata(
+  (kind: "touying-meanwhile"),
+)<touying-temporary-mark>]
 
 
 /// Uncover content in some subslides. Reserved space when hidden (like `#hide()`).
@@ -1013,13 +993,11 @@ input_file: tests/fixtures/packages/touying/core.typ
   touying-fn-wrapper(
     utils.alternatives-match,
     last-subslide: calc.max(
-      ..subslides-contents
-        .pairs()
-        .map(
-          kv => utils.last-required-subslide(
-            kv.at(0),
-          ),
+      ..subslides-contents.pairs().map(
+        kv => utils.last-required-subslide(
+          kv.at(0),
         ),
+      ),
     ),
     subslides-contents,
     position: position,
@@ -1363,29 +1341,21 @@ input_file: tests/fixtures/packages/touying/core.typ
   // parse the content
   let result = ()
   let cover-arr = ()
-  let children = it
-    .split(
-      regex(
-        "(#meanwhile;?)|(meanwhile)",
-      ),
-    )
-    .intersperse("touying-meanwhile")
-    .map(s => s
-      .split(
-        regex("(#pause;?)|(pause)"),
-      )
-      .intersperse("touying-pause"))
-    .flatten()
-    .map(s => s
-      .split(
-        regex("(\\\\\\s)|(\\\\\\n)"),
-      )
-      .intersperse("\\\n"))
-    .flatten()
-    .map(s => s
-      .split(regex("&"))
-      .intersperse("&"))
-    .flatten()
+  let children = it.split(
+    regex("(#meanwhile;?)|(meanwhile)"),
+  ).intersperse(
+    "touying-meanwhile",
+  ).map(
+    s => s.split(
+      regex("(#pause;?)|(pause)"),
+    ).intersperse("touying-pause"),
+  ).flatten().map(s => s.split(
+    regex("(\\\\\\s)|(\\\\\\n)"),
+  ).intersperse("\\\n")).flatten().map(
+    s => s.split(
+      regex("&"),
+    ).intersperse("&"),
+  ).flatten()
   for child in children {
     if child == "touying-pause" {
       repetitions += 1
@@ -1443,21 +1413,19 @@ input_file: tests/fixtures/packages/touying/core.typ
     numbering: eqt.numbering,
     supplement: eqt.supplement,
     eval(
-      "$"
-        + result.sum(default: "")
-        + "$",
-      scope: eqt.scope
-        + (
-          cover: (..args) => {
-            let cover = eqt.scope.at(
-              "cover",
-              default: cover,
-            )
-            if args.pos().len() != 0 {
-              cover(args.pos().first())
-            }
-          },
-        ),
+      "$" + result.sum(
+        default: "",
+      ) + "$",
+      scope: eqt.scope + (
+        cover: (..args) => {
+          let cover = eqt
+            .scope
+            .at("cover", default: cover)
+          if args.pos().len() != 0 {
+            cover(args.pos().first())
+          }
+        },
+      ),
     ),
   )
   if (
@@ -1505,25 +1473,21 @@ input_file: tests/fixtures/packages/touying/core.typ
   // parse the content
   let result = ()
   let cover-arr = ()
-  let children = it
-    .split(regex("\\\\meanwhile"))
-    .intersperse("touying-meanwhile")
-    .map(s => s
-      .split(regex("\\\\pause"))
-      .intersperse("touying-pause"))
-    .flatten()
-    .map(s => s
-      .split(
-        regex(
-          "(\\\\\\\\\s)|(\\\\\\\\\n)",
-        ),
-      )
-      .intersperse("\\\\\n"))
-    .flatten()
-    .map(s => s
-      .split(regex("&"))
-      .intersperse("&"))
-    .flatten()
+  let children = it.split(
+    regex("\\\\meanwhile"),
+  ).intersperse(
+    "touying-meanwhile",
+  ).map(
+    s => s.split(
+      regex("\\\\pause"),
+    ).intersperse("touying-pause"),
+  ).flatten().map(s => s.split(
+    regex("(\\\\\\\\\s)|(\\\\\\\\\n)"),
+  ).intersperse(
+    "\\\\\n",
+  )).flatten().map(s => s.split(
+    regex("&"),
+  ).intersperse("&")).flatten()
   for child in children {
     if child == "touying-pause" {
       repetitions += 1
@@ -1625,10 +1589,9 @@ input_file: tests/fixtures/packages/touying/core.typ
         and type(child.value)
           == dictionary
     ) {
-      let kind = child.value.at(
-        "kind",
-        default: none,
-      )
+      let kind = child
+        .value
+        .at("kind", default: none)
       if kind == "touying-pause" {
         repetitions += 1
       } else if (
@@ -1636,9 +1599,9 @@ input_file: tests/fixtures/packages/touying/core.typ
       ) {
         // clear the cover-arr when encounter #meanwhile
         if cover-arr.len() != 0 {
-          result.push(cover(
-            cover-arr.sum(),
-          ))
+          result.push(
+            cover(cover-arr.sum()),
+          )
           cover-arr = ()
         }
         // then reset the repetitions
@@ -1672,12 +1635,9 @@ input_file: tests/fixtures/packages/touying/core.typ
     }
     cover-arr = ()
   }
-  result-arr.push(
-    (reducer.reduce)(
-      ..reducer.kwargs,
-      result,
-    ),
-  )
+  result-arr.push((
+    reducer.reduce
+  )(..reducer.kwargs, result))
   max-repetitions = calc.max(
     max-repetitions,
     repetitions,
@@ -1719,9 +1679,8 @@ input_file: tests/fixtures/packages/touying/core.typ
   for it in bodies {
     // a hack for code like #table([A], pause, [B])
     if (
-      type(it) == content
-        and it.func()
-          in (table.cell, grid.cell)
+      type(it) == content and it.func()
+        in (table.cell, grid.cell)
     ) {
       if (
         type(it.body) == content
@@ -1771,10 +1730,9 @@ input_file: tests/fixtures/packages/touying/core.typ
           and type(child.value)
             == dictionary
       ) {
-        let kind = child.value.at(
-          "kind",
-          default: none,
-        )
+        let kind = child
+          .value
+          .at("kind", default: none)
         if kind == "touying-pause" {
           repetitions += 1
         } else if (
@@ -1782,9 +1740,9 @@ input_file: tests/fixtures/packages/touying/core.typ
         ) {
           // clear the cover-arr when encounter #meanwhile
           if cover-arr.len() != 0 {
-            result.push(cover(
-              cover-arr.sum(),
-            ))
+            result.push(
+              cover(cover-arr.sum()),
+            )
             cover-arr = ()
           }
           // then reset the repetitions
@@ -1881,8 +1839,7 @@ input_file: tests/fixtures/packages/touying/core.typ
                 child
                   .value
                   .last-subslide,
-              )
-                == function
+              ) == function
             ) {
               (
                 last-subslide,
@@ -1905,21 +1862,21 @@ input_file: tests/fixtures/packages/touying/core.typ
             repetitions <= index
               or not need-cover
           ) {
-            result.push((
-              child.value.fn
-            )(
-              self: self,
-              ..child.value.args,
-              ..extra-args,
-            ))
+            result.push(
+              (child.value.fn)(
+                self: self,
+                ..child.value.args,
+                ..extra-args,
+              ),
+            )
           } else {
-            cover-arr.push((
-              child.value.fn
-            )(
-              self: self,
-              ..child.value.args,
-              ..extra-args,
-            ))
+            cover-arr.push(
+              (child.value.fn)(
+                self: self,
+                ..child.value.args,
+                ..extra-args,
+              ),
+            )
           }
           repetitions = nextrepetitions
         } else if (
@@ -1951,14 +1908,14 @@ input_file: tests/fixtures/packages/touying/core.typ
           }
         }
       } else if (
-        child == linebreak()
-          or child == parbreak()
+        child == linebreak() or child
+          == parbreak()
       ) {
         // clear the cover-arr when encounter linebreak or parbreak
         if cover-arr.len() != 0 {
-          result.push(cover(
-            cover-arr.sum(),
-          ))
+          result.push(
+            cover(cover-arr.sum()),
+          )
           cover-arr = ()
         }
         result.push(child)
@@ -2032,13 +1989,12 @@ input_file: tests/fixtures/packages/touying/core.typ
         )
       } else if (
         type(child) == content
-          and child.func()
-            in (
-              list.item,
-              enum.item,
-              align,
-              link,
-            )
+          and child.func() in (
+            list.item,
+            enum.item,
+            align,
+            link,
+          )
       ) {
         // handle the list item
         let (
@@ -2082,9 +2038,9 @@ input_file: tests/fixtures/packages/touying/core.typ
           next-last-subslide,
         )
       } else if (
-        type(child) == content
-          and child.func()
-            in (table, grid, stack)
+        type(child)
+          == content and child.func()
+          in (table, grid, stack)
       ) {
         // handle the table-like
         let (
@@ -2130,35 +2086,34 @@ input_file: tests/fixtures/packages/touying/core.typ
         )
       } else if (
         type(child) == content
-          and child.func()
-            in (
-              pad,
-              figure,
-              quote,
-              strong,
-              emph,
-              footnote,
-              highlight,
-              overline,
-              underline,
-              strike,
-              smallcaps,
-              sub,
-              super,
-              box,
-              block,
-              hide,
-              move,
-              scale,
-              circle,
-              ellipse,
-              rect,
-              square,
-              table.cell,
-              grid.cell,
-              math.equation,
-              heading,
-            )
+          and child.func() in (
+            pad,
+            figure,
+            quote,
+            strong,
+            emph,
+            footnote,
+            highlight,
+            overline,
+            underline,
+            strike,
+            smallcaps,
+            sub,
+            super,
+            box,
+            block,
+            hide,
+            move,
+            scale,
+            circle,
+            ellipse,
+            rect,
+            square,
+            table.cell,
+            grid.cell,
+            math.equation,
+            heading,
+          )
       ) {
         let (
           conts,
@@ -2263,9 +2218,7 @@ input_file: tests/fixtures/packages/touying/core.typ
         let cont = conts.first()
         let args = if child.has(
           "gutter",
-        ) {
-          (gutter: child.gutter)
-        }
+        ) { (gutter: child.gutter) }
         let count = if child.has(
           "count",
         ) {
@@ -2417,14 +2370,14 @@ input_file: tests/fixtures/packages/touying/core.typ
     }
     // clear the cover-arr when end
     if cover-arr.len() != 0 {
-      result.push(cover(
-        cover-arr.sum(),
-      ))
+      result.push(
+        cover(cover-arr.sum()),
+      )
       cover-arr = ()
     }
-    result-arr.push(result.sum(
-      default: [],
-    ))
+    result-arr.push(
+      result.sum(default: []),
+    )
   }
   max-repetitions = calc.max(
     max-repetitions,
@@ -2444,9 +2397,7 @@ input_file: tests/fixtures/packages/touying/core.typ
     type(margin) != dictionary
       and type(margin) != length
       and type(margin) != relative
-  ) {
-    return it => it
-  }
+  ) { return it => it }
   let cell = block.with(
     width: 100%,
     height: 100%,
@@ -2543,9 +2494,7 @@ input_file: tests/fixtures/packages/touying/core.typ
       type(margin) != dictionary
         and type(margin) != length
         and type(margin) != relative
-    ) {
-      return (:)
-    }
+    ) { return (:) }
     if (
       type(margin) == length
         or type(margin) == relative
@@ -2594,17 +2543,15 @@ input_file: tests/fixtures/packages/touying/core.typ
 #let _get-header-footer(self) = {
   let header = utils.call-or-display(
     self,
-    self.page.at(
-      "header",
-      default: none,
-    ),
+    self
+      .page
+      .at("header", default: none),
   )
   let footer = utils.call-or-display(
     self,
-    self.page.at(
-      "footer",
-      default: none,
-    ),
+    self
+      .page
+      .at("footer", default: none),
   )
   // negative padding
   if self.at(
@@ -2629,8 +2576,7 @@ input_file: tests/fixtures/packages/touying/core.typ
     self.at(
       "show-notes-on-second-screen",
       default: none,
-    )
-      == bottom
+    ) == bottom
   ) {
     let bottom-pad = _get-bottom-pad(
       self,
@@ -2813,82 +2759,78 @@ input_file: tests/fixtures/packages/touying/core.typ
         ),
       )
     }
-    [#metadata((
-      kind: "touying-new-slide",
-    )) <touying-metadata>]
+    [#metadata(
+      (kind: "touying-new-slide"),
+    ) <touying-metadata>]
     // add headings for the first subslide
     if (
       self.at("headings", default: ())
         != ()
     ) {
-      place(
-        hide({
-          set heading(offset: 0)
-          let headings = self
-            .at("headings", default: ())
-            .map(it => if it.has(
+      place(hide({
+        set heading(offset: 0)
+        let headings = self.at(
+          "headings",
+          default: (),
+        ).map(it => if it.has("label") {
+          if (
+            str(it.label) in (
+              "touying:hidden",
+              "touying:unnumbered",
+              "touying:unoutlined",
+              "touying:unbookmarked",
+            )
+          ) {
+            let fields = it.fields()
+            let _ = fields.remove(
               "label",
+              default: none,
+            )
+            let _ = fields.remove(
+              "body",
+              default: none,
+            )
+            if (
+              str(it.label)
+                == "touying:hidden"
             ) {
-              if (
-                str(it.label)
-                  in (
-                    "touying:hidden",
-                    "touying:unnumbered",
-                    "touying:unoutlined",
-                    "touying:unbookmarked",
-                  )
-              ) {
-                let fields = it.fields()
-                let _ = fields.remove(
-                  "label",
-                  default: none,
-                )
-                let _ = fields.remove(
-                  "body",
-                  default: none,
-                )
-                if (
-                  str(it.label)
-                    == "touying:hidden"
-                ) {
-                  fields.numbering = none
-                  fields.outlined = false
-                  fields.bookmarked = false
-                }
-                if (
-                  str(it.label)
-                    == "touying:unnumbered"
-                ) {
-                  fields.numbering = none
-                }
-                if (
-                  str(it.label)
-                    == "touying:unoutlined"
-                ) {
-                  fields.outlined = false
-                }
-                if (
-                  str(it.label)
-                    == "touying:unbookmarked"
-                ) {
-                  fields.bookmarked = false
-                }
-                utils.label-it(
-                  heading(
-                    ..fields,
-                    it.body,
-                  ),
-                  it.label,
-                )
-              } else {
-                it
-              }
-            } else {
-              it
-            })
-          headings.sum(default: none)
-        }),
-      )
+              fields.numbering = none
+              fields.outlined = false
+              fields.bookmarked = false
+            }
+            if (
+              str(it.label)
+                == "touying:unnumbered"
+            ) {
+              fields.numbering = none
+            }
+            if (
+              str(it.label)
+                == "touying:unoutlined"
+            ) {
+              fields.outlined = false
+            }
+            if (
+              str(it.label)
+                == "touying:unbookmarked"
+            ) {
+              fields.bookmarked = false
+            }
+            utils.label-it(
+              heading(
+                ..fields,
+                it.body,
+              ),
+              it.label,
+            )
+          } else {
+            it
+          }
+        } else {
+          it
+        })
+        headings.sum(default: none)
+      }))
     }
     utils.call-or-display(self, self.at(
       "slide-preamble",
@@ -2903,12 +2845,10 @@ input_file: tests/fixtures/packages/touying/core.typ
   let subslide-preamble(self) = {
     if (
       self.handout or self.subslide == 1
-    ) {
-      slide-preamble(self)
-    }
-    [#metadata((
-      kind: "touying-new-subslide",
-    )) <touying-metadata>]
+    ) { slide-preamble(self) }
+    [#metadata(
+      (kind: "touying-new-subslide"),
+    ) <touying-metadata>]
     if (
       self.at(
         "enable-frozen-states-and-counters",
@@ -2922,11 +2862,9 @@ input_file: tests/fixtures/packages/touying/core.typ
         context {
           utils
             .saved-frozen-states
-            .update(
-              self.frozen-states.map(
-                s => s.get(),
-              ),
-            )
+            .update(self
+              .frozen-states
+              .map(s => s.get()))
           utils
             .saved-default-frozen-states
             .update(self
@@ -2946,39 +2884,33 @@ input_file: tests/fixtures/packages/touying/core.typ
       } else {
         // restore the states and counters
         context {
-          self
-            .frozen-states
-            .zip(
-              utils
-                .saved-frozen-states
-                .get(),
-            )
-            .map(pair => pair
-              .at(0)
-              .update(pair.at(1)))
-            .sum(default: none)
-          self
-            .default-frozen-states
-            .zip(
-              utils
-                .saved-default-frozen-states
-                .get(),
-            )
-            .map(pair => pair
-              .at(0)
-              .update(pair.at(1)))
-            .sum(default: none)
-          self
-            .frozen-counters
-            .zip(
-              utils
-                .saved-frozen-counters
-                .get(),
-            )
-            .map(pair => pair
-              .at(0)
-              .update(pair.at(1)))
-            .sum(default: none)
+          self.frozen-states.zip(
+            utils
+              .saved-frozen-states
+              .get(),
+          ).map(pair => pair.at(
+            0,
+          ).update(pair.at(1))).sum(
+            default: none,
+          )
+          self.default-frozen-states.zip(
+            utils
+              .saved-default-frozen-states
+              .get(),
+          ).map(pair => pair.at(
+            0,
+          ).update(pair.at(1))).sum(
+            default: none,
+          )
+          self.frozen-counters.zip(
+            utils
+              .saved-frozen-counters
+              .get(),
+          ).map(pair => pair.at(
+            0,
+          ).update(pair.at(1))).sum(
+            default: none,
+          )
           self
             .default-frozen-counters
             .zip(
@@ -2986,9 +2918,9 @@ input_file: tests/fixtures/packages/touying/core.typ
                 .saved-default-frozen-counters
                 .get(),
             )
-            .map(pair => pair
-              .at(0)
-              .update(pair.at(1)))
+            .map(pair => pair.at(
+              0,
+            ).update(pair.at(1)))
             .sum(default: none)
         }
       }
@@ -3004,9 +2936,9 @@ input_file: tests/fixtures/packages/touying/core.typ
   }
   // update states for every page
   let page-preamble(self) = {
-    [#metadata((
-      kind: "touying-new-page",
-    )) <touying-metadata>]
+    [#metadata(
+      (kind: "touying-new-page"),
+    ) <touying-metadata>]
     // 1. slide counter part
     //    if freeze-slide-counter is false, then update the slide-counter
     if self.subslide == 1 {
@@ -3085,12 +3017,10 @@ input_file: tests/fixtures/packages/touying/core.typ
     )
     set page(
       ..(
-        self.page
-          + page-extra-args
-          + (
-            header: header,
-            footer: footer,
-          )
+        self.page + page-extra-args + (
+          header: header,
+          footer: footer,
+        )
       ),
     )
     setting-with-auto-offset-for-heading(
@@ -3111,9 +3041,7 @@ input_file: tests/fixtures/packages/touying/core.typ
       ) = _get-header-footer(self)
       let delayed-args = if (
         i == repeat
-      ) {
-        (show-delayed-wrapper: true)
-      }
+      ) { (show-delayed-wrapper: true) }
       let (
         conts,
         _,

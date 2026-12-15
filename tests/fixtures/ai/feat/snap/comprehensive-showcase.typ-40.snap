@@ -122,25 +122,25 @@ input_file: tests/fixtures/ai/feat/comprehensive-showcase.typ
     }
 
     (
-      v(layout.spacing.sections)
-        + block[
-          #text(
-            size: size,
-            weight: "bold",
-            font: layout
-              .typography
-              .fonts
-              .headings,
-          )[
-            #if (
-              it.numbering != none
-            ) [#counter(
-              heading,
-            ).display(it.numbering) ]
-            #it.body
-          ]
+      v(
+        layout.spacing.sections,
+      ) + block[
+        #text(
+          size: size,
+          weight: "bold",
+          font: layout
+            .typography
+            .fonts
+            .headings,
+        )[
+          #if (
+            it.numbering != none
+          ) [#counter(heading).display(
+            it.numbering,
+          ) ]
+          #it.body
         ]
-        + v(layout.spacing.paragraphs)
+      ] + v(layout.spacing.paragraphs)
     )
   }
 
@@ -199,12 +199,8 @@ input_file: tests/fixtures/ai/feat/comprehensive-showcase.typ
 
       #v(1em)
       #text(size: 11pt)[
-        #(
-          datetime
-            .today()
-            .display(
-              "[month repr:long] [day], [year]",
-            )
+        #datetime.today().display(
+          "[month repr:long] [day], [year]",
         )
       ]
     ]
@@ -242,8 +238,7 @@ input_file: tests/fixtures/ai/feat/comprehensive-showcase.typ
           (
             sorted.at(int(n / 2) - 1)
               + sorted.at(int(n / 2))
-          )
-            / 2
+          ) / 2
         )
       } else {
         sorted.at(int(n / 2))
@@ -258,8 +253,7 @@ input_file: tests/fixtures/ai/feat/comprehensive-showcase.typ
       let variance = (
         values.fold(0, (s, v) => (
           s + calc.pow(v - mean, 2)
-        ))
-          / values.len()
+        )) / values.len()
       )
       calc.sqrt(variance)
     },
@@ -268,15 +262,15 @@ input_file: tests/fixtures/ai/feat/comprehensive-showcase.typ
       let sorted = values.sorted()
       let n = sorted.len()
       (
-        q1: sorted.at(calc.floor(
-          n * 0.25,
-        )),
-        q2: sorted.at(calc.floor(
-          n * 0.5,
-        )), // median
-        q3: sorted.at(calc.floor(
-          n * 0.75,
-        )),
+        q1: sorted.at(
+          calc.floor(n * 0.25),
+        ),
+        q2: sorted.at(
+          calc.floor(n * 0.5),
+        ), // median
+        q3: sorted.at(
+          calc.floor(n * 0.75),
+        ),
       )
     },
   ),
@@ -298,14 +292,9 @@ input_file: tests/fixtures/ai/feat/comprehensive-showcase.typ
           seed: seed + i * 2 + 1,
         )
         (
-          mean
-            + std
-              * calc.sqrt(
-                -2 * calc.ln(u1),
-              )
-              * calc.cos(
-                2 * calc.pi * u2,
-              )
+          mean + std * calc.sqrt(
+            -2 * calc.ln(u1),
+          ) * calc.cos(2 * calc.pi * u2)
         )
       })
     },
@@ -457,94 +446,87 @@ input_file: tests/fixtures/ai/feat/comprehensive-showcase.typ
           "normal",
           "exponential",
           "uniform",
-        )
-          .map(dist => {
-            let data = if (
-              dist == "normal"
-            ) {
-              (
-                statistical-toolkit
-                  .generators
-                  .normal
-              )(
-                n: 50,
-                mean: 100,
-                std: 15,
-              )
-            } else if (
-              dist == "exponential"
-            ) {
-              (
-                statistical-toolkit
-                  .generators
-                  .exponential
-              )(n: 50, lambda: 0.1)
-            } else {
-              range(50).map(i => (
-                random(seed: 200 + i)
-                  * 50
-                  + 25
-              ))
-            }
-
-            let stats = (
-              mean: (
-                statistical-toolkit
-                  .descriptive
-                  .mean
-              )(data),
-              median: (
-                statistical-toolkit
-                  .descriptive
-                  .median
-              )(data),
-              std: (
-                statistical-toolkit
-                  .descriptive
-                  .std
-              )(data),
-              quartiles: (
-                statistical-toolkit
-                  .descriptive
-                  .quartiles
-              )(data),
-              min: data.fold(
-                data.first(),
-                calc.min,
-              ),
-              max: data.fold(
-                data.first(),
-                calc.max,
-              ),
-            )
-
+        ).map(dist => {
+          let data = if (
+            dist == "normal"
+          ) {
             (
-              upper(dist.first())
-                + dist.slice(1),
-              str(calc.round(
-                stats.mean,
-                digits: 2,
-              )),
-              str(calc.round(
-                stats.median,
-                digits: 2,
-              )),
-              str(calc.round(
-                stats.std,
-                digits: 2,
-              )),
-              str(calc.round(
-                stats.quartiles.q3
-                  - stats.quartiles.q1,
-                digits: 2,
-              )),
-              str(calc.round(
-                stats.max - stats.min,
-                digits: 2,
-              )),
-            )
-          })
-          .flatten()
+              statistical-toolkit
+                .generators
+                .normal
+            )(n: 50, mean: 100, std: 15)
+          } else if (
+            dist == "exponential"
+          ) {
+            (
+              statistical-toolkit
+                .generators
+                .exponential
+            )(n: 50, lambda: 0.1)
+          } else {
+            range(50).map(i => (
+              random(seed: 200 + i) * 50
+                + 25
+            ))
+          }
+
+          let stats = (
+            mean: (
+              statistical-toolkit
+                .descriptive
+                .mean
+            )(data),
+            median: (
+              statistical-toolkit
+                .descriptive
+                .median
+            )(data),
+            std: (
+              statistical-toolkit
+                .descriptive
+                .std
+            )(data),
+            quartiles: (
+              statistical-toolkit
+                .descriptive
+                .quartiles
+            )(data),
+            min: data.fold(
+              data.first(),
+              calc.min,
+            ),
+            max: data.fold(
+              data.first(),
+              calc.max,
+            ),
+          )
+
+          (
+            upper(dist.first())
+              + dist.slice(1),
+            str(calc.round(
+              stats.mean,
+              digits: 2,
+            )),
+            str(calc.round(
+              stats.median,
+              digits: 2,
+            )),
+            str(calc.round(
+              stats.std,
+              digits: 2,
+            )),
+            str(calc.round(
+              stats.quartiles.q3
+                - stats.quartiles.q1,
+              digits: 2,
+            )),
+            str(calc.round(
+              stats.max - stats.min,
+              digits: 2,
+            )),
+          )
+        }).flatten()
       ),
 
       // Footer
@@ -617,9 +599,8 @@ input_file: tests/fixtures/ai/feat/comprehensive-showcase.typ
     grid(
       columns: (1fr, 1fr),
       stroke: 0.5pt,
-      fill: (col, row) => if row == 0 {
-        rgb("#f0f0f0")
-      },
+      fill: (col, row) => if row
+        == 0 { rgb("#f0f0f0") },
 
       [*Normal Distribution Moments*],
       [*Exponential Distribution Moments*],
@@ -689,52 +670,45 @@ input_file: tests/fixtures/ai/feat/comprehensive-showcase.typ
                                   "mean", "median", "mode" */
         ),
       ) => {
-        let values = data.map(item => {
-          item.value
-        })
+        let values = data.map(
+          item => item.value,
+        )
         let mean = (
           values.fold(0, (s, v) => (
             s + v
-          ))
-            / values.len()
+          )) / values.len()
         )
         let std = {
           let variance = (
             values.fold(0, (s, v) => (
               s + calc.pow(v - mean, 2)
-            ))
-              / values.len()
+            )) / values.len()
           )
           calc.sqrt(variance)
         }
 
         // Apply transformations based on operations
-        let processed = data.map(
-          item => {
-            let value = item.value
+        let processed = data.map(item => {
+          let value = item.value
 
-            // Standardization
-            if operations.standardize {
-              value = (
-                (value - mean) / std
-              )
-            }
+          // Standardization
+          if operations.standardize {
+            value = (value - mean) / std
+          }
 
-            // Outlier removal
-            if (
-              operations.remove-outliers
-                and calc.abs(value)
-                  > 2.5
-            ) {
-              value = none // Mark for removal/imputation
-            }
+          // Outlier removal
+          if (
+            operations.remove-outliers
+              and calc.abs(value) > 2.5
+          ) {
+            value = none // Mark for removal/imputation
+          }
 
-            (
-              ..item,
-              transformed-value: value,
-            )
-          },
-        )
+          (
+            ..item,
+            transformed-value: value,
+          )
+        })
 
         // Handle missing values
         if (
@@ -753,8 +727,7 @@ input_file: tests/fixtures/ai/feat/comprehensive-showcase.typ
               item,
             ) => (
               s + item.transformed-value
-            ))
-              / valid-values.len()
+            )) / valid-values.len()
           )
 
           processed.map(item => {
@@ -762,10 +735,7 @@ input_file: tests/fixtures/ai/feat/comprehensive-showcase.typ
               item.transformed-value
                 == none
             ) {
-              (
-                ..item,
-                transformed-value: impute-mean,
-              )
+              (..item, transformed-value: impute-mean)
             } else {
               item
             }
@@ -806,45 +776,41 @@ input_file: tests/fixtures/ai/feat/comprehensive-showcase.typ
           )
 
           let n = x-vals.len()
-          let sum-x = x-vals.fold(0, (
-            s,
-            v,
-          ) => s + v)
-          let sum-y = y-vals.fold(0, (
-            s,
-            v,
-          ) => s + v)
-          let sum-xy = range(n).fold(
+          let sum-x = x-vals.fold(
             0,
-            (s, i) => (
-              s
-                + x-vals.at(i)
-                  * y-vals.at(i)
-            ),
+            (s, v) => s + v,
           )
-          let sum-x2 = x-vals.fold(0, (
-            s,
-            v,
-          ) => s + v * v)
-          let sum-y2 = y-vals.fold(0, (
-            s,
-            v,
-          ) => s + v * v)
+          let sum-y = y-vals.fold(
+            0,
+            (s, v) => s + v,
+          )
+          let sum-xy = range(
+            n,
+          ).fold(0, (s, i) => (
+            s + x-vals.at(i)
+              * y-vals.at(i)
+          ))
+          let sum-x2 = x-vals.fold(
+            0,
+            (s, v) => s + v * v,
+          )
+          let sum-y2 = y-vals.fold(
+            0,
+            (s, v) => s + v * v,
+          )
 
           (
             (n * sum-xy - sum-x * sum-y)
               / (
                 calc.sqrt(
                   (
-                    n * sum-x2
-                      - sum-x * sum-x
-                  )
-                    * (
-                      n * sum-y2
-                        - sum-y * sum-y
-                    ),
-                )
-                  + 1e-9
+                    n * sum-x2 - sum-x
+                      * sum-x
+                  ) * (
+                    n * sum-y2 - sum-y
+                      * sum-y
+                  ),
+                ) + 1e-9
               )
           )
         } else {
@@ -865,28 +831,26 @@ input_file: tests/fixtures/ai/feat/comprehensive-showcase.typ
     let normal_formatting = "This gets cleaned up automatically"
 
     // Example usage of the data processor
-    let sample-dataset = range(30).map(
-      i => (
-        id: i + 1,
-        value: 50
-          + calc.sin(i * 0.5) * 20
-          + (random(seed: i) - 0.5)
-            * 10,
-        timestamp: datetime(
-          year: 2024,
-          month: 6,
-          day: i + 1,
-        ),
-        category: if calc.rem(i, 3)
-          == 0 {
-          "A"
-        } else if calc.rem(i, 3) == 1 {
-          "B"
-        } else {
-          "C"
-        },
+    let sample-dataset = range(
+      30,
+    ).map(i => (
+      id: i + 1,
+      value: 50 + calc.sin(i * 0.5)
+        * 20 + (random(seed: i) - 0.5)
+        * 10,
+      timestamp: datetime(
+        year: 2024,
+        month: 6,
+        day: i + 1,
       ),
-    )
+      category: if calc.rem(i, 3) == 0 {
+        "A"
+      } else if calc.rem(i, 3) == 1 {
+        "B"
+      } else {
+        "C"
+      },
+    ))
 
     let processed = (
       data-processor.transform
@@ -903,15 +867,12 @@ input_file: tests/fixtures/ai/feat/comprehensive-showcase.typ
 
     let analysis = (
       data-processor.analyze
-    )(
-      processed,
-      methods: (
-        correlation: true,
-        regression: "linear",
-        time-series: false,
-        clustering: none,
-      ),
-    )
+    )(processed, methods: (
+      correlation: true,
+      regression: "linear",
+      time-series: false,
+      clustering: none,
+    ))
 
     [
       === Processing Results
@@ -933,9 +894,8 @@ input_file: tests/fixtures/ai/feat/comprehensive-showcase.typ
     columns: (1fr, 1fr, 1fr),
     column-gutter: 1em,
     stroke: (x, y) => (
-      left: if x > 0 {
-        0.5pt + rgb("#ddd")
-      },
+      left: if x
+        > 0 { 0.5pt + rgb("#ddd") },
       bottom: 0.5pt + rgb("#ddd"),
     ),
     fill: (col, row) => {
@@ -1010,11 +970,11 @@ input_file: tests/fixtures/ai/feat/comprehensive-showcase.typ
       #table(
         columns: (auto, auto, auto),
         stroke: none,
-        ..findings
-          .map((
+        ..findings.map(
+          (
             (metric, value, status),
-          ) => (metric, value, status))
-          .flatten()
+          ) => (metric, value, status),
+        ).flatten()
       )
 
       The automated processing achieved excellent results across all metrics, with particular strength in data coverage and processing speed.

@@ -1,5 +1,5 @@
 ---
-source: tests/src/unit.rs
+source: tests/runner/whole_file.rs
 input_file: tests/fixtures/packages/cetz-manual.typ
 ---
 #import "doc/util.typ": *
@@ -26,9 +26,8 @@ input_file: tests/fixtures/packages/cetz-manual.typ
 
 #set terms(indent: 1em)
 #set par(justify: true)
-#set heading(numbering: (..num) => if num.pos().len() < 4 {
-  numbering("1.1", ..num)
-})
+#set heading(numbering: (..num) => if num.pos().len()
+  < 4 { numbering("1.1", ..num) })
 #show link: set text(blue)
 
 // Outline

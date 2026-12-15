@@ -131,10 +131,9 @@ input_file: tests/fixtures/packages/tidy-new-parser.typ
   label-prefix: "",
   first-line-number: 0,
 ) = {
-  let description = lines
-    .enumerate(start: first-line-number)
-    .map(eval-doc-comment-test.with(label-prefix: label-prefix))
-    .join("\n")
+  let description = lines.enumerate(start: first-line-number).map(
+    eval-doc-comment-test.with(label-prefix: label-prefix),
+  ).join("\n")
 
   if description == none { description = "" }
 
@@ -145,10 +144,7 @@ input_file: tests/fixtures/packages/tidy-new-parser.typ
     description = parts.slice(0, -1).join("->")
   }
 
-  return (
-    description: description.trim(),
-    types: types,
-  )
+  return (description: description.trim(), types: types)
 }
 
 #assert.eq(
@@ -202,12 +198,8 @@ input_file: tests/fixtures/packages/tidy-new-parser.typ
       // name: param-parts.first(),
       description: description,
     )
-    if param-parts.len() == 2 {
-      param-info.default = param-parts.last()
-    }
-    if types != none {
-      param-info.types = types
-    }
+    if param-parts.len() == 2 { param-info.default = param-parts.last() }
+    if types != none { param-info.types = types }
     processed-params.insert(param-parts.first(), param-info)
   }
   processed-params
@@ -226,9 +218,7 @@ input_file: tests/fixtures/packages/tidy-new-parser.typ
 
   if definition.args == none {
     definition.remove("args")
-    if types != none {
-      definition.type = types.first()
-    }
+    if types != none { definition.type = types.first() }
   } else {
     definition.return-types = types
     definition.args = process-parameters(definition.args)
@@ -251,10 +241,9 @@ input_file: tests/fixtures/packages/tidy-new-parser.typ
     if brace-level == -1 {
       // parentheses are already closed on this line
       state.state = "finished"
-      let curry = state
-        .unfinished-param
-        .slice(processed-chars)
-        .match(curry-matcher)
+      let curry = state.unfinished-param.slice(processed-chars).match(
+        curry-matcher,
+      )
       if curry != none {
         state.curry = (
           name: curry.captures.first(),
@@ -266,10 +255,9 @@ input_file: tests/fixtures/packages/tidy-new-parser.typ
       args.len() > 0
         and (state.unfinished-param.ends-with(",") or state.state == "finished")
     ) {
-      state.params.push((
-        name: args.first(),
-        desc-lines: state.unmatched-description,
-      ))
+      state.params.push(
+        (name: args.first(), desc-lines: state.unmatched-description),
+      )
       state.unmatched-description = ()
       state.params += args.slice(1).map(arg => (name: arg, desc-lines: ()))
       state.unfinished-param = ""
@@ -397,9 +385,7 @@ input_file: tests/fixtures/packages/tidy-new-parser.typ
           found-code = true
           module-description = desc-lines.join("\n")
         }
-        if name == none {
-          desc-lines = ()
-        }
+        if name == none { desc-lines = () }
       }
     }
   }
@@ -421,18 +407,12 @@ input_file: tests/fixtures/packages/tidy-new-parser.typ
   )
   ```.text
 
-  assert.eq(
-    parse(src).functions,
+  assert.eq(parse(src).functions, (
     (
-      (
-        name: "func",
-        description: "Description",
-        args: (
-          pos: (description: ""),
-          named: (description: "", default: "2"),
-        ),
-        return-types: none,
-      ),
+      name: "func",
+      description: "Description",
+      args: (pos: (description: ""), named: (description: "", default: "2")),
+      return-types: none,
     ),
-  )
+  ))
 }

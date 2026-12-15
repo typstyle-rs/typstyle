@@ -1,21 +1,12 @@
 ---
-source: tests/src/unit.rs
+source: tests/runner/whole_file.rs
 input_file: tests/fixtures/unit/code/show-closure-paren.typ
-snapshot_kind: text
 ---
 #show raw: it => it.text.ends-with(">")
 
-#show raw: it => (
-  it.text.ends-with(">")
-)
+#show raw: it => (it.text.ends-with(">"))
 
-#show raw: it => if true {
-  set text(1.2em)
-} else {
-  it
-}
+#show raw: it => if true { set text(1.2em) } else { it }
 
 
-#show raw: it => {
-  it
-}
+#show raw: it => { it }

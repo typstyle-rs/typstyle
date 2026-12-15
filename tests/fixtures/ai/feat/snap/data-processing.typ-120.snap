@@ -1,5 +1,5 @@
 ---
-source: tests/src/unit.rs
+source: tests/runner/whole_file.rs
 input_file: tests/fixtures/ai/feat/data-processing.typ
 ---
 // DUMMY
@@ -27,11 +27,7 @@ input_file: tests/fixtures/ai/feat/data-processing.typ
   median: values => {
     let sorted = values.sorted()
     let n = sorted.len()
-    if calc.rem(n, 2) == 0 {
-      (sorted.at(int(n / 2) - 1) + sorted.at(int(n / 2))) / 2
-    } else {
-      sorted.at(int(n / 2))
-    }
+    if calc.rem(n, 2) == 0 { (sorted.at(int(n / 2) - 1) + sorted.at(int(n / 2))) / 2 } else { sorted.at(int(n / 2)) }
   },
 
   std: values => {
@@ -48,9 +44,7 @@ input_file: tests/fixtures/ai/feat/data-processing.typ
   let groups = (:)
   for item in raw-data {
     let cat = item.category
-    if cat not in groups {
-      groups.insert(cat, ())
-    }
+    if cat not in groups { groups.insert(cat, ()) }
     groups.at(cat).push(item)
   }
 
@@ -107,13 +101,11 @@ input_file: tests/fixtures/ai/feat/data-processing.typ
 
     [*ID*], [*Value*], [*Category*], [*Date*],
 
-    ..data
-      .map(item => (
-        str(item.id),
-        str(calc.round(item.value, digits: 1)),
-        item.category,
-        item.timestamp.display("[month]/[day]"),
-      ))
-      .flatten(),
+    ..data.map(item => (
+      str(item.id),
+      str(calc.round(item.value, digits: 1)),
+      item.category,
+      item.timestamp.display("[month]/[day]"),
+    )).flatten(),
   )
 }

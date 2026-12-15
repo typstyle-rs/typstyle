@@ -1,14 +1,11 @@
 ---
-source: tests/src/unit.rs
+source: tests/runner/whole_file.rs
 input_file: tests/fixtures/unit/comment/in-destruct.typ
-snapshot_kind: text
 ---
 #{
   let (/* test */ a, b) = (1, 2)
   let (a, /* test */ _) = (1, 2)
-  let (a: /* test */ h) = (
-    a: 1,
-  )
+  let (a: /* test */ h) = (a: 1)
 }
 
 
@@ -32,14 +29,12 @@ snapshot_kind: text
   b: /* 8 */ (.. /* 9 */, /* 10 */ d),
   ..c,
 ) = (a: 1, b: (c: 4, d: 5))
-#let (a /* 11 */,) = (
-  a: 1,
-  b: (c: 4, d: 5),
-)
-#let (.. /* 12 */) = (
-  a: 1,
-  b: (c: 4, d: 5),
-)
+#let (
+  a, /* 11 */
+) = (a: 1, b: (c: 4, d: 5))
+#let (
+  .., /* 12 */
+) = (a: 1, b: (c: 4, d: 5))
 
 #let (
   // b

@@ -1,12 +1,6 @@
 ---
-source: tests/src/unit.rs
+source: tests/runner/whole_file.rs
 input_file: tests/fixtures/unit/code/equation-dot-chain.typ
 ---
-#let a = (
-  $a^b$
-    .body
-    .has(
-      "t",
-    )
-)
+#let a = $a^b$.body.has("t")
 #a

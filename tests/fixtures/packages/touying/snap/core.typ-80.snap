@@ -1,5 +1,5 @@
 ---
-source: tests/src/unit.rs
+source: tests/runner/whole_file.rs
 input_file: tests/fixtures/packages/touying/core.typ
 ---
 /*
@@ -33,11 +33,7 @@ input_file: tests/fixtures/packages/touying/core.typ
 ///
 /// - `body` (content): The content of the slide.
 #let touying-set-config(config, body) = utils.label-it(
-  metadata((
-    kind: "touying-set-config",
-    config: config,
-    body: body,
-  )),
+  metadata((kind: "touying-set-config", config: config, body: body)),
   "touying-temporary-mark",
 )
 
@@ -47,10 +43,7 @@ input_file: tests/fixtures/packages/touying/core.typ
 /// Example: `#show: appendix`
 ///
 /// - `body` (content): The content of the appendix.
-#let appendix(body) = touying-set-config(
-  (appendix: true),
-  body,
-)
+#let appendix(body) = touying-set-config((appendix: true), body)
 
 
 /// Recall a slide by its label
@@ -61,21 +54,13 @@ input_file: tests/fixtures/packages/touying/core.typ
 #let touying-recall(lbl) = utils.label-it(
   metadata((
     kind: "touying-slide-recaller",
-    label: if type(lbl) == label {
-      str(lbl)
-    } else {
-      lbl
-    },
+    label: if type(lbl) == label { str(lbl) } else { lbl },
   )),
   "touying-temporary-mark",
 )
 
 #let _get-last-heading-depth(current-headings) = {
-  if current-headings != () {
-    current-headings.at(-1).depth
-  } else {
-    0
-  }
+  if current-headings != () { current-headings.at(-1).depth } else { 0 }
 }
 
 #let _get-last-heading-label(current-headings) = {
@@ -90,11 +75,7 @@ input_file: tests/fixtures/packages/touying/core.typ
   let last-heading-depth = _get-last-heading-depth(self.headings)
   let last-heading-label = _get-last-heading-label(self.headings)
   if last-heading-label in ("touying:hidden", "touying:skip") {
-    return if default == auto {
-      self.slide-fn
-    } else {
-      default
-    }
+    return if default == auto { self.slide-fn } else { default }
   }
   if last-heading-depth == 1 and self.new-section-slide-fn != none {
     self.new-section-slide-fn
@@ -109,21 +90,13 @@ input_file: tests/fixtures/packages/touying/core.typ
   ) {
     self.new-subsubsubsection-slide-fn
   } else {
-    if default == auto {
-      self.slide-fn
-    } else {
-      default
-    }
+    if default == auto { self.slide-fn } else { default }
   }
 }
 
 /// Call touying slide function
 #let _call-slide-fn(self, fn, body) = {
-  let slide-fn = if fn == auto {
-    _get-slide-fn(self)
-  } else {
-    fn
-  }
+  let slide-fn = if fn == auto { _get-slide-fn(self) } else { fn }
   let slide-wrapper = slide-fn(body)
   assert(
     utils.is-kind(slide-wrapper, "touying-slide-wrapper"),
@@ -170,18 +143,10 @@ input_file: tests/fixtures/packages/touying/core.typ
     "horizontal-line-to-pagebreak",
     default: true,
   )
-  let children = if utils.is-sequence(body) {
-    body.children
-  } else {
-    (body,)
-  }
+  let children = if utils.is-sequence(body) { body.children } else { (body,) }
   // convert all sequence to array recursively, and then flatten the array
   let sequence-to-array(it) = {
-    if utils.is-sequence(it) {
-      it.children.map(sequence-to-array)
-    } else {
-      it
-    }
+    if utils.is-sequence(it) { it.children.map(sequence-to-array) } else { it }
   }
   children = children.map(sequence-to-array).flatten()
   let call-slide-fn-and-reset(
@@ -226,9 +191,8 @@ input_file: tests/fixtures/packages/touying/core.typ
     // Handle horizontal-line
     // split content when we have a horizontal line
     if (
-      horizontal-line-to-pagebreak
-        and horizontal-line
-        and child not in ([—], [–], [-])
+      horizontal-line-to-pagebreak and horizontal-line and child
+        not in ([—], [–], [-])
     ) {
       current-slide = utils.trim(current-slide)
       (
@@ -341,21 +305,13 @@ input_file: tests/fixtures/packages/touying/core.typ
       let last-heading-depth = _get-last-heading-depth(current-headings)
       current-slide = utils.trim(current-slide)
       if (
-        _get-slide-fn(
-          self + (headings: current-headings),
-          default: none,
+        _get-slide-fn(self + (headings: current-headings), default: none)
+          != none or child.depth <= last-heading-depth or current-slide
+          != () or (child.depth == 1 and new-section-slide-fn != none) or (
+          child.depth == 2 and new-subsection-slide-fn != none
+        ) or (child.depth == 3 and new-subsubsection-slide-fn != none) or (
+          child.depth == 4 and new-subsubsubsection-slide-fn != none
         )
-          != none
-          or child.depth <= last-heading-depth
-          or current-slide != ()
-          or (
-            child.depth == 1 and new-section-slide-fn != none
-          )
-          or (child.depth == 2 and new-subsection-slide-fn != none)
-          or (
-            child.depth == 3 and new-subsubsection-slide-fn != none
-          )
-          or (child.depth == 4 and new-subsubsubsection-slide-fn != none)
       ) {
         current-slide = utils.trim(current-slide)
         if current-slide != () or current-headings != () {
@@ -380,13 +336,12 @@ input_file: tests/fixtures/packages/touying/core.typ
       new-start = true
 
       if (
-        not child.has("label")
-          or str(child.label) not in ("touying:hidden", "touying:skip")
+        not child.has("label") or str(child.label)
+          not in ("touying:hidden", "touying:skip")
       ) {
         if (
-          child.depth == 1
-            and new-section-slide-fn != none
-            and not self.receive-body-for-new-section-slide-fn
+          child.depth == 1 and new-section-slide-fn
+            != none and not self.receive-body-for-new-section-slide-fn
         ) {
           (
             cont,
@@ -403,9 +358,8 @@ input_file: tests/fixtures/packages/touying/core.typ
           )
           result.push(cont)
         } else if (
-          child.depth == 2
-            and new-subsection-slide-fn != none
-            and not self.receive-body-for-new-subsection-slide-fn
+          child.depth == 2 and new-subsection-slide-fn
+            != none and not self.receive-body-for-new-subsection-slide-fn
         ) {
           (
             cont,
@@ -422,9 +376,8 @@ input_file: tests/fixtures/packages/touying/core.typ
           )
           result.push(cont)
         } else if (
-          child.depth == 3
-            and new-subsubsection-slide-fn != none
-            and not self.receive-body-for-new-subsubsection-slide-fn
+          child.depth == 3 and new-subsubsection-slide-fn
+            != none and not self.receive-body-for-new-subsubsection-slide-fn
         ) {
           (
             cont,
@@ -441,9 +394,8 @@ input_file: tests/fixtures/packages/touying/core.typ
           )
           result.push(cont)
         } else if (
-          child.depth == 4
-            and new-subsubsubsection-slide-fn != none
-            and not self.receive-body-for-new-subsubsubsection-slide-fn
+          child.depth == 4 and new-subsubsubsection-slide-fn
+            != none and not self.receive-body-for-new-subsubsubsection-slide-fn
         ) {
           (
             cont,
@@ -498,14 +450,12 @@ input_file: tests/fixtures/packages/touying/core.typ
         result.push(cont)
       }
       // Appendix content
-      result.push(
-        split-content-into-slides(
-          self: utils.merge-dicts(self, child.value.config),
-          recaller-map: recaller-map,
-          new-start: true,
-          child.value.body,
-        ),
-      )
+      result.push(split-content-into-slides(
+        self: utils.merge-dicts(self, child.value.config),
+        recaller-map: recaller-map,
+        new-start: true,
+        child.value.body,
+      ))
     } else if is-first-slide and utils.is-styled(child) {
       current-slide = utils.trim(current-slide)
       if current-slide != () or current-headings != () {
@@ -524,18 +474,13 @@ input_file: tests/fixtures/packages/touying/core.typ
         )
         result.push(cont)
       }
-      result.push(
-        utils.reconstruct-styled(
-          child,
-          split-content-into-slides(
-            self: self,
-            recaller-map: recaller-map,
-            new-start: true,
-            is-first-slide: is-first-slide,
-            child.child,
-          ),
-        ),
-      )
+      result.push(utils.reconstruct-styled(child, split-content-into-slides(
+        self: self,
+        recaller-map: recaller-map,
+        new-start: true,
+        is-first-slide: is-first-slide,
+        child.child,
+      )))
     } else {
       let child = if utils.is-styled(child) {
         // Split the content into slides recursively for styled content
@@ -545,9 +490,7 @@ input_file: tests/fixtures/packages/touying/core.typ
           new-start: false,
           child.child,
         )
-        if start-part != none {
-          utils.reconstruct-styled(child, start-part)
-        }
+        if start-part != none { utils.reconstruct-styled(child, start-part) }
         _delayed-wrapper(utils.reconstruct-styled(child, cont))
       } else {
         child
@@ -635,10 +578,7 @@ input_file: tests/fixtures/packages/touying/core.typ
 ///
 /// - `fn` (self => { .. }): The function that will be called with an argument `self`.
 #let touying-slide-wrapper(fn) = utils.label-it(
-  metadata((
-    kind: "touying-slide-wrapper",
-    fn: fn,
-  )),
+  metadata((kind: "touying-slide-wrapper", fn: fn)),
   "touying-temporary-mark",
 )
 
@@ -648,9 +588,9 @@ input_file: tests/fixtures/packages/touying/core.typ
 
 
 /// Display content after the `#meanwhile` mark meanwhile.
-#let meanwhile = [#metadata((
-  kind: "touying-meanwhile",
-))<touying-temporary-mark>]
+#let meanwhile = [#metadata(
+  (kind: "touying-meanwhile"),
+)<touying-temporary-mark>]
 
 
 /// Uncover content in some subslides. Reserved space when hidden (like `#hide()`).
@@ -729,9 +669,9 @@ input_file: tests/fixtures/packages/touying/core.typ
 ) = {
   touying-fn-wrapper(
     utils.alternatives-match,
-    last-subslide: calc.max(..subslides-contents
-      .pairs()
-      .map(kv => utils.last-required-subslide(kv.at(0)))),
+    last-subslide: calc.max(..subslides-contents.pairs().map(
+      kv => utils.last-required-subslide(kv.at(0)),
+    )),
     subslides-contents,
     position: position,
     stretch: true,
@@ -767,9 +707,7 @@ input_file: tests/fixtures/packages/touying/core.typ
       ),
     )
   } else {
-    (
-      last-subslide: start + args.pos().len() - 1,
-    )
+    (last-subslide: start + args.pos().len() - 1)
   }
   touying-fn-wrapper(
     utils.alternatives,
@@ -1029,22 +967,18 @@ input_file: tests/fixtures/packages/touying/core.typ
   // get eqt body
   let it = eqt.body
   // if it is a function, then call it with self
-  if type(it) == function {
-    it = it(self)
-  }
+  if type(it) == function { it = it(self) }
   assert(type(it) == str, message: "Unsupported type: " + str(type(it)))
   // parse the content
   let result = ()
   let cover-arr = ()
-  let children = it
-    .split(regex("(#meanwhile;?)|(meanwhile)"))
-    .intersperse("touying-meanwhile")
-    .map(s => s.split(regex("(#pause;?)|(pause)")).intersperse("touying-pause"))
-    .flatten()
-    .map(s => s.split(regex("(\\\\\\s)|(\\\\\\n)")).intersperse("\\\n"))
-    .flatten()
-    .map(s => s.split(regex("&")).intersperse("&"))
-    .flatten()
+  let children = it.split(regex("(#meanwhile;?)|(meanwhile)")).intersperse(
+    "touying-meanwhile",
+  ).map(
+    s => s.split(regex("(#pause;?)|(pause)")).intersperse("touying-pause"),
+  ).flatten().map(
+    s => s.split(regex("(\\\\\\s)|(\\\\\\n)")).intersperse("\\\n"),
+  ).flatten().map(s => s.split(regex("&")).intersperse("&")).flatten()
   for child in children {
     if child == "touying-pause" {
       repetitions += 1
@@ -1083,22 +1017,17 @@ input_file: tests/fixtures/packages/touying/core.typ
     supplement: eqt.supplement,
     eval(
       "$" + result.sum(default: "") + "$",
-      scope: eqt.scope
-        + (
-          cover: (..args) => {
-            let cover = eqt.scope.at("cover", default: cover)
-            if args.pos().len() != 0 {
-              cover(args.pos().first())
-            }
-          },
-        ),
+      scope: eqt.scope + (
+        cover: (..args) => {
+          let cover = eqt.scope.at("cover", default: cover)
+          if args.pos().len() != 0 { cover(args.pos().first()) }
+        },
+      ),
     ),
   )
   if (
     eqt-metadata.has("label") and eqt-metadata.label != <touying-temporary-mark>
-  ) {
-    equation = utils.label-it(equation, eqt-metadata.label)
-  }
+  ) { equation = utils.label-it(equation, eqt-metadata.label) }
   result-arr.push(equation)
   max-repetitions = calc.max(max-repetitions, repetitions)
   return (result-arr, max-repetitions)
@@ -1120,22 +1049,18 @@ input_file: tests/fixtures/packages/touying/core.typ
   // get eqt body
   let it = eqt.body
   // if it is a function, then call it with self
-  if type(it) == function {
-    it = it(self)
-  }
+  if type(it) == function { it = it(self) }
   assert(type(it) == str, message: "Unsupported type: " + str(type(it)))
   // parse the content
   let result = ()
   let cover-arr = ()
-  let children = it
-    .split(regex("\\\\meanwhile"))
-    .intersperse("touying-meanwhile")
-    .map(s => s.split(regex("\\\\pause")).intersperse("touying-pause"))
-    .flatten()
-    .map(s => s.split(regex("(\\\\\\\\\s)|(\\\\\\\\\n)")).intersperse("\\\\\n"))
-    .flatten()
-    .map(s => s.split(regex("&")).intersperse("&"))
-    .flatten()
+  let children = it.split(regex("\\\\meanwhile")).intersperse(
+    "touying-meanwhile",
+  ).map(
+    s => s.split(regex("\\\\pause")).intersperse("touying-pause"),
+  ).flatten().map(
+    s => s.split(regex("(\\\\\\\\\s)|(\\\\\\\\\n)")).intersperse("\\\\\n"),
+  ).flatten().map(s => s.split(regex("&")).intersperse("&")).flatten()
   for child in children {
     if child == "touying-pause" {
       repetitions += 1
@@ -1176,9 +1101,7 @@ input_file: tests/fixtures/packages/touying/core.typ
   )
   if (
     eqt-metadata.has("label") and eqt-metadata.label != <touying-temporary-mark>
-  ) {
-    equation = utils.label-it(equation, eqt-metadata.label)
-  }
+  ) { equation = utils.label-it(equation, eqt-metadata.label) }
   result-arr.push(equation)
   max-repetitions = calc.max(max-repetitions, repetitions)
   return (result-arr, max-repetitions)
@@ -1197,9 +1120,8 @@ input_file: tests/fixtures/packages/touying/core.typ
   let cover-arr = ()
   for child in reducer.args.flatten() {
     if (
-      type(child) == content
-        and child.func() == metadata
-        and type(child.value) == dictionary
+      type(child) == content and child.func() == metadata and type(child.value)
+        == dictionary
     ) {
       let kind = child.value.at("kind", default: none)
       if kind == "touying-pause" {
@@ -1231,19 +1153,10 @@ input_file: tests/fixtures/packages/touying/core.typ
   // clear the cover-arr when end
   if cover-arr.len() != 0 {
     let r = cover(cover-arr)
-    if type(r) == array {
-      result += r
-    } else {
-      result.push(r)
-    }
+    if type(r) == array { result += r } else { result.push(r) }
     cover-arr = ()
   }
-  result-arr.push(
-    (reducer.reduce)(
-      ..reducer.kwargs,
-      result,
-    ),
-  )
+  result-arr.push((reducer.reduce)(..reducer.kwargs, result))
   max-repetitions = calc.max(max-repetitions, repetitions)
   return (result-arr, max-repetitions)
 }
@@ -1259,11 +1172,9 @@ input_file: tests/fixtures/packages/touying/core.typ
 ) = {
   let labeled(func) = {
     return not (
-      "repeat" in self
-        and "subslide" in self
-        and "label-only-on-last-subslide" in self
-        and func in self.label-only-on-last-subslide
-        and self.subslide != self.repeat
+      "repeat" in self and "subslide" in self and "label-only-on-last-subslide"
+        in self and func in self.label-only-on-last-subslide and self.subslide
+        != self.repeat
     )
   }
   let bodies = bodies.pos()
@@ -1279,9 +1190,8 @@ input_file: tests/fixtures/packages/touying/core.typ
     // a hack for code like #table([A], pause, [B])
     if type(it) == content and it.func() in (table.cell, grid.cell) {
       if (
-        type(it.body) == content
-          and it.body.func() == metadata
-          and type(it.body.value) == dictionary
+        type(it.body) == content and it.body.func()
+          == metadata and type(it.body.value) == dictionary
       ) {
         let kind = it.body.value.at("kind", default: none)
         if kind == "touying-pause" {
@@ -1303,16 +1213,11 @@ input_file: tests/fixtures/packages/touying/core.typ
     // parse the content
     let result = ()
     let cover-arr = ()
-    let children = if utils.is-sequence(it) {
-      it.children
-    } else {
-      (it,)
-    }
+    let children = if utils.is-sequence(it) { it.children } else { (it,) }
     for child in children {
       if (
-        type(child) == content
-          and child.func() == metadata
-          and type(child.value) == dictionary
+        type(child) == content and child.func()
+          == metadata and type(child.value) == dictionary
       ) {
         let kind = child.value.at("kind", default: none)
         if kind == "touying-pause" {
@@ -1387,17 +1292,13 @@ input_file: tests/fixtures/packages/touying/core.typ
             }
           }
           if repetitions <= index or not need-cover {
-            result.push((child.value.fn)(
-              self: self,
-              ..child.value.args,
-              ..extra-args,
-            ))
+            result.push(
+              (child.value.fn)(self: self, ..child.value.args, ..extra-args),
+            )
           } else {
-            cover-arr.push((child.value.fn)(
-              self: self,
-              ..child.value.args,
-              ..extra-args,
-            ))
+            cover-arr.push(
+              (child.value.fn)(self: self, ..child.value.args, ..extra-args),
+            )
           }
           repetitions = nextrepetitions
         } else if kind == "touying-delayed-wrapper" {
@@ -1465,8 +1366,8 @@ input_file: tests/fixtures/packages/touying/core.typ
         repetitions = nextrepetitions
         last-subslide = calc.max(last-subslide, next-last-subslide)
       } else if (
-        type(child) == content
-          and child.func() in (list.item, enum.item, align, link)
+        type(child) == content and child.func()
+          in (list.item, enum.item, align, link)
       ) {
         // handle the list item
         let (
@@ -1482,17 +1383,13 @@ input_file: tests/fixtures/packages/touying/core.typ
         )
         let cont = conts.first()
         if repetitions <= index or not need-cover {
-          result.push(utils.reconstruct(
-            child,
-            labeled: labeled(child.func()),
-            cont,
-          ))
+          result.push(
+            utils.reconstruct(child, labeled: labeled(child.func()), cont),
+          )
         } else {
-          cover-arr.push(utils.reconstruct(
-            child,
-            labeled: labeled(child.func()),
-            cont,
-          ))
+          cover-arr.push(
+            utils.reconstruct(child, labeled: labeled(child.func()), cont),
+          )
         }
         repetitions = nextrepetitions
         last-subslide = calc.max(last-subslide, next-last-subslide)
@@ -1527,36 +1424,34 @@ input_file: tests/fixtures/packages/touying/core.typ
         repetitions = nextrepetitions
         last-subslide = calc.max(last-subslide, next-last-subslide)
       } else if (
-        type(child) == content
-          and child.func()
-            in (
-              pad,
-              figure,
-              quote,
-              strong,
-              emph,
-              footnote,
-              highlight,
-              overline,
-              underline,
-              strike,
-              smallcaps,
-              sub,
-              super,
-              box,
-              block,
-              hide,
-              move,
-              scale,
-              circle,
-              ellipse,
-              rect,
-              square,
-              table.cell,
-              grid.cell,
-              math.equation,
-              heading,
-            )
+        type(child) == content and child.func() in (
+          pad,
+          figure,
+          quote,
+          strong,
+          emph,
+          footnote,
+          highlight,
+          overline,
+          underline,
+          strike,
+          smallcaps,
+          sub,
+          super,
+          box,
+          block,
+          hide,
+          move,
+          scale,
+          circle,
+          ellipse,
+          rect,
+          square,
+          table.cell,
+          grid.cell,
+          math.equation,
+          heading,
+        )
       ) {
         let (
           conts,
@@ -1623,14 +1518,8 @@ input_file: tests/fixtures/packages/touying/core.typ
           child.body,
         )
         let cont = conts.first()
-        let args = if child.has("gutter") {
-          (gutter: child.gutter)
-        }
-        let count = if child.has("count") {
-          child.count
-        } else {
-          2
-        }
+        let args = if child.has("gutter") { (gutter: child.gutter) }
+        let count = if child.has("count") { child.count } else { 2 }
         if repetitions <= index or not need-cover {
           result.push(columns(count, ..args, cont))
         } else {
@@ -1684,11 +1573,7 @@ input_file: tests/fixtures/packages/touying/core.typ
         let fields = child.fields()
         let _ = fields.remove("angle", default: none)
         let _ = fields.remove("body", default: none)
-        let angle = if child.has("angle") {
-          child.angle
-        } else {
-          0deg
-        }
+        let angle = if child.has("angle") { child.angle } else { 0deg }
         if repetitions <= index or not need-cover {
           result.push(rotate(angle, ..fields, cont))
         } else {
@@ -1719,12 +1604,9 @@ input_file: tests/fixtures/packages/touying/core.typ
 #let _get-negative-pad(self) = {
   let margin = self.page.margin
   if (
-    type(margin) != dictionary
-      and type(margin) != length
-      and type(margin) != relative
-  ) {
-    return it => it
-  }
+    type(margin) != dictionary and type(margin) != length and type(margin)
+      != relative
+  ) { return it => it }
   let cell = block.with(
     width: 100%,
     height: 100%,
@@ -1736,26 +1618,18 @@ input_file: tests/fixtures/packages/touying/core.typ
     return it => pad(x: -margin, cell(it))
   }
   let pad-args = (:)
-  if "x" in margin {
-    pad-args.x = -margin.x
-  }
-  if "left" in margin {
-    pad-args.left = -margin.left
-  }
-  if "right" in margin {
-    pad-args.right = -margin.right
-  }
-  if "rest" in margin {
-    pad-args.x = -margin.rest
-  }
+  if "x" in margin { pad-args.x = -margin.x }
+  if "left" in margin { pad-args.left = -margin.left }
+  if "right" in margin { pad-args.right = -margin.right }
+  if "rest" in margin { pad-args.x = -margin.rest }
   it => pad(..pad-args, cell(it))
 }
 
 // get bottom pad for footer
 #let _get-bottom-pad(self) = {
   assert(
-    self.page.paper == "presentation-16-9"
-      or self.page.paper == "presentation-4-3",
+    self.page.paper == "presentation-16-9" or self.page.paper
+      == "presentation-4-3",
     message: "The paper of page should be presentation-16-9 or presentation-4-3",
   )
   let cell = block.with(
@@ -1778,8 +1652,8 @@ input_file: tests/fixtures/packages/touying/core.typ
   if self.show-notes-on-second-screen in (bottom, right) {
     let margin = self.page.margin
     assert(
-      self.page.paper == "presentation-16-9"
-        or self.page.paper == "presentation-4-3",
+      self.page.paper == "presentation-16-9" or self.page.paper
+        == "presentation-4-3",
       message: "The paper of page should be presentation-16-9 or presentation-4-3",
     )
     let page-width = if self.page.paper == "presentation-16-9" {
@@ -1793,12 +1667,9 @@ input_file: tests/fixtures/packages/touying/core.typ
       595.28pt
     }
     if (
-      type(margin) != dictionary
-        and type(margin) != length
-        and type(margin) != relative
-    ) {
-      return (:)
-    }
+      type(margin) != dictionary and type(margin) != length and type(margin)
+        != relative
+    ) { return (:) }
     if type(margin) == length or type(margin) == relative {
       margin = (x: margin, y: margin)
     }
@@ -1824,14 +1695,12 @@ input_file: tests/fixtures/packages/touying/core.typ
 }
 
 #let _get-header-footer(self) = {
-  let header = utils.call-or-display(self, self.page.at(
-    "header",
-    default: none,
-  ))
-  let footer = utils.call-or-display(self, self.page.at(
-    "footer",
-    default: none,
-  ))
+  let header = utils.call-or-display(self, self
+    .page
+    .at("header", default: none))
+  let footer = utils.call-or-display(self, self
+    .page
+    .at("footer", default: none))
   // negative padding
   if self.at("zero-margin-header", default: true) {
     let negative-pad = _get-negative-pad(self)
@@ -1848,8 +1717,8 @@ input_file: tests/fixtures/packages/touying/core.typ
   // speaker note
   if self.show-notes-on-second-screen in (bottom, right) {
     assert(
-      self.page.paper == "presentation-16-9"
-        or self.page.paper == "presentation-4-3",
+      self.page.paper == "presentation-16-9" or self.page.paper
+        == "presentation-4-3",
       message: "The paper of page should be presentation-16-9 or presentation-4-3",
     )
     let page-width = if self.page.paper == "presentation-16-9" {
@@ -1862,11 +1731,9 @@ input_file: tests/fixtures/packages/touying/core.typ
     } else {
       595.28pt
     }
-    let show-notes = (self.methods.show-notes)(
-      self: self,
-      width: page-width,
-      height: page-height,
-    )
+    let show-notes = (
+      self.methods.show-notes
+    )(self: self, width: page-width, height: page-height)
     let margin-left = if type(self.page.margin) != dictionary {
       self.page.margin
     } else if "left" in self.page.margin {
@@ -1877,17 +1744,9 @@ input_file: tests/fixtures/packages/touying/core.typ
       0pt
     }
     if self.show-notes-on-second-screen == bottom {
-      footer += place(
-        left + bottom,
-        dx: -margin-left,
-        show-notes,
-      )
+      footer += place(left + bottom, dx: -margin-left, show-notes)
     } else if self.show-notes-on-second-screen == right {
-      footer += place(
-        left + bottom,
-        dx: page-width - margin-left,
-        show-notes,
-      )
+      footer += place(left + bottom, dx: page-width - margin-left, show-notes)
     }
   }
   (header, footer)
@@ -1939,18 +1798,15 @@ input_file: tests/fixtures/packages/touying/core.typ
   composer: auto,
   ..bodies,
 ) = {
-  if config != (:) {
-    self = utils.merge-dicts(self, config)
-  }
+  if config != (:) { self = utils.merge-dicts(self, config) }
   assert(
     bodies.named().len() == 0,
     message: "unexpected named arguments:" + repr(bodies.named().keys()),
   )
   let setting-with-auto-offset-for-heading(body) = {
-    set heading(offset: self.at("slide-level", default: 0)) if self.at(
-      "auto-offset-for-heading",
-      default: true,
-    )
+    set heading(
+      offset: self.at("slide-level", default: 0),
+    ) if self.at("auto-offset-for-heading", default: true)
     setting(body)
   }
   let composer-with-side-by-side(..args) = {
@@ -1971,60 +1827,51 @@ input_file: tests/fixtures/packages/touying/core.typ
     [#metadata((kind: "touying-new-slide")) <touying-metadata>]
     // add headings for the first subslide
     if self.at("headings", default: ()) != () {
-      place(
-        hide({
-          set heading(offset: 0)
-          let headings = self
-            .at("headings", default: ())
-            .map(it => if it.has("label") {
-              if (
-                str(it.label)
-                  in (
-                    "touying:hidden",
-                    "touying:unnumbered",
-                    "touying:unoutlined",
-                    "touying:unbookmarked",
-                  )
-              ) {
-                let fields = it.fields()
-                let _ = fields.remove("label", default: none)
-                let _ = fields.remove("body", default: none)
-                if str(it.label) == "touying:hidden" {
-                  fields.numbering = none
-                  fields.outlined = false
-                  fields.bookmarked = false
-                }
-                if str(it.label) == "touying:unnumbered" {
-                  fields.numbering = none
-                }
-                if str(it.label) == "touying:unoutlined" {
-                  fields.outlined = false
-                }
-                if str(it.label) == "touying:unbookmarked" {
-                  fields.bookmarked = false
-                }
-                utils.label-it(heading(..fields, it.body), it.label)
-              } else {
-                it
-              }
-            } else {
-              it
-            })
-          headings.sum(default: none)
-        }),
-      )
+      place(hide({
+        set heading(offset: 0)
+        let headings = self.at("headings", default: ()).map(it => if it.has(
+          "label",
+        ) {
+          if (
+            str(it.label) in (
+              "touying:hidden",
+              "touying:unnumbered",
+              "touying:unoutlined",
+              "touying:unbookmarked",
+            )
+          ) {
+            let fields = it.fields()
+            let _ = fields.remove("label", default: none)
+            let _ = fields.remove("body", default: none)
+            if str(it.label) == "touying:hidden" {
+              fields.numbering = none
+              fields.outlined = false
+              fields.bookmarked = false
+            }
+            if str(it.label) == "touying:unnumbered" { fields.numbering = none }
+            if str(it.label) == "touying:unoutlined" { fields.outlined = false }
+            if str(it.label) == "touying:unbookmarked" {
+              fields.bookmarked = false
+            }
+            utils.label-it(heading(..fields, it.body), it.label)
+          } else {
+            it
+          }
+        } else {
+          it
+        })
+        headings.sum(default: none)
+      }))
     }
     utils.call-or-display(self, self.at("slide-preamble", default: none))
-    utils.call-or-display(self, self.at(
-      "default-slide-preamble",
-      default: none,
-    ))
+    utils.call-or-display(
+      self,
+      self.at("default-slide-preamble", default: none),
+    )
   }
   // preamble for the subslides
   let subslide-preamble(self) = {
-    if self.handout or self.subslide == 1 {
-      slide-preamble(self)
-    }
+    if self.handout or self.subslide == 1 { slide-preamble(self) }
     [#metadata((kind: "touying-new-subslide")) <touying-metadata>]
     if (
       self.at("enable-frozen-states-and-counters", default: true)
@@ -2038,9 +1885,9 @@ input_file: tests/fixtures/packages/touying/core.typ
           utils.saved-default-frozen-states.update(
             self.default-frozen-states.map(s => s.get()),
           )
-          utils.saved-frozen-counters.update(self.frozen-counters.map(
-            s => s.get(),
-          ))
+          utils.saved-frozen-counters.update(
+            self.frozen-counters.map(s => s.get()),
+          )
           utils.saved-default-frozen-counters.update(
             self.default-frozen-counters.map(s => s.get()),
           )
@@ -2048,34 +1895,26 @@ input_file: tests/fixtures/packages/touying/core.typ
       } else {
         // restore the states and counters
         context {
-          self
-            .frozen-states
-            .zip(utils.saved-frozen-states.get())
-            .map(pair => pair.at(0).update(pair.at(1)))
-            .sum(default: none)
-          self
-            .default-frozen-states
-            .zip(utils.saved-default-frozen-states.get())
-            .map(pair => pair.at(0).update(pair.at(1)))
-            .sum(default: none)
-          self
-            .frozen-counters
-            .zip(utils.saved-frozen-counters.get())
-            .map(pair => pair.at(0).update(pair.at(1)))
-            .sum(default: none)
-          self
-            .default-frozen-counters
-            .zip(utils.saved-default-frozen-counters.get())
-            .map(pair => pair.at(0).update(pair.at(1)))
-            .sum(default: none)
+          self.frozen-states.zip(utils.saved-frozen-states.get()).map(
+            pair => pair.at(0).update(pair.at(1)),
+          ).sum(default: none)
+          self.default-frozen-states.zip(
+            utils.saved-default-frozen-states.get(),
+          ).map(pair => pair.at(0).update(pair.at(1))).sum(default: none)
+          self.frozen-counters.zip(utils.saved-frozen-counters.get()).map(
+            pair => pair.at(0).update(pair.at(1)),
+          ).sum(default: none)
+          self.default-frozen-counters.zip(
+            utils.saved-default-frozen-counters.get(),
+          ).map(pair => pair.at(0).update(pair.at(1))).sum(default: none)
         }
       }
     }
     utils.call-or-display(self, self.at("subslide-preamble", default: none))
-    utils.call-or-display(self, self.at(
-      "default-subslide-preamble",
-      default: none,
-    ))
+    utils.call-or-display(
+      self,
+      self.at("default-subslide-preamble", default: none),
+    )
   }
   // update states for every page
   let page-preamble(self) = {
@@ -2136,9 +1975,7 @@ input_file: tests/fixtures/packages/touying/core.typ
     for i in range(1, repeat + 1) {
       self.subslide = i
       let (header, footer) = _get-header-footer(self)
-      let delayed-args = if i == repeat {
-        (show-delayed-wrapper: true)
-      }
+      let delayed-args = if i == repeat { (show-delayed-wrapper: true) }
       let (conts, _, _) = _parse-content-into-results-and-repetitions(
         self: self,
         index: i,

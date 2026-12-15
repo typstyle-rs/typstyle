@@ -1,5 +1,5 @@
 ---
-source: tests/src/unit.rs
+source: tests/runner/whole_file.rs
 input_file: tests/fixtures/unit/code/block-short.typ
 ---
 #let o = {}
@@ -10,35 +10,20 @@ input_file: tests/fixtures/unit/code/block-short.typ
 
 #let o = {}
 
-#let o = {
-  true
-}
+#let o = { true }
 
 #let b = {
   "114"
   "514"
 }
 
-#let c = {
-  let x = 3
-}
+#let c = { let x = 3 }
 
-#let d = {
-  let y = true
-}
+#let d = { let y = true }
 
 #let d = {
   let y = true
   false
 }
 
-#let e = {
-  let (
-    x,
-    y,
-  ) = (
-    foo.bar
-  )(
-    baz(),
-  )
-}
+#let e = { let (x, y) = (foo.bar)(baz()) }

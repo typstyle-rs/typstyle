@@ -1,15 +1,8 @@
 ---
-source: tests/src/unit.rs
+source: tests/runner/whole_file.rs
 input_file: tests/fixtures/unit/code/array.typ
-snapshot_kind: text
 ---
 #{
-  (
-    1,
-  )
-  (
-    1,
-    2,
-    3,
-  )
+  (1,)
+  (1, 2, 3)
 }

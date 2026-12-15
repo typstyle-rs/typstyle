@@ -15,9 +15,8 @@ input_file: tests/fixtures/ai/feat/table-showcase.typ
 #table(
   columns: (auto, 1fr, auto, auto),
   stroke: 0.5pt,
-  fill: (col, row) => if row == 0 {
-    rgb("#e8f4fd")
-  },
+  fill: (col, row) => if row
+    == 0 { rgb("#e8f4fd") },
 
   [*Product*],
   [*Description*],
@@ -364,24 +363,22 @@ input_file: tests/fixtures/ai/feat/table-showcase.typ
     [*Trend*],
     [*Status*],
 
-    ..metrics
-      .map(m => (
-        m.department,
-        str(m.performance) + "%",
-        str(m.projects),
-        str(m.satisfaction) + "%",
-        m.trend,
-        if m.performance >= 95 {
-          "Excellent"
-        } else if m.performance >= 90 {
-          "Good"
-        } else if m.performance >= 85 {
-          "Average"
-        } else {
-          "Needs Improvement"
-        },
-      ))
-      .flatten(),
+    ..metrics.map(m => (
+      m.department,
+      str(m.performance) + "%",
+      str(m.projects),
+      str(m.satisfaction) + "%",
+      m.trend,
+      if m.performance >= 95 {
+        "Excellent"
+      } else if m.performance >= 90 {
+        "Good"
+      } else if m.performance >= 85 {
+        "Average"
+      } else {
+        "Needs Improvement"
+      },
+    )).flatten(),
   ),
   caption: [Department Performance Metrics with Automated Formatting],
   placement: auto,
@@ -396,8 +393,7 @@ input_file: tests/fixtures/ai/feat/table-showcase.typ
   fill: (col, row) => if calc.rem(
     col + row,
     2,
-  )
-    == 0 { rgb("#f8f8f8") },
+  ) == 0 { rgb("#f8f8f8") },
 
   [
     *Quadratic Formula*

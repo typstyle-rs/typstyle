@@ -1,5 +1,5 @@
 ---
-source: tests/src/unit.rs
+source: tests/runner/whole_file.rs
 input_file: tests/fixtures/ai/basic/cookbook.typ
 ---
 #set page(margin: 1.5cm)
@@ -50,12 +50,7 @@ _Serves 6-8 • Prep time: 15 minutes_
 
 + Add fresh mozzarella if desired and serve immediately.
 
-#rect(
-  width: 100%,
-  fill: rgb("#f0f8ff"),
-  inset: 10pt,
-  radius: 5pt,
-)[
+#rect(width: 100%, fill: rgb("#f0f8ff"), inset: 10pt, radius: 5pt)[
   *Chef's Tip:* For best results, use ripe, in-season tomatoes and let the mixture sit for 10 minutes before serving to allow flavors to meld.
 ]
 

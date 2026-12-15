@@ -1,5 +1,5 @@
 ---
-source: tests/src/unit.rs
+source: tests/runner/whole_file.rs
 input_file: tests/fixtures/unit/markup/reflow/sentence-latin.typ
 ---
 /// typstyle: wrap_text=sentence skip_consistency
@@ -21,21 +21,13 @@ This is $x + y$.
 The value is #value.
 The next sentence follows a hashed expression.
 
-The computed #(
-  1
-    + 2
-) result is stable.
+The computed #(1 + 2) result is stable.
 Another sentence follows the expression.
 
-This deliberately long sentence keeps many plain Latin words together with #value and #(
-  1
-    + 2
-) so the zero, forty, eighty, and one hundred twenty character snapshots all exercise sentence-per-line behavior without mistaking width wrapping for sentence boundaries.
+This deliberately long sentence keeps many plain Latin words together with #value and #(1 + 2) so the zero, forty, eighty, and one hundred twenty character snapshots all exercise sentence-per-line behavior without mistaking width wrapping for sentence boundaries.
 Short sentence after it.
 
-#let note(
-  body,
-) = [#body]
+#let note(body) = [#body]
 #note[This content block has one sentence.
   It has another sentence with #value inside it.
   Final content sentence.]
@@ -46,21 +38,12 @@ Short sentence after it.
 
   #[
     Nested content has one sentence.
-    It keeps #(
-      1
-        + 2
-    ) in prose.
+    It keeps #(1 + 2) in prose.
     Final nested sentence.
   ]
 ]
 
-#text(
-  fill: rgb(
-    10%,
-    20%,
-    30%,
-  ),
-)[
+#text(fill: rgb(10%, 20%, 30%))[
   Styled content has a first sentence.
   It includes *strong text* and `raw code`.
   It ends cleanly.
@@ -81,9 +64,7 @@ Short sentence after it.
   It has another sentence with #value.
 - Another item keeps its own line.
   Still sentence-split inside the item.
-- Item with #text(
-    weight: "bold",
-  )[styled content sentence.
+- Item with #text(weight: "bold")[styled content sentence.
     Another styled sentence.] and trailing text.
   Final item sentence.
 

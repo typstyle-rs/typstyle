@@ -1,49 +1,31 @@
 ---
-source: tests/src/unit.rs
+source: tests/runner/whole_file.rs
 input_file: tests/fixtures/unit/math/aligned/empty.typ
 ---
 1
 $&$
 2
-$
-  &
-$
+$ & $
 3
-$
-  &&
-$
+$ && $
 4
-$
-  & &
-$
+$ & & $
 5
-$
-  && &
-$
+$ && & $
 
 6
 $& \ $
-$
-  & \
-$
+$ & \ $
 7
 $&\ &$
-$
-  &\ &
-$
+$ &\ & $
 8
 $&\ &\ $
-$
-  &\ &\
-$
+$ &\ &\ $
 9
-$
-  \ &\ \
-$
+$ \ &\ \ $
 10
-$
-  &&\ &\ \
-$
+$ &&\ &\ \ $
 
 11
 $
@@ -69,13 +51,4 @@ $
   Im
 $
 
-#repr(
-  math.equation(
-    $
-      1 & 2 \
-    $.body
-      + $
-        & 4 \
-      $.body,
-  ),
-)
+#repr(math.equation($ 1 & 2 \ $.body + $ & 4 \ $.body))

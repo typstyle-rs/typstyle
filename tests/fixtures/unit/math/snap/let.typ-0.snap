@@ -1,10 +1,8 @@
 ---
-source: tests/src/unit.rs
+source: tests/runner/whole_file.rs
 input_file: tests/fixtures/unit/math/let.typ
 ---
-#let xmat(
-  ..arg,
-) = [..#arg]
+#let xmat(..arg) = [..#arg]
 $
   #let g = i => $g^#i$
   xmat(2, 2, #g)

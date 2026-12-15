@@ -1,44 +1,18 @@
 ---
-source: tests/src/unit.rs
+source: tests/runner/whole_file.rs
 input_file: tests/fixtures/unit/code/args/last-arg.typ
 ---
-#let fun = (
-  ..args,
-) => {
-  args
-}
-#let (
-  aaaaaaaa,
-  bbbbbbbbbb,
-) = (
-  1,
-  2,
-)
+#let fun = (..args) => args
+#let (aaaaaaaa, bbbbbbbbbb) = (1, 2)
 
-#fun(
-  aaaaaaaa,
-  bbbbbbbbbb,
-  () => {},
-)
+#fun(aaaaaaaa, bbbbbbbbbb, () => {})
 
-#fun(
-  aaaaaaaa,
-  bbbbbbbbbb,
-  () => {},
-)
+#fun(aaaaaaaa, bbbbbbbbbb, () => {})
 
-#fun(
-  aaaaaaaa,
-  bbbbbbbbbb,
-  () => {
-    // something
-  },
-)
+#fun(aaaaaaaa, bbbbbbbbbb, () => {
+  // something
+})
 
-#fun(
-  aaaaaaaa,
-  bbbbbbbbbb,
-  {
-    // something
-  },
-)
+#fun(aaaaaaaa, bbbbbbbbbb, {
+  // something
+})

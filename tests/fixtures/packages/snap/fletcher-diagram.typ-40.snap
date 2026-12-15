@@ -101,10 +101,9 @@ input_file: tests/fixtures/packages/fletcher-diagram.typ
           axis,
         ) = calc.ceil(coord)
         rect.size.at(axis) = (
-          size
-            * (
-              coord - calc.floor(coord)
-            )
+          size * (
+            coord - calc.floor(coord)
+          )
         )
         new-rects.push(rect)
       }
@@ -180,14 +179,12 @@ input_file: tests/fixtures/packages/fletcher-diagram.typ
       } else {
         rect.size.at(1 - axis)
       }
-      cell-sizes
-        .at(axis)
-        .at(
+      cell-sizes.at(axis).at(
+        indices.at(axis),
+      ) = calc.max(
+        cell-sizes.at(axis).at(
           indices.at(axis),
-        ) = calc.max(
-        cell-sizes
-          .at(axis)
-          .at(indices.at(axis)),
+        ),
         rect.size.at(axis),
       )
     }
@@ -217,15 +214,13 @@ input_file: tests/fixtures/packages/fletcher-diagram.typ
   let centers = array
     .zip(grid.cell-sizes, grid.spacing)
     .map(((sizes, spacing)) => {
-      array
-        .zip(
-          cumsum(sizes),
-          sizes,
-          range(sizes.len()),
-        )
-        .map(((end, size, i)) => (
-          end - size / 2 + spacing * i
-        ))
+      array.zip(
+        cumsum(sizes),
+        sizes,
+        range(sizes.len()),
+      ).map(((end, size, i)) => (
+        end - size / 2 + spacing * i
+      ))
     })
 
   let bounding-size = array
@@ -263,14 +258,13 @@ input_file: tests/fixtures/packages/fletcher-diagram.typ
   )
 
   // enforce minimum cell size
-  grid.cell-sizes = grid
-    .cell-sizes
-    .zip(options.cell-size)
-    .map((
-      (sizes, min-size),
-    ) => sizes.map(
+  grid.cell-sizes = grid.cell-sizes.zip(
+    options.cell-size,
+  ).map(
+    ((sizes, min-size)) => sizes.map(
       calc.max.with(min-size),
-    ))
+    ),
+  )
 
   grid += compute-cell-centers(grid)
 
@@ -342,10 +336,7 @@ input_file: tests/fixtures/packages/fletcher-diagram.typ
     }
   }
 
-  (
-    nodes: nodes,
-    edges: edges,
-  )
+  (nodes: nodes, edges: edges)
 }
 
 
@@ -394,10 +385,7 @@ input_file: tests/fixtures/packages/fletcher-diagram.typ
     }
   }
 
-  (
-    nodes: nodes,
-    edges: edges,
-  )
+  (nodes: nodes, edges: edges)
 }
 
 
@@ -629,12 +617,12 @@ input_file: tests/fixtures/packages/fletcher-diagram.typ
       len,
       options.em-size,
     )
-    options.spacing = options.spacing.map(
-      to-pt,
-    )
-    options.cell-size = options.cell-size.map(
-      to-pt,
-    )
+    options.spacing = options
+      .spacing
+      .map(to-pt)
+    options.cell-size = options
+      .cell-size
+      .map(to-pt)
 
     let nodes = nodes.map(node => {
       node = resolve-node-options(
@@ -678,17 +666,14 @@ input_file: tests/fixtures/packages/fletcher-diagram.typ
       ))
 
     let vertices-affecting-grid = (
-      edges
-        .map(edge => {
-          resolve-edge-vertices(
-            edge,
-            ctx: ctx-with-uv-anchors
-              + (target-system: "uv"),
-            nodes,
-          )
-        })
-        .join()
-        + ()
+      edges.map(edge => {
+        resolve-edge-vertices(
+          edge,
+          ctx: ctx-with-uv-anchors
+            + (target-system: "uv"),
+          nodes,
+        )
+      }).join() + ()
     ) // coerce none to ()
     vertices-affecting-grid = vertices-affecting-grid.filter(
       vert => not is-nan-vector(vert),
@@ -737,11 +722,10 @@ input_file: tests/fixtures/packages/fletcher-diagram.typ
     edges = edges.map(edge => {
       edge.final-vertices = resolve-edge-vertices(
         edge,
-        ctx: ctx-with-xyz-anchors
-          + (
-            target-system: "xyz",
-            grid: grid,
-          ),
+        ctx: ctx-with-xyz-anchors + (
+          target-system: "xyz",
+          grid: grid,
+        ),
         nodes,
       )
 

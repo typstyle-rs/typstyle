@@ -1,5 +1,5 @@
 ---
-source: tests/src/unit.rs
+source: tests/runner/whole_file.rs
 input_file: tests/fixtures/ai/feat/data-structures.typ
 ---
 // DUMMY
@@ -84,10 +84,7 @@ input_file: tests/fixtures/ai/feat/data-structures.typ
   database: (
     host: "localhost",
     port: 5432,
-    credentials: (
-      username: "admin",
-      password: "secure-password-123",
-    ),
+    credentials: (username: "admin", password: "secure-password-123"),
     pools: (
       read: (min: 5, max: 20, timeout: 30),
       write: (min: 2, max: 10, timeout: 60),
@@ -121,10 +118,7 @@ input_file: tests/fixtures/ai/feat/data-structures.typ
       "real-time-updates": false,
       "ai-recommendations": true,
     ),
-    deprecated: (
-      "legacy-api": false,
-      "old-ui": false,
-    ),
+    deprecated: ("legacy-api": false, "old-ui": false),
   ),
 )
 
@@ -158,23 +152,19 @@ input_file: tests/fixtures/ai/feat/data-structures.typ
 }
 
 #let filter-and-group(data, criteria) = {
-  let filtered = data.filter(item => criteria
-    .keys()
-    .all(key => if key in item {
-      item.at(key) == criteria.at(key)
-    } else if key in item.metadata {
-      item.metadata.at(key) == criteria.at(key)
-    } else {
-      false
-    }))
+  let filtered = data.filter(item => criteria.keys().all(key => if key in item {
+    item.at(key) == criteria.at(key)
+  } else if key in item.metadata {
+    item.metadata.at(key) == criteria.at(key)
+  } else {
+    false
+  }))
 
   // Group by department
   let groups = (:)
   for item in filtered {
     let dept = item.metadata.department
-    if dept not in groups {
-      groups.insert(dept, ())
-    }
+    if dept not in groups { groups.insert(dept, ()) }
     groups.at(dept).push(item)
   }
 
@@ -191,16 +181,14 @@ input_file: tests/fixtures/ai/feat/data-structures.typ
 
     [*ID*], [*Name*], [*Avg*], [*Grade*], [*Department*], [*Status*],
 
-    ..processed-data
-      .map(student => (
-        str(student.id),
-        student.name,
-        str(student.average),
-        student.grade,
-        student.metadata.department,
-        student.status,
-      ))
-      .flatten(),
+    ..processed-data.map(student => (
+      str(student.id),
+      student.name,
+      str(student.average),
+      student.grade,
+      student.metadata.department,
+      student.status,
+    )).flatten(),
   )
 }
 
@@ -222,27 +210,17 @@ input_file: tests/fixtures/ai/feat/data-structures.typ
     acc.by-dept.at(dept).students.push(student.name)
 
     // Update overall statistics
-    (
-      total: acc.total + avg,
-      count: acc.count + 1,
-      by-dept: acc.by-dept,
-    )
+    (total: acc.total + avg, count: acc.count + 1, by-dept: acc.by-dept)
   }),
 
-  rankings: dataset
-    .map(s => (
-      name: s.name,
-      avg: s.scores.fold(0, (sum, score) => sum + score) / s.scores.len(),
-    ))
-    .sorted(key: s => s.avg)
-    .rev(),
+  rankings: dataset.map(s => (
+    name: s.name,
+    avg: s.scores.fold(0, (sum, score) => sum + score) / s.scores.len(),
+  )).sorted(key: s => s.avg).rev(),
 
-  active-projects: dataset
-    .filter(s => s.metadata.active)
-    .map(s => s.metadata.projects)
-    .flatten()
-    .dedup()
-    .sorted(),
+  active-projects: dataset.filter(s => s.metadata.active).map(
+    s => s.metadata.projects,
+  ).flatten().dedup().sorted(),
 )
 
 == Display Results
@@ -257,10 +235,7 @@ input_file: tests/fixtures/ai/feat/data-structures.typ
 #for (dept, students) in active-students [
   ==== #dept Department
   - Active students: #students.len()
-  - Average score: #calc.round(
-      students.fold(0, (sum, s) => sum + s.average) / students.len(),
-      digits: 2,
-    )
+  - Average score: #calc.round(students.fold(0, (sum, s) => sum + s.average) / students.len(), digits: 2)
   - Students: #students.map(s => s.name).join(", ")
 ]
 
@@ -272,12 +247,7 @@ Active projects across all departments:
 #table(
   columns: (1fr, auto),
   [*Student*], [*Average*],
-  ..statistical-analysis
-    .rankings
-    .slice(0, 3)
-    .map(r => (
-      r.name,
-      str(calc.round(r.avg, digits: 2)),
-    ))
-    .flatten(),
+  ..statistical-analysis.rankings.slice(0, 3).map(
+    r => (r.name, str(calc.round(r.avg, digits: 2))),
+  ).flatten(),
 )

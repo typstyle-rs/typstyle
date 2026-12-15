@@ -22,21 +22,19 @@ input_file: tests/fixtures/packages/fletcher-draw.typ
 #let draw-node(node, debug: 0) = {
   let result = {
     if (
-      node.stroke != none
-        or node.fill != none
+      node.stroke != none or node.fill
+        != none
     ) {
       cetz.draw.group({
         cetz.draw.translate(
           node.pos.xyz,
         )
-        for (
-          i,
-          extrude,
-        ) in node.extrude.enumerate() {
+        for (i, extrude) in node
+          .extrude
+          .enumerate() {
           cetz.draw.set-style(
-            fill: if i == 0 {
-              node.fill
-            },
+            fill: if i
+              == 0 { node.fill },
             stroke: node.stroke,
           )
           (node.shape)(node, extrude)
@@ -56,10 +54,10 @@ input_file: tests/fixtures/packages/fletcher-draw.typ
           stroke: if debug >= 3 {
             DEBUG_COLOR2 + 0.25pt
           },
-          width: node.size.at(0)
-            - 2 * node.inset,
-          height: node.size.at(1)
-            - 2 * node.inset,
+          width: node.size.at(0) - 2
+            * node.inset,
+          height: node.size.at(1) - 2
+            * node.inset,
         ),
         anchor: "center",
       )
@@ -67,13 +65,14 @@ input_file: tests/fixtures/packages/fletcher-draw.typ
   }
 
   if node.layer != 0 {
-    result = cetz.draw.on-layer(
-      node.layer,
-      result,
-    )
+    result = cetz
+      .draw
+      .on-layer(node.layer, result)
   }
 
-  (node.post)(result) // post-process (e.g., hide)
+  (node.post)(
+    result,
+  ) // post-process (e.g., hide)
 
   // Draw debug stuff
   if debug >= 1 {
@@ -141,33 +140,29 @@ input_file: tests/fixtures/packages/fletcher-draw.typ
     curve-point-ε,
   ))
   let θ-normal = (
-    θ
-      + if edge.label-side == right {
-        +90deg
-      } else {
-        -90deg
-      }
+    θ + if edge.label-side == right {
+      +90deg
+    } else {
+      -90deg
+    }
   )
 
   if (
     type(edge.label-angle) == alignment
   ) {
     edge.label-angle = (
-      θ
-        - (
-          right: 0deg,
-          top: 90deg,
-          left: 180deg,
-          bottom: 270deg,
-        ).at(repr(edge.label-angle))
+      θ - (
+        right: 0deg,
+        top: 90deg,
+        left: 180deg,
+        bottom: 270deg,
+      ).at(repr(edge.label-angle))
     )
   } else if edge.label-angle == auto {
     edge.label-angle = θ
     if (
       calc.abs(edge.label-angle) > 90deg
-    ) {
-      edge.label-angle += 180deg
-    }
+    ) { edge.label-angle += 180deg }
   }
 
   if edge.label-anchor == auto {
@@ -188,9 +183,8 @@ input_file: tests/fixtures/packages/fletcher-draw.typ
         set text(edge.label-size)
         (edge.label-wrapper)(edge)
       },
-      stroke: if debug >= 2 {
-        DEBUG_COLOR2 + 0.25pt
-      },
+      stroke: if debug
+        >= 2 { DEBUG_COLOR2 + 0.25pt },
     ),
     angle: edge.label-angle,
     anchor: if edge.label-anchor
@@ -250,8 +244,7 @@ input_file: tests/fixtures/packages/fletcher-draw.typ
   let has-mark-at(t) = (
     edge.marks.find(mark => (
       calc.abs(mark.pos - t) < 1e-3
-    ))
-      != none
+    )) != none
   )
 
   let decor = edge.decorations.with(
@@ -265,14 +258,12 @@ input_file: tests/fixtures/packages/fletcher-draw.typ
       0.1
     } else {
       ε
-    }
-      * 100%,
+    } * 100%,
     stop: if has-mark-at(1) {
       0.9
     } else {
       1 - ε
-    }
-      * 100%,
+    } * 100%,
   )
 
   decor(path)
@@ -299,21 +290,21 @@ input_file: tests/fixtures/packages/fletcher-draw.typ
       edge,
       shift,
     )
-    let points = (from, to)
-      .zip(offsets)
-      .map(((point, offset)) => {
-        // Shift line sideways (for multi-stroke effect)
-        point = (
-          rel: (θ + 90deg, shift),
-          to: point,
-        )
-        // Shift end points lengthways depending on marks
-        point = (
-          rel: (θ, offset),
-          to: point,
-        )
-        point
-      })
+    let points = (from, to).zip(
+      offsets,
+    ).map(((point, offset)) => {
+      // Shift line sideways (for multi-stroke effect)
+      point = (
+        rel: (θ + 90deg, shift),
+        to: point,
+      )
+      // Shift end points lengthways depending on marks
+      point = (
+        rel: (θ, offset),
+        to: point,
+      )
+      point
+    })
 
     let obj = cetz.draw.line(
       ..points,
@@ -324,11 +315,9 @@ input_file: tests/fixtures/packages/fletcher-draw.typ
   }
 
   // Draw marks
-  let curve(t) = vector.lerp(
-    from,
-    to,
+  let curve(
     t,
-  )
+  ) = vector.lerp(from, to, t)
   for mark in edge.marks {
     place-mark-on-curve(
       mark,
@@ -417,14 +406,12 @@ input_file: tests/fixtures/packages/fletcher-draw.typ
   }
 
   // Draw marks
-  let curve(t) = vector.add(
-    center,
-    vector-polar(radius, lerp(
-      start,
-      stop,
-      t,
-    )),
-  )
+  let curve(
+    t,
+  ) = vector.add(center, vector-polar(
+    radius,
+    lerp(start, stop, t),
+  ))
   for mark in edge.marks {
     place-mark-on-curve(
       mark,
@@ -525,7 +512,8 @@ input_file: tests/fixtures/packages/fletcher-draw.typ
         arc-radius: 0 * radius,
         start: θs.at(i - 1) - 90deg,
         delta: wrap-angle-180(Δθ),
-        line-shift: 0 * radius, // distance from vertex to beginning of arc
+        line-shift: 0
+          * radius, // distance from vertex to beginning of arc
       )
     } else {
       // distance from vertex to center of curvature
@@ -541,8 +529,9 @@ input_file: tests/fixtures/packages/fletcher-draw.typ
         arc-radius: radius,
         start: θs.at(i - 1) - 90deg,
         delta: wrap-angle-180(Δθ),
-        line-shift: radius
-          * calc.tan(Δθ / 2), // distance from vertex to beginning of arc
+        line-shift: radius * calc.tan(
+          Δθ / 2,
+        ), // distance from vertex to beginning of arc
       )
     }
   }
@@ -558,9 +547,9 @@ input_file: tests/fixtures/packages/fletcher-draw.typ
   let lerp-scale(t, i) = {
     let τ = t * n-segments - i
     if (
-      0 < τ and τ <= 1
-        or i == 0 and τ <= 0
-        or i == n-segments - 1 and 1 < τ
+      0 < τ and τ <= 1 or i == 0 and τ
+        <= 0 or i == n-segments - 1
+        and 1 < τ
     ) { τ }
   }
 
@@ -573,19 +562,15 @@ input_file: tests/fixtures/packages/fletcher-draw.typ
   // to ensure continuity between segments
   let phase = 0pt
   let stroke-with-phase(phase) = (
-    stroke-to-dict(edge.stroke)
-      + (
-        dash: if type(edge.stroke.dash)
-          == dictionary {
-          (
-            array: edge
-              .stroke
-              .dash
-              .array,
-            phase: phase,
-          )
-        },
-      )
+    stroke-to-dict(edge.stroke) + (
+      dash: if type(edge.stroke.dash)
+        == dictionary {
+        (
+          array: edge.stroke.dash.array,
+          phase: phase,
+        )
+      },
+    )
   )
 
   // draw each segment
@@ -619,10 +604,9 @@ input_file: tests/fixtures/packages/fletcher-draw.typ
         ))
       }
 
-      Δphase += vector-len(vector.sub(
-        from,
-        to,
-      ))
+      Δphase += vector-len(
+        vector.sub(from, to),
+      )
     } else {
       // rounded corners
 
@@ -656,10 +640,9 @@ input_file: tests/fixtures/packages/fletcher-draw.typ
           ),
         )
 
-        Δphase += vector-len(vector.sub(
-          from,
-          to,
-        ))
+        Δphase += vector-len(
+          vector.sub(from, to),
+        )
 
         for d in edge.extrude {
           if delta != 0deg {
@@ -676,14 +659,13 @@ input_file: tests/fixtures/packages/fletcher-draw.typ
           }
 
           if debug >= 4 {
-            cetz.draw.on-layer(
-              1,
-              cetz.draw.circle(
+            cetz.draw.on-layer(1, cetz
+              .draw
+              .circle(
                 arc-center,
                 radius: arc-radius - d,
                 stroke: debug-stroke,
-              ),
-            )
+              ))
           }
         }
 
@@ -696,16 +678,10 @@ input_file: tests/fixtures/packages/fletcher-draw.typ
     marks = marks.map(resolve-mark)
 
     // distribute original marks across segments
-    marks += edge
-      .marks
-      .map(mark => {
-        mark.pos = lerp-scale(
-          mark.pos,
-          i,
-        )
-        mark
-      })
-      .filter(mark => mark.pos != none)
+    marks += edge.marks.map(mark => {
+      mark.pos = lerp-scale(mark.pos, i)
+      mark
+    }).filter(mark => mark.pos != none)
 
     let label-pos = lerp-scale(
       edge.label-pos,
@@ -723,16 +699,14 @@ input_file: tests/fixtures/packages/fletcher-draw.typ
     }
 
     draw-edge-line(
-      edge
-        + (
-          kind: "line",
-          final-vertices: (from, to),
-          marks: marks,
-          stroke: stroke-with-phase(
-            phase,
-          ),
-        )
-        + label-options,
+      edge + (
+        kind: "line",
+        final-vertices: (from, to),
+        marks: marks,
+        stroke: stroke-with-phase(
+          phase,
+        ),
+      ) + label-options,
       debug: debug,
     )
 
@@ -768,12 +742,9 @@ input_file: tests/fixtures/packages/fletcher-draw.typ
   }
 
   let node-name = "intersection-finder"
-  cetz.draw.hide(
-    cetz.draw.intersections(
-      node-name,
-      objects,
-    ),
-  )
+  cetz.draw.hide(cetz
+    .draw
+    .intersections(node-name, objects))
 
   cetz.draw.get-ctx(ctx => {
     let calculate-anchors = ctx
@@ -783,19 +754,17 @@ input_file: tests/fixtures/packages/fletcher-draw.typ
     let anchor-names = calculate-anchors(
       (),
     )
-    let anchor-points = anchor-names
-      .map(calculate-anchors)
-      .map(point => {
-        // funky disagreement between coordinate systems??
-        point.at(1) *= -1
-        vector-2d(vector.scale(
-          point,
-          1cm,
-        ))
-      })
-      .sorted(key: point => vector-len(
-        vector.sub(point, target),
-      ))
+    let anchor-points = anchor-names.map(
+      calculate-anchors,
+    ).map(point => {
+      // funky disagreement between coordinate systems??
+      point.at(1) *= -1
+      vector-2d(
+        vector.scale(point, 1cm),
+      )
+    }).sorted(key: point => vector-len(
+      vector.sub(point, target),
+    ))
 
     let anchor = anchor-points.at(
       -1,
@@ -819,10 +788,9 @@ input_file: tests/fixtures/packages/fletcher-draw.typ
         to-group,
         to-point,
         to-anchor => {
-          callback((
-            from-anchor,
-            to-anchor,
-          ))
+          callback(
+            (from-anchor, to-anchor),
+          )
         },
       )
     },
@@ -868,13 +836,11 @@ input_file: tests/fixtures/packages/fletcher-draw.typ
     calc.max(
       0pt,
       node.size.at(0) / 2 * (1 - 1 / μ),
-    )
-      * calc.cos(θ),
+    ) * calc.cos(θ),
     calc.max(
       0pt,
       node.size.at(1) / 2 * (1 - μ / 1),
-    )
-      * calc.sin(θ),
+    ) * calc.sin(θ),
   )
 }
 
@@ -909,10 +875,9 @@ input_file: tests/fixtures/packages/fletcher-draw.typ
     )
   }
 
-  let dummy-line = cetz.draw.line(
-    from,
-    to,
-  )
+  let dummy-line = cetz
+    .draw
+    .line(from, to)
 
   let intersection-objects = nodes.map(
     nodes => {
@@ -921,10 +886,9 @@ input_file: tests/fixtures/packages/fletcher-draw.typ
           cetz.draw.translate(
             node.pos.xyz,
           )
-          (node.shape)(
-            node,
-            node.outset,
-          )
+          (
+            node.shape
+          )(node, node.outset)
         })
       }
       // if node == none { return }
@@ -938,12 +902,12 @@ input_file: tests/fixtures/packages/fletcher-draw.typ
     anchors => {
       let obj = draw-edge-line(
         edge
-          + (
-            final-vertices: anchors,
-          ),
+          + (final-vertices: anchors),
         debug: debug,
       )
-      (edge.post)(obj) // post-process (e.g., hide)
+      (edge.post)(
+        obj,
+      ) // post-process (e.g., hide)
     },
   )
 }
@@ -961,33 +925,30 @@ input_file: tests/fixtures/packages/fletcher-draw.typ
     θ - edge.bend + 180deg,
   )
 
-  let dummy-lines = (from, to)
-    .zip(θs)
-    .map(((point, φ)) => cetz.draw.line(
+  let dummy-lines = (from, to).zip(
+    θs,
+  ).map(((point, φ)) => cetz.draw.line(
+    point,
+    vector.add(
       point,
-      vector.add(point, vector-polar(
-        10cm,
-        φ,
-      )), // ray emanating from node
-    ))
+      vector-polar(10cm, φ),
+    ), // ray emanating from node
+  ))
 
-  let intersection-objects = nodes
-    .zip(dummy-lines)
-    .map(((nodes, dummy-line)) => {
-      for node in nodes {
-        cetz.draw.group({
-          cetz.draw.translate(
-            node.pos.xyz,
-          )
-          (node.shape)(
-            node,
-            node.outset,
-          )
-        })
-      }
-      // if node == none { return }
-      dummy-line
-    })
+  let intersection-objects = nodes.zip(
+    dummy-lines,
+  ).map(((nodes, dummy-line)) => {
+    for node in nodes {
+      cetz.draw.group({
+        cetz.draw.translate(
+          node.pos.xyz,
+        )
+        (node.shape)(node, node.outset)
+      })
+    }
+    // if node == none { return }
+    dummy-line
+  })
 
   find-anchor-pair(
     intersection-objects,
@@ -998,7 +959,9 @@ input_file: tests/fixtures/packages/fletcher-draw.typ
           + (final-vertices: anchors),
         debug: debug,
       )
-      (edge.post)(obj) // post-process (e.g., hide)
+      (edge.post)(
+        obj,
+      ) // post-process (e.g., hide)
     },
   )
 }
@@ -1020,31 +983,33 @@ input_file: tests/fixtures/packages/fletcher-draw.typ
   )
 
   let end-segments = (
-    edge.final-vertices.slice(0, 2), // first two vertices
-    edge.final-vertices.slice(-2), // last two vertices
+    edge.final-vertices.slice(
+      0,
+      2,
+    ), // first two vertices
+    edge.final-vertices.slice(
+      -2,
+    ), // last two vertices
   )
 
   let dummy-lines = end-segments.map(
     points => cetz.draw.line(..points),
   )
 
-  let intersection-objects = nodes
-    .zip(dummy-lines)
-    .map(((nodes, dummy-line)) => {
-      for node in nodes {
-        cetz.draw.group({
-          cetz.draw.translate(
-            node.pos.xyz,
-          )
-          (node.shape)(
-            node,
-            node.outset,
-          )
-        })
-      }
-      // if node == none { return }
-      dummy-line
-    })
+  let intersection-objects = nodes.zip(
+    dummy-lines,
+  ).map(((nodes, dummy-line)) => {
+    for node in nodes {
+      cetz.draw.group({
+        cetz.draw.translate(
+          node.pos.xyz,
+        )
+        (node.shape)(node, node.outset)
+      })
+    }
+    // if node == none { return }
+    dummy-line
+  })
 
   find-anchor-pair(
     intersection-objects,
@@ -1061,7 +1026,9 @@ input_file: tests/fixtures/packages/fletcher-draw.typ
         edge,
         debug: debug,
       )
-      (edge.post)(obj) // post-process (e.g., hide)
+      (edge.post)(
+        obj,
+      ) // post-process (e.g., hide)
     },
   )
 }
@@ -1094,10 +1061,9 @@ input_file: tests/fixtures/packages/fletcher-draw.typ
   }
 
   if edge.layer != 0 {
-    obj = cetz.draw.on-layer(
-      edge.layer,
-      obj,
-    )
+    obj = cetz
+      .draw
+      .on-layer(edge.layer, obj)
   }
 
   obj
@@ -1117,19 +1083,16 @@ input_file: tests/fixtures/packages/fletcher-draw.typ
   grid,
   debug: false,
 ) = {
-  let (x-lims, y-lims) = range(2).map(
-    axis => (
-      grid.centers.at(axis).at(0)
-        - grid.cell-sizes.at(axis).at(0)
-          / 2,
-      grid.centers.at(axis).at(-1)
-        + grid
-          .cell-sizes
-          .at(axis)
-          .at(-1)
-          / 2,
-    ),
-  )
+  let (x-lims, y-lims) = range(
+    2,
+  ).map(axis => (
+    grid.centers.at(axis).at(0)
+      - grid.cell-sizes.at(axis).at(0)
+        / 2,
+    grid.centers.at(axis).at(-1)
+      + grid.cell-sizes.at(axis).at(-1)
+        / 2,
+  ))
 
   let (u-min, v-min) = grid.origin
 
@@ -1168,10 +1131,10 @@ input_file: tests/fixtures/packages/fletcher-draw.typ
       y-lims,
     )
     if a == b {
-      b = vector.add(b, (
-        1e-3pt,
-        1e-3pt,
-      ))
+      b = vector.add(
+        b,
+        (1e-3pt, 1e-3pt),
+      )
     }
     draw.rect(
       a,
@@ -1215,27 +1178,24 @@ input_file: tests/fixtures/packages/fletcher-draw.typ
           ),
         )
         // size bracket
-        let size = grid
-          .cell-sizes
-          .at(axis)
-          .at(i)
+        let size = grid.cell-sizes.at(
+          axis,
+        ).at(i)
         draw.rect(
           (
             to: swap(
-              grid
-                .centers
-                .at(axis)
-                .at(i),
+              grid.centers.at(axis).at(
+                i,
+              ),
               min,
             ),
             rel: swap(-size / 2, 0),
           ),
           (
             to: swap(
-              grid
-                .centers
-                .at(axis)
-                .at(i),
+              grid.centers.at(axis).at(
+                i,
+              ),
               min,
             ),
             rel: swap(+size / 2, -1pt),
@@ -1247,10 +1207,9 @@ input_file: tests/fixtures/packages/fletcher-draw.typ
         draw.content(
           (
             to: swap(
-              grid
-                .centers
-                .at(axis)
-                .at(i),
+              grid.centers.at(axis).at(
+                i,
+              ),
               min,
             ),
             rel: swap(0, -.2em),
@@ -1313,14 +1272,14 @@ input_file: tests/fixtures/packages/fletcher-draw.typ
   if key == none { return () }
 
   if type(key) == label {
-    return nodes.filter(node => (
-      node.name == key
-    ))
+    return nodes.filter(
+      node => node.name == key,
+    )
   }
 
   if (
-    type(key) == array
-      and key.len() == 2
+    type(key) == array and key.len()
+      == 2
   ) {
     let xy-pos = key
     let candidates = nodes.filter(
@@ -1343,9 +1302,9 @@ input_file: tests/fixtures/packages/fletcher-draw.typ
     if candidates.len() > 0 {
       // filter out nodes with lower snap priority
       let max-snap-priority = calc.max(
-        ..candidates.map(node => {
-          node.snap
-        }),
+        ..candidates.map(
+          node => node.snap,
+        ),
       )
       candidates = candidates.filter(
         node => (
@@ -1375,10 +1334,9 @@ input_file: tests/fixtures/packages/fletcher-draw.typ
     grid,
     nodes,
   )
-  let first-last(x) = (
-    x.at(0),
-    x.at(-1),
-  )
+  let first-last(
+    x,
+  ) = (x.at(0), x.at(-1))
   for edge in edges {
     let snap-to-nodes = edge
       .snap-to
@@ -1439,18 +1397,15 @@ input_file: tests/fixtures/packages/fletcher-draw.typ
     objects = objects.join()
   }
   let seq = objects + []
-  seq
-    .children
-    .map(child => {
-      if child.func() == metadata {
-        let value = child.value
-        value.post = cetz.draw.hide.with(
-          bounds: bounds,
-        )
-        metadata(value)
-      } else {
-        child
-      }
-    })
-    .join()
+  seq.children.map(child => {
+    if child.func() == metadata {
+      let value = child.value
+      value.post = cetz.draw.hide.with(
+        bounds: bounds,
+      )
+      metadata(value)
+    } else {
+      child
+    }
+  }).join()
 }

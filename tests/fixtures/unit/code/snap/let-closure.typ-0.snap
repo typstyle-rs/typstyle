@@ -1,11 +1,8 @@
 ---
-source: tests/src/unit.rs
+source: tests/runner/whole_file.rs
 input_file: tests/fixtures/unit/code/let-closure.typ
-snapshot_kind: text
 ---
-#let f(
-  long-arg-1,
-) = {
+#let f(long-arg-1) = {
   // comment
   let x = 1111111111111111111111111111111111111111111111111111111111111111111111111111111
 }

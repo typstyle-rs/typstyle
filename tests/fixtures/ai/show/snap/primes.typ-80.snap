@@ -1,5 +1,5 @@
 ---
-source: tests/src/unit.rs
+source: tests/runner/whole_file.rs
 input_file: tests/fixtures/ai/show/primes.typ
 ---
 #set document(title: "Prime Numbers Table 1-100")
@@ -14,9 +14,7 @@ input_file: tests/fixtures/ai/show/primes.typ
 
   let limit = calc.floor(calc.sqrt(n))
   for i in range(3, limit + 1, step: 2) {
-    if calc.rem(n, i) == 0 {
-      return false
-    }
+    if calc.rem(n, i) == 0 { return false }
   }
   return true
 }
@@ -29,9 +27,7 @@ input_file: tests/fixtures/ai/show/primes.typ
 
   for i in range(2, calc.floor(calc.sqrt(n)) + 1) {
     if is-prime-array.at(i) {
-      for j in range(i * i, n + 1, step: i) {
-        is-prime-array.at(j) = false
-      }
+      for j in range(i * i, n + 1, step: i) { is-prime-array.at(j) = false }
     }
   }
 

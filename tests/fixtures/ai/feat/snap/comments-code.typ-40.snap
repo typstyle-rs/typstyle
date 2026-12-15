@@ -50,7 +50,9 @@ input_file: tests/fixtures/ai/feat/comments-code.typ
       if (
         counter(page).get().first() > 1
       ) [
-        #align(center)[#title] // Centered title in header
+        #align(
+          center,
+        )[#title] // Centered title in header
       ]
     },
     footer: context [
@@ -82,18 +84,15 @@ input_file: tests/fixtures/ai/feat/comments-code.typ
 
     // Consistent spacing around headings
     (
-      v(1em)
-        + text(
-          size: size,
-          weight: "bold",
-          font: if heading-font
-            != none {
-            heading-font
-          } else {
-            font
-          },
-        )[#it.body]
-        + v(0.5em)
+      v(1em) + text(
+        size: size,
+        weight: "bold",
+        font: if heading-font != none {
+          heading-font
+        } else {
+          font
+        },
+      )[#it.body] + v(0.5em)
     )
   }
 
@@ -105,8 +104,8 @@ input_file: tests/fixtures/ai/feat/comments-code.typ
 
   // Title page generation
   if (
-    title != "Untitled"
-      or authors.len() > 0
+    title != "Untitled" or authors.len()
+      > 0
   ) {
     align(center)[
       // Main title
@@ -242,8 +241,7 @@ input_file: tests/fixtures/ai/feat/comments-code.typ
     let mean = (
       values.fold(0, (sum, val) => (
         sum + val
-      ))
-        / values.len()
+      )) / values.len()
     )
 
     // Calculate median (requires sorting)
@@ -254,14 +252,12 @@ input_file: tests/fixtures/ai/feat/comments-code.typ
       // Even number of elements - average middle two
       (
         (
-          sorted.at(int(
-            sorted.len() / 2 - 1,
-          ))
-            + sorted.at(int(
-              sorted.len() / 2,
-            ))
-        )
-          / 2
+          sorted.at(
+            int(sorted.len() / 2 - 1),
+          ) + sorted.at(
+            int(sorted.len() / 2),
+          )
+        ) / 2
       )
     } else {
       // Odd number of elements - take middle
@@ -272,8 +268,7 @@ input_file: tests/fixtures/ai/feat/comments-code.typ
     let variance = (
       values.fold(0, (sum, val) => {
         sum + calc.pow(val - mean, 2)
-      })
-        / values.len()
+      }) / values.len()
     )
     let std-dev = calc.sqrt(variance)
 
@@ -350,10 +345,7 @@ input_file: tests/fixtures/ai/feat/comments-code.typ
     ) [
       - *Category #category:* #items.len() items
         - Values: #items.map(item => str(item.value)).join(", ")
-        - Category Mean: #calc.round(
-            items.fold(0, (sum, item) => sum + item.value) / items.len(),
-            digits: 2,
-          )
+        - Category Mean: #calc.round(items.fold(0, (sum, item) => sum + item.value) / items.len(), digits: 2)
     ]
   ]
 
@@ -372,8 +364,7 @@ input_file: tests/fixtures/ai/feat/comments-code.typ
     let average = (
       scores.fold(0, (sum, score) => (
         sum + score
-      ))
-        / scores.len()
+      )) / scores.len()
     )
 
     // Grade assignment with detailed criteria
@@ -448,7 +439,13 @@ input_file: tests/fixtures/ai/feat/comments-code.typ
   (
     name: "Alice Johnson",
     id: "12345",
-    scores: (95, 87, 92, 89, 94), // Consistent high performance
+    scores: (
+      95,
+      87,
+      92,
+      89,
+      94,
+    ), // Consistent high performance
     attendance: 0.95, // Excellent attendance
   ),
   (
@@ -467,7 +464,13 @@ input_file: tests/fixtures/ai/feat/comments-code.typ
   (
     name: "Carol Davis",
     id: "12347",
-    scores: (65, 58, 72, 61, 69), // Struggling academically
+    scores: (
+      65,
+      58,
+      72,
+      61,
+      69,
+    ), // Struggling academically
     attendance: 0.65, /* Poor attendance contributing
                       to academic difficulties */
   ),
@@ -492,17 +495,14 @@ input_file: tests/fixtures/ai/feat/comments-code.typ
   [*Grade*],
   [*Status*],
   [*Attendance*],
-  ..processed
-    .map(s => (
-      s.name,
-      str(s.average) + "%",
-      s.grade,
-      s.status,
-      str(calc.round(
-        s.attendance * 100,
-        digits: 1,
-      ))
-        + "%",
-    ))
-    .flatten(),
+  ..processed.map(s => (
+    s.name,
+    str(s.average) + "%",
+    s.grade,
+    s.status,
+    str(calc.round(
+      s.attendance * 100,
+      digits: 1,
+    )) + "%",
+  )).flatten(),
 )

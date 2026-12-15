@@ -1,26 +1,19 @@
 ---
-source: tests/src/unit.rs
+source: tests/runner/whole_file.rs
 input_file: tests/fixtures/unit/code/closure-simple.typ
 ---
-#show raw: it => {
-  it
-}
+#show raw: it => { it }
 
 
-#show raw: it => {
-  it
-}
+#show raw: it => { it }
 
 
-#show raw: (..it) => {
-  it
-}
+#show raw: (..it) => { it }
 
 #set heading(numbering: (
   ..num,
-) => if num.pos().len() < 4 {
-  numbering("1.1", ..num)
-})
+) => if num.pos().len()
+  < 4 { numbering("1.1", ..num) })
 
 #set heading(numbering: (..num) => none)
 

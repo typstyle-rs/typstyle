@@ -1,5 +1,5 @@
 ---
-source: tests/src/unit.rs
+source: tests/runner/whole_file.rs
 input_file: tests/fixtures/unit/markup/reflow/fill-sentence-cjk.typ
 ---
 /// typstyle: wrap_text=fill-sentence skip_consistency
@@ -38,10 +38,7 @@ words
 plus
 #value
 and
-#(
-  1
-    + 2
-)
+#(1 + 2)
 so
 that
 the
@@ -86,30 +83,11 @@ $x + y$。
 
 #[
   外层内容块第一句。
-  外层内容块第二句包含
-  #value。
+  外层内容块第二句包含 #value。
 
   #[
     嵌套内容第一句。
-    Nested
-    Latin
-    sentence
-    that
-    is
-    long
-    enough
-    to
-    require
-    wrapping
-    at
-    the
-    narrow
-    widths
-    with
-    #(
-      1
-        + 2
-    )。
+    Nested Latin sentence that is long enough to require wrapping at the narrow widths with #(1 + 2)。
     最后一句中文。
   ]
 ]

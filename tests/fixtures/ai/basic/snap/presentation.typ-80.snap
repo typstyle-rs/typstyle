@@ -1,5 +1,5 @@
 ---
-source: tests/src/unit.rs
+source: tests/runner/whole_file.rs
 input_file: tests/fixtures/ai/basic/presentation.typ
 ---
 /// typstyle: wrap_text
@@ -65,10 +65,7 @@ input_file: tests/fixtures/ai/basic/presentation.typ
     #rect(
       width: 100%,
       height: 6cm,
-      fill: gradient.linear(
-        (red.lighten(60%), 0%),
-        (blue.lighten(60%), 100%),
-      ),
+      fill: gradient.linear((red.lighten(60%), 0%), (blue.lighten(60%), 100%)),
       stroke: 2pt + gray,
     )[
       #align(center + horizon)[
@@ -102,11 +99,8 @@ Here's how easy it is to create formatted content:
 #v(0.5cm)
 
 Result:
-#rect(
-  fill: yellow.lighten(80%),
-  inset: 8pt,
-  radius: 4pt,
-)[This text is highlighted!]
+#rect(fill: yellow.lighten(80%), inset: 8pt, radius: 4pt)[This text is
+  highlighted!]
 
 #pagebreak()
 

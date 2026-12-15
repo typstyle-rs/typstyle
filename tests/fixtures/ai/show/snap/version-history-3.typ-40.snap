@@ -86,9 +86,9 @@ input_file: tests/fixtures/ai/show/version-history-3.typ
   }
 
   (
-    (year - 2023) * 12
-      + months.at(month)
-      + day / 30.0
+    (year - 2023)
+      * 12 + months.at(month) + day
+      / 30.0
   )
 }
 
@@ -98,8 +98,7 @@ input_file: tests/fixtures/ai/show/version-history-3.typ
   } else if (
     version.match(
       regex("v\d+\.\d+\.0$"),
-    )
-      != none
+    ) != none
   ) {
     "minor"
   } else {
@@ -146,24 +145,21 @@ input_file: tests/fixtures/ai/show/version-history-3.typ
 #for (version, date, commit) in (
   version-data
 ) {
-  let minor-key = version
-    .split(".")
-    .slice(0, 2)
-    .join(".")
+  let minor-key = version.split(
+    ".",
+  ).slice(0, 2).join(".")
   if minor-key not in grouped-versions {
     grouped-versions.insert(
       minor-key,
       (),
     )
   }
-  grouped-versions
-    .at(minor-key)
-    .push((
-      version,
-      date,
-      commit,
-      parse-date(date),
-    ))
+  grouped-versions.at(minor-key).push((
+    version,
+    date,
+    commit,
+    parse-date(date),
+  ))
 }
 
 // Sort each group by date (newest first) and calculate timespans
@@ -176,7 +172,9 @@ input_file: tests/fixtures/ai/show/version-history-3.typ
   )
   let start-date = sorted-versions
     .first()
-    .at(3) // First release (possibly RC)
+    .at(
+      3,
+    ) // First release (possibly RC)
 
   // Find next minor version's start date
   let next-minor-start = if (
@@ -186,12 +184,13 @@ input_file: tests/fixtures/ai/show/version-history-3.typ
       .pairs()
       .at(i + 1)
       .at(1)
-    next-versions
-      .sorted(key: v => v.at(3))
-      .first()
-      .at(3)
+    next-versions.sorted(
+      key: v => v.at(3),
+    ).first().at(3)
   } else {
-    max-date + 1 // For the latest version, extend to chart end
+    (
+      max-date + 1
+    ) // For the latest version, extend to chart end
   }
 
   let end-date = next-minor-start
@@ -213,11 +212,9 @@ input_file: tests/fixtures/ai/show/version-history-3.typ
 }
 
 // Sort rows by start date (newest first)
-#let version-rows = (
-  version-rows
-    .sorted(key: row => row.at(3))
-    .rev()
-)
+#let version-rows = version-rows.sorted(
+  key: row => row.at(3),
+).rev()
 
 // Chart dimensions
 #let chart-width = 20cm
@@ -339,26 +336,22 @@ input_file: tests/fixtures/ai/show/version-history-3.typ
           )
 
           // Version label
-          place(
-            dx: 0cm,
-            dy: y-pos,
-            box(
-              width: 2.8cm,
-              height: row-height,
-            )[
-              #align(right + horizon)[
-                #text(
-                  size: 10pt,
-                  weight: "bold",
-                )[#minor-ver]
-                #linebreak()
-                #text(
-                  size: 8pt,
-                  fill: rgb("#6b7280"),
-                )[#final-version]
-              ]
-            ],
-          )
+          place(dx: 0cm, dy: y-pos, box(
+            width: 2.8cm,
+            height: row-height,
+          )[
+            #align(right + horizon)[
+              #text(
+                size: 10pt,
+                weight: "bold",
+              )[#minor-ver]
+              #linebreak()
+              #text(
+                size: 8pt,
+                fill: rgb("#6b7280"),
+              )[#final-version]
+            ]
+          ])
 
           // Development timespan bar
           place(
@@ -394,12 +387,10 @@ input_file: tests/fixtures/ai/show/version-history-3.typ
                     (
                       version-date
                         - start-date
-                    )
-                      / (
-                        end-date
-                          - start-date
-                      )
-                      * bar-width
+                    ) / (
+                      end-date
+                        - start-date
+                    ) * bar-width
                   )
                 }
                 let version-type = get-version-type(
@@ -501,16 +492,14 @@ input_file: tests/fixtures/ai/show/version-history-3.typ
                     (
                       str(int(
                         timespan / 7,
-                      ))
-                        + " weeks"
+                      )) + " weeks"
                     )
                   } else {
                     (
                       str(calc.round(
                         timespan / 30,
                         digits: 1,
-                      ))
-                        + " months"
+                      )) + " months"
                     )
                   }
                 ],

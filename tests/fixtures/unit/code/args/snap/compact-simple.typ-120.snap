@@ -1,14 +1,12 @@
 ---
-source: tests/src/unit.rs
+source: tests/runner/whole_file.rs
 input_file: tests/fixtures/unit/code/args/compact-simple.typ
 ---
 #{
   let f(..) = none
 
   f(if true { let x = 3 })
-  f(if true {
-    let x = 3
-  })
+  f(if true { let x = 3 })
   f(1111, 22222, if true {
     let x = 3
     let y = 4
@@ -33,22 +31,14 @@ input_file: tests/fixtures/unit/code/args/compact-simple.typ
   f(000, 111111 + 2222222)
   f({})
   f({})
-  f(
-    context {
-      1
-    },
-  )
-  f(context {
-    1
-  })
+  f(context { 1 })
+  f(context { 1 })
 }
 
 
 #{ let c = 1 + 2 * 3 == 4 + 5 and 6 < 7 }
 #let c = 1 + 2 * 3 == 4 + 5 and 6 < 7
 
-#str(
-  "Unsupported content type " + str(type(content)) + "! " + "Provide your own `draw-node` implementation.",
-)
+#str("Unsupported content type " + str(type(content)) + "! " + "Provide your own `draw-node` implementation.")
 
 #((1, 2), 2, 3).rev().rev().at(0).rev().rev().rev()

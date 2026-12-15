@@ -1,5 +1,5 @@
 ---
-source: tests/src/unit.rs
+source: tests/runner/whole_file.rs
 input_file: tests/fixtures/ai/show/version-history-2.typ
 ---
 #let version-data = (
@@ -56,20 +56,10 @@ input_file: tests/fixtures/ai/show/version-history-2.typ
 }
 
 #let get-version-type(version) = {
-  if version.contains("rc") {
-    "rc"
-  } else if version.match(regex("v\d+\.\d+\.0$")) != none {
-    "minor"
-  } else {
-    "patch"
-  }
+  if version.contains("rc") { "rc" } else if version.match(regex("v\d+\.\d+\.0$")) != none { "minor" } else { "patch" }
 }
 
-#let version-colors = (
-  minor: rgb("#2563eb"),
-  patch: rgb("#059669"),
-  rc: rgb("#dc2626"),
-)
+#let version-colors = (minor: rgb("#2563eb"), patch: rgb("#059669"), rc: rgb("#dc2626"))
 
 #let format-duration(days) = {
   if days < 7 {
@@ -164,15 +154,11 @@ input_file: tests/fixtures/ai/show/version-history-2.typ
         spacing: 0.5cm,
 
         // Vertical line with variable height
-        line(
-          angle: 90deg,
-          length: scaled-spacing * 1cm,
-          stroke: (
-            paint: if days <= 7 { rgb("#10b981") } else if days <= 30 { rgb("#f59e0b") } else { rgb("#ef4444") },
-            thickness: 3pt,
-            dash: if days <= 7 { none } else if days <= 30 { "dashed" } else { "dotted" },
-          ),
-        ),
+        line(angle: 90deg, length: scaled-spacing * 1cm, stroke: (
+          paint: if days <= 7 { rgb("#10b981") } else if days <= 30 { rgb("#f59e0b") } else { rgb("#ef4444") },
+          thickness: 3pt,
+          dash: if days <= 7 { none } else if days <= 30 { "dashed" } else { "dotted" },
+        )),
 
         // Duration label
         box(

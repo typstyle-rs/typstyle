@@ -1,60 +1,33 @@
 ---
-source: tests/src/unit.rs
+source: tests/runner/whole_file.rs
 input_file: tests/fixtures/unit/code/context.typ
-snapshot_kind: text
 ---
-#set text(
-  lang: "de",
-)
+#set text(lang: "de")
 #context [
-  #set text(
-    lang: "fr",
-  )
+  #set text(lang: "fr")
   #text.lang \
   #context text.lang
 ]
 
-#context {
-  text.size
-}
+#context { text.size }
 
-#context {
-  text.size
-}
+#context { text.size }
 
-#context {
-  text.size
-}
+#context { text.size }
 
 // issues/129
-#let foo() = context {
-  5
-}
+#let foo() = context { 5 }
 
-#let foo() = context {
-  5
-}
+#let foo() = context { 5 }
 
-#let foo() = context {
-  5
-}
+#let foo() = context { 5 }
 
-#let foo() = context {
-  5
-}
+#let foo() = context { 5 }
 
-#let foo = context {
-  5
-}
+#let foo = context { 5 }
 
-#let foo = context {
-  5
-}
+#let foo = context { 5 }
 
-#let foo = context {
-  5
-}
+#let foo = context { 5 }
 
-#let foo = context {
-  5
-}
+#let foo = context { 5 }

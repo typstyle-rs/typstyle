@@ -1,5 +1,5 @@
 ---
-source: tests/src/unit.rs
+source: tests/runner/whole_file.rs
 input_file: tests/fixtures/ai/show/primes.typ
 ---
 #set document(title: "Prime Numbers Table 1-100")
@@ -13,11 +13,7 @@ input_file: tests/fixtures/ai/show/primes.typ
   if calc.rem(n, 2) == 0 { return false }
 
   let limit = calc.floor(calc.sqrt(n))
-  for i in range(3, limit + 1, step: 2) {
-    if calc.rem(n, i) == 0 {
-      return false
-    }
-  }
+  for i in range(3, limit + 1, step: 2) { if calc.rem(n, i) == 0 { return false } }
   return true
 }
 
@@ -28,11 +24,7 @@ input_file: tests/fixtures/ai/show/primes.typ
   if n >= 1 { is-prime-array.at(1) = false }
 
   for i in range(2, calc.floor(calc.sqrt(n)) + 1) {
-    if is-prime-array.at(i) {
-      for j in range(i * i, n + 1, step: i) {
-        is-prime-array.at(j) = false
-      }
-    }
+    if is-prime-array.at(i) { for j in range(i * i, n + 1, step: i) { is-prime-array.at(j) = false } }
   }
 
   return is-prime-array
@@ -113,13 +105,7 @@ input_file: tests/fixtures/ai/show/primes.typ
 #let prime-count = prime-flags.slice(1).filter(x => x).len()
 #let prime-list = range(1, 101).filter(n => prime-flags.at(n))
 
-#block(
-  fill: rgb("#e3f2fd"),
-  stroke: rgb("#1976d2") + 1pt,
-  inset: 12pt,
-  radius: 6pt,
-  width: 100%,
-)[
+#block(fill: rgb("#e3f2fd"), stroke: rgb("#1976d2") + 1pt, inset: 12pt, radius: 6pt, width: 100%)[
   #text(size: 12pt, weight: "bold", fill: rgb("#1976d2"))[Statistics]
 
   #v(0.5em)
@@ -133,13 +119,7 @@ input_file: tests/fixtures/ai/show/primes.typ
 #v(1em)
 
 // List all prime numbers
-#block(
-  fill: rgb("#f3e5f5"),
-  stroke: rgb("#7b1fa2") + 1pt,
-  inset: 12pt,
-  radius: 6pt,
-  width: 100%,
-)[
+#block(fill: rgb("#f3e5f5"), stroke: rgb("#7b1fa2") + 1pt, inset: 12pt, radius: 6pt, width: 100%)[
   #text(size: 12pt, weight: "bold", fill: rgb("#7b1fa2"))[All Prime Numbers (1-100)]
 
   #v(0.5em)
@@ -164,13 +144,7 @@ input_file: tests/fixtures/ai/show/primes.typ
 // Mathematical note
 #v(1em)
 
-#block(
-  fill: rgb("#e8f5e8"),
-  stroke: rgb("#4caf50") + 1pt,
-  inset: 12pt,
-  radius: 6pt,
-  width: 100%,
-)[
+#block(fill: rgb("#e8f5e8"), stroke: rgb("#4caf50") + 1pt, inset: 12pt, radius: 6pt, width: 100%)[
   #text(size: 12pt, weight: "bold", fill: rgb("#2e7d32"))[About Prime Numbers]
 
   #v(0.5em)

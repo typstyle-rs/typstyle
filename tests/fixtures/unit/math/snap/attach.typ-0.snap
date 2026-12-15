@@ -1,76 +1,29 @@
 ---
-source: tests/src/unit.rs
+source: tests/runner/whole_file.rs
 input_file: tests/fixtures/unit/math/attach.typ
 ---
-$
-  a_b^c
-$
-$
-  a^c_b
-$
-$
-  a^c_b''
-$
-$
-  a^c''_b
-$
-$
-  a''^c_b
-$
-$
-  a''^(c+d)_b
-$
-$
-  a''^((c+d))_b
-$
-$
-  a''^(c+d)_(e^f)
-$
+$ a_b^c $
+$ a^c_b $
+$ a^c_b'' $
+$ a^c''_b $
+$ a''^c_b $
+$ a''^(c+d)_b $
+$ a''^((c+d))_b $
+$ a''^(c+d)_(e^f) $
 
-$
-  a_b^c
-$
-$
-  a^c_b
-$
-$
-  a^c_b' '
-$
-$
-  a^c ''_b
-$
-$
-  a ''^c_b
-$
-$
-  a''^(c +d)_b
-$
-$
-  a ''^((c+ d) )_b
-$
-$
-  a' '^(c+ d)_(e^f)
-$
+$ a_b^c $
+$ a^c_b $
+$ a^c_b' ' $
+$ a^c ''_b $
+$ a ''^c_b $
+$ a''^(c +d)_b $
+$ a ''^((c+ d) )_b $
+$ a' '^(c+ d)_(e^f) $
 
-$
-  a'_bot'^top'
-$
-$
-  a'^top'_bot'
-$
-$
-  a^top^top^top_bot_bot^top
-$
+$ a'_bot'^top' $
+$ a'^top'_bot' $
+$ a^top^top^top_bot_bot^top $
 
-$
-  a' b' ' c '' d'/**/'
-$
+$ a' b' ' c '' d'/**/' $
 
-#assert(
-  $
-    a_b^c
-  $
-    == $
-      a_b^c
-    $,
-)
+#assert($ a_b^c $ == $ a_b^c $)

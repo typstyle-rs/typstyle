@@ -1,14 +1,12 @@
 ---
-source: tests/src/unit.rs
+source: tests/runner/whole_file.rs
 input_file: tests/fixtures/unit/comment/in-chain-binary.typ
-snapshot_kind: text
 ---
 #{
   let a = (
     1111111111111 // -
       + 2222222222222 /* 0 */ /* 1 */
-      + /* 2 */3333333333333
-        / 2 /* 3 */ /* 4 */
+      + /* 2 */3333333333333 / 2 /* 3 */ /* 4 */
       /* 5 */
       + 4444444444444
       + 5555555555555
@@ -33,8 +31,5 @@ snapshot_kind: text
       + 555555555555 /* 16 */
   )
 
-  let b = (
-    p /* 1 */ /* 2 */
-      not in /* 3 */q
-  )
+  let b = p /* 1 */ /* 2 */ not in /* 3 */q
 }

@@ -1,8 +1,5 @@
 ---
-source: tests/src/unit.rs
+source: tests/runner/whole_file.rs
 input_file: tests/fixtures/unit/code/import.typ
 ---
-#import "@preview/fletcher:0.4.0" as fletcher: (
-  edge,
-  node,
-)
+#import "@preview/fletcher:0.4.0" as fletcher: edge, node

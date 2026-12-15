@@ -1,5 +1,5 @@
 ---
-source: tests/src/unit.rs
+source: tests/runner/whole_file.rs
 input_file: tests/fixtures/ai/show/version-history-1.typ
 ---
 #set page(paper: "a4", margin: 2cm)
@@ -58,8 +58,7 @@ input_file: tests/fixtures/ai/show/version-history-1.typ
   } else if (
     version.match(
       regex("v\d+\.\d+\.0$"),
-    )
-      != none
+    ) != none
   ) {
     "minor"
   } else {

@@ -1,5 +1,5 @@
 ---
-source: tests/src/unit.rs
+source: tests/runner/whole_file.rs
 input_file: tests/fixtures/unit/markup/reflow/sentence-cjk.typ
 ---
 /// typstyle: wrap_text=sentence skip_consistency
@@ -16,10 +16,7 @@ Next English sentence follows.
 Dr. Wang 后面继续一句英文。
 Another Latin sentence with #value.
 
-这是一句故意很长的中文句子并混合 Latin words plus #value and #(
-  1
-    + 2
-) so every snapshot width keeps sentence boundaries separate from ordinary line width formatting。
+这是一句故意很长的中文句子并混合 Latin words plus #value and #(1 + 2) so every snapshot width keeps sentence boundaries separate from ordinary line width formatting。
 短句继续。
 
 これは最初の文です。
@@ -30,9 +27,7 @@ This English sentence is mixed in.
 这句包含 `code`。
 这句包含 $x + y$。
 
-#let block(
-  body,
-) = [#body]
+#let block(body) = [#body]
 #block[内容块第一句。
   内容块第二句包含 #value。
   Final Latin sentence in content.]
@@ -43,21 +38,12 @@ This English sentence is mixed in.
 
   #[
     嵌套内容第一句。
-    Nested Latin sentence with #(
-      1
-        + 2
-    )。
+    Nested Latin sentence with #(1 + 2)。
     最后一句中文。
   ]
 ]
 
-#text(
-  fill: rgb(
-    20%,
-    30%,
-    40%,
-  ),
-)[
+#text(fill: rgb(20%, 30%, 40%))[
   样式内容第一句。
   样式内容第二句包含 *强调* 和 `code`。
   Final styled Latin sentence.

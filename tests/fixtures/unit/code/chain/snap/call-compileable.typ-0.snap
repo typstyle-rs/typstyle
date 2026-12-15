@@ -1,79 +1,15 @@
 ---
-source: tests/src/unit.rs
+source: tests/runner/whole_file.rs
 input_file: tests/fixtures/unit/code/chain/call-compileable.typ
 ---
-#{
-  (
-    (
-      1,
-      2,
-    ),
-    2,
-    3,
-  )
-    .rev()
-    .rev()
-    .at(
-      0,
-    )
-    .rev()
-    .rev()
-    .rev()
-}
+#{ ((1, 2), 2, 3).rev().rev().at(0).rev().rev().rev() }
 
-#{
-  (
-    "a": (
-      "b": (
-        1,
-        2,
-      ),
-    ),
-  )
-    .a
-    .b
-    .rev()
-    .rev()
-    .rev()
-    .len()
-}
+#{ ("a": ("b": (1, 2))).a.b.rev().rev().rev().len() }
 
 
-#(
-  (
-    (
-      1,
-      2,
-    ),
-    2,
-    3,
-  )
-    .rev()
-    .rev()
-    .at(
-      0,
-    )
-    .rev()
-    .rev()
-    .rev()
-)
+#((1, 2), 2, 3).rev().rev().at(0).rev().rev().rev()
 
 
-#(
-  (
-    "a": (
-      "b": (
-        1,
-        2,
-      ),
-    ),
-  )
-    .a
-    .b
-    .rev()
-    .rev()
-    .rev()
-    .len()
-)
+#("a": ("b": (1, 2))).a.b.rev().rev().rev().len()
 
 // DUMMY

@@ -45,17 +45,16 @@ Shopping list for #datetime.today().display("[month repr:short] [day]"):
   columns: 3,
   [*Month*], [*Sales*], [*Growth*],
 
-  ..sales-data
-    .enumerate()
-    .map(((i, data)) => (
+  ..sales-data.enumerate().map(
+    ((i, data)) => (
       data.month,
       "$" + str(data.sales),
       if i == 0 {
         "—"
       } else {
-        let prev = sales-data
-          .at(i - 1)
-          .sales
+        let prev = sales-data.at(
+          i - 1,
+        ).sales
         let growth = calc.round(
           (data.sales - prev)
             / prev
@@ -69,13 +68,11 @@ Shopping list for #datetime.today().display("[month repr:short] [day]"):
             } else {
               ""
             }
-          )
-            + str(growth)
-            + "%"
+          ) + str(growth) + "%"
         )
       },
-    ))
-    .flatten(),
+    ),
+  ).flatten(),
 )
 
 == Function Integration
@@ -109,8 +106,7 @@ Total: #format-price(29.99 + calculate-tax(29.99))
   let average = (
     scores.fold(0, (sum, score) => (
       sum + score
-    ))
-      / scores.len()
+    )) / scores.len()
   )
   let max-score = scores.fold(
     0,

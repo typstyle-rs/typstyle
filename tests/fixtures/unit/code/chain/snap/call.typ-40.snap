@@ -1,5 +1,5 @@
 ---
-source: tests/src/unit.rs
+source: tests/runner/whole_file.rs
 input_file: tests/fixtures/unit/code/chain/call.typ
 ---
 #{ a.b(1)(2).c.d(3) }
@@ -28,13 +28,9 @@ input_file: tests/fixtures/unit/code/chain/call.typ
 #{
   let (title, _) = query(
     heading.where(level: 1),
-  )
-    .map(e => (
-      e.body,
-      e.location().page(),
-    ))
-    .rev()
-    .find(((_, v)) => v <= page)
+  ).map(
+    e => (e.body, e.location().page()),
+  ).rev().find(((_, v)) => v <= page)
 }
 
 #(
@@ -49,18 +45,17 @@ input_file: tests/fixtures/unit/code/chain/call.typ
 }
 
 #{
-  padding
-    .pairs()
-    .map((k, x) => (k, x * 1.5))
-    .to-dict()
+  padding.pairs().map(
+    (k, x) => (k, x * 1.5),
+  ).to-dict()
 }
 #{
   let hlines_below_header = first-row-group-long-long
     .row_group-long-long-long-long
     .hlines-long-long-long-long
-    .filter(h => (
-      h.y == header_last_y + 1
-    ))
+    .filter(
+      h => (h.y == header_last_y + 1),
+    )
 
   let hlines_below_header = first-row-group-long-long
     .row_group-long-long-long-long
@@ -76,26 +71,11 @@ input_file: tests/fixtures/unit/code/chain/call.typ
     .eeeeeeeee[]
     .ffffffffff
 
-  let points = (
-    from,
-    to,
-  )
-    .zip(offsets)
-    .map((
-      (
-        point,
-        offset,
-      ),
-    ) => none)
+  let points = (from, to).zip(
+    offsets,
+  ).map(((point, offset)) => none)
 
-  (
-    (
-      1,
-      2,
-    ),
-    2,
-    3,
-  ).rev()
+  ((1, 2), 2, 3).rev()
 
   import cetz.draw: *
 }

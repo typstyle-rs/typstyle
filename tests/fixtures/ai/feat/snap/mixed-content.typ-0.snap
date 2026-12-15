@@ -1,27 +1,14 @@
 ---
-source: tests/src/unit.rs
+source: tests/runner/whole_file.rs
 input_file: tests/fixtures/ai/feat/mixed-content.typ
 ---
-#import "@preview/cetz:0.4.0": (
-  canvas,
-  draw,
-)
-#import "@preview/cetz-plot:0.1.2": (
-  plot,
-)
+#import "@preview/cetz:0.4.0": canvas, draw
+#import "@preview/cetz-plot:0.1.2": plot
 
-#set page(
-  margin: 0.8in,
-)
-#set heading(
-  numbering: "1.1",
-)
+#set page(margin: 0.8in)
+#set heading(numbering: "1.1")
 
-#let random(
-  seed: 0,
-) = {
-  0
-}
+#let random(seed: 0) = 0
 
 = Advanced Document with Mixed Content
 
@@ -33,40 +20,13 @@ The current date is #datetime.today().display("[weekday repr:long], [month repr:
 
 === Dynamic Data Generation and Visualization
 
-#let generate-sample-data(
-  n: 50,
-  seed: 42,
-) = {
+#let generate-sample-data(n: 50, seed: 42) = {
   // Set random seed for reproducibility
   let data = ()
-  for i in range(
-    n,
-  ) {
-    let x = (
-      i
-        / (
-          n
-            - 1
-        )
-        * 10
-    )
-    let y = (
-      calc.sin(
-        x,
-      )
-        + random(
-          seed: seed
-            + i,
-        )
-          * 0.3
-        - 0.15
-    )
-    data.push(
-      (
-        x,
-        y,
-      ),
-    )
+  for i in range(n) {
+    let x = i / (n - 1) * 10
+    let y = calc.sin(x) + random(seed: seed + i) * 0.3 - 0.15
+    data.push((x, y))
   }
   data
 }
@@ -82,46 +42,13 @@ $ y = sin(x) + epsilon $ where $epsilon tilde cal(N)(0, 0.15^2)$
     let data = generate-sample-data()
 
     // Create plot
-    plot.plot(
-      size: (
-        8,
-        6,
-      ),
-      x-tick-step: 2,
-      y-tick-step: 0.5,
-      x-min: 0,
-      x-max: 10,
-      y-min: -2,
-      y-max: 2,
-      {
-        // Plot data points
-        plot.add(
-          data,
-          style: (
-            stroke: blue
-              + 0.5pt,
-          ),
-          mark: "o",
-          mark-size: 0.05,
-        )
+    plot.plot(size: (8, 6), x-tick-step: 2, y-tick-step: 0.5, x-min: 0, x-max: 10, y-min: -2, y-max: 2, {
+      // Plot data points
+      plot.add(data, style: (stroke: blue + 0.5pt), mark: "o", mark-size: 0.05)
 
-        // Plot theoretical sine curve
-        plot.add(
-          domain: (
-            0,
-            10,
-          ),
-          x => calc.sin(
-            x,
-          ),
-          style: (
-            stroke: red
-              + 1pt,
-          ),
-          samples: 100,
-        )
-      },
-    )
+      // Plot theoretical sine curve
+      plot.add(domain: (0, 10), x => calc.sin(x), style: (stroke: red + 1pt), samples: 100)
+    })
   }),
   caption: [Sample data (blue points) compared to theoretical sine function (red line)],
 )
@@ -132,41 +59,10 @@ The following code block demonstrates *inline statistical calculations* embedded
 
 #{
   let data = generate-sample-data()
-  let y-values = data.map(
-    point => point.at(
-      1,
-    ),
-  )
-  let mean = (
-    y-values.fold(
-      0,
-      (
-        sum,
-        val,
-      ) => (
-        sum
-          + val
-      ),
-    )
-      / y-values.len()
-  )
-  let variance = (
-    y-values.fold(
-      0,
-      (
-        sum,
-        val,
-      ) => calc.pow(
-        val
-          - mean,
-        2,
-      ),
-    )
-      / y-values.len()
-  )
-  let std-dev = calc.sqrt(
-    variance,
-  )
+  let y-values = data.map(point => point.at(1))
+  let mean = y-values.fold(0, (sum, val) => sum + val) / y-values.len()
+  let variance = y-values.fold(0, (sum, val) => calc.pow(val - mean, 2)) / y-values.len()
+  let std-dev = calc.sqrt(variance)
 
   [
     Our analysis reveals that the sample mean is approximately *#calc.round(mean, digits: 4)*
@@ -213,259 +109,66 @@ The research methodology consists of several phases:
 
 ==== Interactive Content Blocks
 
-#let create-comparison-table(
-  datasets,
-) = {
+#let create-comparison-table(datasets) = {
   table(
-    columns: (
-      auto,
-      ..datasets.map(
-        _ => {
-          auto
-        },
-      ),
-    ),
+    columns: (auto, ..datasets.map(_ => auto)),
     stroke: 0.5pt,
-    fill: (
-      col,
-      row,
-    ) => if row
-      == 0 {
-      rgb(
-        "#e8f4fd",
-      )
-    } else if calc.rem(
-      row,
-      2,
-    )
-      == 0 {
-      rgb(
-        "#f8f9fa",
-      )
-    },
+    fill: (col, row) => if row == 0 { rgb("#e8f4fd") } else if calc.rem(row, 2) == 0 { rgb("#f8f9fa") },
 
-    [*Metric*],
-    ..datasets.map(
-      d => [*Dataset #d.id*],
-    ),
+    [*Metric*], ..datasets.map(d => [*Dataset #d.id*]),
 
-    [Mean],
-    ..datasets.map(
-      d => [#calc.round(
-        d
-          .stats
-          .mean,
-        digits: 3,
-      )],
-    ),
-    [Std Dev],
-    ..datasets.map(
-      d => [#calc.round(
-        d
-          .stats
-          .std,
-        digits: 3,
-      )],
-    ),
-    [Min],
-    ..datasets.map(
-      d => [#calc.round(
-        d
-          .stats
-          .min,
-        digits: 3,
-      )],
-    ),
-    [Max],
-    ..datasets.map(
-      d => [#calc.round(
-        d
-          .stats
-          .max,
-        digits: 3,
-      )],
-    ),
-    [Range],
-    ..datasets.map(
-      d => [#calc.round(
-        d
-          .stats
-          .max
-          - d
-            .stats
-            .min,
-        digits: 3,
-      )],
-    ),
+    [Mean], ..datasets.map(d => [#calc.round(d.stats.mean, digits: 3)]),
+    [Std Dev], ..datasets.map(d => [#calc.round(d.stats.std, digits: 3)]),
+    [Min], ..datasets.map(d => [#calc.round(d.stats.min, digits: 3)]),
+    [Max], ..datasets.map(d => [#calc.round(d.stats.max, digits: 3)]),
+    [Range], ..datasets.map(d => [#calc.round(d.stats.max - d.stats.min, digits: 3)]),
   )
 }
 
 Here we compare multiple datasets generated under different conditions:
 
 #{
-  let datasets = range(
-    4,
-  ).map(
-    i => {
-      let data = generate-sample-data(
-        n: 30,
-        seed: 100
-          + i
-            * 10,
-      )
-      let values = data.map(
-        p => p.at(
-          1,
-        ),
-      )
-      (
-        id: i
-          + 1,
-        stats: (
-          mean: values.fold(
-            0,
-            (
-              s,
-              v,
-            ) => (
-              s
-                + v
-            ),
-          )
-            / values.len(),
-          std: {
-            let mean = (
-              values.fold(
-                0,
-                (
-                  s,
-                  v,
-                ) => (
-                  s
-                    + v
-                ),
-              )
-                / values.len()
-            )
-            let variance = (
-              values.fold(
-                0,
-                (
-                  s,
-                  v,
-                ) => (
-                  s
-                    + calc.pow(
-                      v
-                        - mean,
-                      2,
-                    )
-                ),
-              )
-                / values.len()
-            )
-            calc.sqrt(
-              variance,
-            )
-          },
-          min: values.fold(
-            values.first(),
-            calc.min,
-          ),
-          max: values.fold(
-            values.first(),
-            calc.max,
-          ),
-        ),
-      )
-    },
-  )
+  let datasets = range(4).map(i => {
+    let data = generate-sample-data(n: 30, seed: 100 + i * 10)
+    let values = data.map(p => p.at(1))
+    (
+      id: i + 1,
+      stats: (
+        mean: values.fold(0, (s, v) => s + v) / values.len(),
+        std: {
+          let mean = values.fold(0, (s, v) => s + v) / values.len()
+          let variance = values.fold(0, (s, v) => s + calc.pow(v - mean, 2)) / values.len()
+          calc.sqrt(variance)
+        },
+        min: values.fold(values.first(), calc.min),
+        max: values.fold(values.first(), calc.max),
+      ),
+    )
+  })
 
-  create-comparison-table(
-    datasets,
-  )
+  create-comparison-table(datasets)
 }
 
 === Advanced Formatting Showcase
 
 ==== Code Integration with Conditional Content
 
-#let process-experimental-data(
-  condition: "control",
-) = {
-  let base-effects = (
-    control: (
-      effect: 0.0,
-      variance: 0.1,
-    ),
-    treatment-a: (
-      effect: 0.3,
-      variance: 0.15,
-    ),
-    treatment-b: (
-      effect: 0.5,
-      variance: 0.2,
-    ),
-  )
+#let process-experimental-data(condition: "control") = {
+  let base-effects = (control: (effect: 0.0, variance: 0.1), treatment-a: (effect: 0.3, variance: 0.15), treatment-b: (effect: 0.5, variance: 0.2))
 
-  let params = base-effects.at(
-    condition,
-  )
-  let samples = range(
-    20,
-  ).map(
-    i => (
-      params.effect
-        + (
-          random(
-            seed: i,
-          )
-            - 0.5
-        )
-          * params.variance
-    ),
-  )
+  let params = base-effects.at(condition)
+  let samples = range(20).map(i => params.effect + (random(seed: i) - 0.5) * params.variance)
 
-  (
-    condition: condition,
-    samples: samples,
-    mean: samples.fold(
-      0,
-      (
-        s,
-        v,
-      ) => (
-        s
-          + v
-      ),
-    )
-      / samples.len(),
-    effect-size: params.effect,
-  )
+  (condition: condition, samples: samples, mean: samples.fold(0, (s, v) => s + v) / samples.len(), effect-size: params.effect)
 }
 
 Our experimental design included three conditions. The results show:
 
-#for condition in (
-  "control",
-  "treatment-a",
-  "treatment-b",
-) [
+#for condition in ("control", "treatment-a", "treatment-b") [
   - *#condition.replace("-", " ").split(" ").map(word => upper(word.first()) + word.slice(1)).join(" "):*
     #{
-      let results = process-experimental-data(
-        condition: condition,
-      )
-      let significance = if (
-        calc.abs(
-          results.mean,
-        )
-          > 0.2
-      ) {
-        "significant"
-      } else {
-        "non-significant"
-      }
+      let results = process-experimental-data(condition: condition)
+      let significance = if calc.abs(results.mean) > 0.2 { "significant" } else { "non-significant" }
       [
         Mean effect = #calc.round(results.mean, digits: 3),
         which is #significance at α = 0.05
@@ -478,9 +181,7 @@ Our experimental design included three conditions. The results show:
 
 The mathematical foundation of our analysis relies on several key theorems. For instance, the *Central Limit Theorem* states that for sufficiently large sample sizes:
 
-$
-  overline(X) tilde cal(N)(mu, sigma^2/n)
-$
+$ overline(X) tilde cal(N)(mu, sigma^2/n) $
 
 In our case, with $n = #{ generate-sample-data().len() }$ samples, we can apply this theorem because $n > 30$. The sampling distribution of our mean has:
 
@@ -511,9 +212,7 @@ Our comprehensive analysis of #{ generate-sample-data().len() } data points acro
 
 These results have important implications for future research directions and practical applications in the field. The automated generation of this summary ensures that all numerical values remain consistent throughout the document, demonstrating the power of *computational documents* created with Typst.
 
-#align(
-  center,
-)[
+#align(center)[
   _This document contains #{
     // Count total words approximately
     let content-words = 850 // Approximate word count

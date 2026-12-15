@@ -1,5 +1,5 @@
 ---
-source: tests/src/unit.rs
+source: tests/runner/whole_file.rs
 input_file: tests/fixtures/ai/feat-ugly/code-blocks.typ
 ---
 // DUMMY
@@ -34,13 +34,7 @@ Simple conditionals with bad spacing:
 
 Complex conditionals with terrible alignment:
 
-#if true {
-  "First case with longer content"
-} else if false {
-  "Second case"
-} else {
-  "Default case"
-}
+#if true { "First case with longer content" } else if false { "Second case" } else { "Default case" }
 
 == Loop Structures
 
@@ -60,16 +54,8 @@ Simple functions:
 
 Complex functions with proper formatting:
 
-#let process-data(
-  input,
-  transform: x => x,
-  filter: none,
-) = {
-  let filtered = if filter != none {
-    input.filter(filter)
-  } else {
-    input
-  }
+#let process-data(input, transform: x => x, filter: none) = {
+  let filtered = if filter != none { input.filter(filter) } else { input }
 
   filtered.map(transform)
 }
@@ -99,11 +85,7 @@ Complex nested code blocks:
     let items = data.filter(item => item.category == category)
 
     if items.len() > 0 {
-      let summary = (
-        category: category,
-        count: items.len(),
-        total: items.fold(0, (sum, item) => sum + item.value),
-      )
+      let summary = (category: category, count: items.len(), total: items.fold(0, (sum, item) => sum + item.value))
 
       results.push(summary)
     }

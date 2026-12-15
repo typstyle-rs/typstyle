@@ -1,5 +1,5 @@
 ---
-source: tests/src/unit.rs
+source: tests/runner/whole_file.rs
 input_file: tests/fixtures/unit/markup/reflow/commented.typ
 ---
 /// typstyle: wrap_text
@@ -87,8 +87,5 @@ with
 $"math"$
 // final comment
 and
-#text(
-  red,
-)[colored
-  text]
+#text(red)[colored text]
 // with formatting

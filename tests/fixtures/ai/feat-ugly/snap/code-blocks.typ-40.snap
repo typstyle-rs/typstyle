@@ -1,5 +1,5 @@
 ---
-source: tests/src/unit.rs
+source: tests/runner/whole_file.rs
 input_file: tests/fixtures/ai/feat-ugly/code-blocks.typ
 ---
 // DUMMY
@@ -98,9 +98,9 @@ Complex nested code blocks:
   let results = ()
 
   for category in categories {
-    let items = data.filter(item => (
-      item.category == category
-    ))
+    let items = data.filter(
+      item => item.category == category,
+    )
 
     if items.len() > 0 {
       let summary = (

@@ -1,14 +1,8 @@
 ---
-source: tests/src/unit.rs
+source: tests/runner/whole_file.rs
 input_file: tests/fixtures/packages/simple-paper.typ
 ---
-#let project(
-  title: "",
-  authors: (),
-  abstract: none,
-  keywords: (),
-  body,
-) = {
+#let project(title: "", authors: (), abstract: none, keywords: (), body) = {
   let song = "FZShuSong-Z01"
   let hei = "FZHei-B01"
   let kai = "FZKai-Z03"
@@ -42,9 +36,7 @@ input_file: tests/fixtures/packages/simple-paper.typ
     #it.body
   ]
 
-  show heading.where(
-    level: 1,
-  ): it => box(width: 100%)[
+  show heading.where(level: 1): it => box(width: 100%)[
     #v(0.5em)
     #set align(center)
     #set heading(numbering: "一")
@@ -59,16 +51,11 @@ input_file: tests/fixtures/packages/simple-paper.typ
   ]
 
   // Author information.
-  pad(
-    top: 0.5em,
-    bottom: 0.5em,
-    x: 2em,
-    grid(
-      columns: (1fr,) * calc.min(3, authors.len()),
-      gutter: 1em,
-      ..authors.map(author => align(center, text(font: author-font, author))),
-    ),
-  )
+  pad(top: 0.5em, bottom: 0.5em, x: 2em, grid(
+    columns: (1fr,) * calc.min(3, authors.len()),
+    gutter: 1em,
+    ..authors.map(author => align(center, text(font: author-font, author))),
+  ))
 
   // Main body
   set par(first-line-indent: 2em)
@@ -95,11 +82,7 @@ input_file: tests/fixtures/packages/simple-paper.typ
   show strong: set text(font: strong-font)
   show emph: set text(font: emph-font)
   show ref: set text(red)
-  show raw.where(block: true): block.with(
-    width: 100%,
-    fill: luma(240),
-    inset: 10pt,
-  )
+  show raw.where(block: true): block.with(width: 100%, fill: luma(240), inset: 10pt)
 
   show raw: set text(font: (raw-font, hei), size: 10pt)
   show link: underline
@@ -133,8 +116,5 @@ input_file: tests/fixtures/packages/simple-paper.typ
 
 #let solution(body) = {
   set enum(numbering: "(1)")
-  block(
-    inset: 8pt,
-    width: 100%,
-  )[*解答.* #h(0.75em) #body]
+  block(inset: 8pt, width: 100%)[*解答.* #h(0.75em) #body]
 }

@@ -1,5 +1,5 @@
 ---
-source: tests/src/unit.rs
+source: tests/runner/whole_file.rs
 input_file: tests/fixtures/packages/tablex.typ
 ---
 // Welcome to tablex!
@@ -66,9 +66,7 @@ input_file: tests/fixtures/packages/tablex.typ
 }
 
 // Polyfill for array sum (.sum() is Typst 0.3.0+).
-#let array-sum(arr, zero: 0) = {
-  arr.fold(zero, (a, x) => a + x)
-}
+#let array-sum(arr, zero: 0) = { arr.fold(zero, (a, x) => a + x) }
 
 // -- common validators --
 
@@ -85,9 +83,7 @@ input_file: tests/fixtures/packages/tablex.typ
   } else {
     error-prefix = ""
   }
-  if type(fit-spans) == _bool-type {
-    fit-spans = (x: fit-spans, y: fit-spans)
-  }
+  if type(fit-spans) == _bool-type { fit-spans = (x: fit-spans, y: fit-spans) }
   if type(fit-spans) == _dict-type {
     assert(
       fit-spans.len() > 0,
@@ -208,9 +204,7 @@ input_file: tests/fixtures/packages/tablex.typ
 // -- type checks, transformers and validators --
 
 // Is this a valid dict created by this library?
-#let is-tablex-dict(x) = (
-  type(x) == _dict-type and "tablex-dict-type" in x
-)
+#let is-tablex-dict(x) = (type(x) == _dict-type and "tablex-dict-type" in x)
 
 #let is-tablex-dict-type(x, ..dict_types) = (
   is-tablex-dict(x) and x.tablex-dict-type in dict_types.pos()
@@ -239,11 +233,7 @@ input_file: tests/fixtures/packages/tablex.typ
   if is-tablex-cell(content) {
     (..content, rowspan: length, ..cell_options.named())
   } else {
-    cellx(
-      content,
-      rowspan: length,
-      ..cell_options.named(),
-    )
+    cellx(content, rowspan: length, ..cell_options.named())
   }
 }
 
@@ -251,11 +241,7 @@ input_file: tests/fixtures/packages/tablex.typ
   if is-tablex-cell(content) {
     (..content, colspan: length, ..cell_options.named())
   } else {
-    cellx(
-      content,
-      colspan: length,
-      ..cell_options.named(),
-    )
+    cellx(content, colspan: length, ..cell_options.named())
   }
 }
 
@@ -265,19 +251,16 @@ input_file: tests/fixtures/packages/tablex.typ
   let len = 0
 
   // maximum explicit 'y' specified
-  let max_explicit_y = items
-    .filter(c => c.y != auto)
-    .fold(0, (acc, cell) => {
-      if (
-        is-tablex-cell(cell)
-          and type(cell.y) in (_int-type, _float-type)
-          and cell.y > acc
-      ) {
-        cell.y
-      } else {
-        acc
-      }
-    })
+  let max_explicit_y = items.filter(c => c.y != auto).fold(0, (acc, cell) => {
+    if (
+      is-tablex-cell(cell) and type(cell.y)
+        in (_int-type, _float-type) and cell.y > acc
+    ) {
+      cell.y
+    } else {
+      acc
+    }
+  })
 
   for item in items {
     if is-tablex-cell(item) and item.x == auto and item.y == auto {
@@ -290,9 +273,7 @@ input_file: tests/fixtures/packages/tablex.typ
 
   let rows(len) = calc.ceil(len / col_len)
 
-  while rows(len) < max_explicit_y {
-    len += col_len
-  }
+  while rows(len) < max_explicit_y { len += col_len }
 
   len
 }
@@ -325,36 +306,21 @@ input_file: tests/fixtures/packages/tablex.typ
     rows = (auto,) * rows
   }
 
-  if type(columns) != _array-type {
-    columns = (columns,)
-  }
+  if type(columns) != _array-type { columns = (columns,) }
 
-  if type(rows) != _array-type {
-    rows = (rows,)
-  }
+  if type(rows) != _array-type { rows = (rows,) }
 
   // default empty column to a single auto column
-  if columns.len() == 0 {
-    columns = (auto,)
-  }
+  if columns.len() == 0 { columns = (auto,) }
 
   // default empty row to a single auto row
-  if rows.len() == 0 {
-    rows = (auto,)
-  }
+  if rows.len() == 0 { rows = (auto,) }
 
   let col_row_is_valid(col_row) = (
-    (not is-infinite-len(col_row))
-      and (
-        col_row == auto
-          or type(col_row)
-            in (
-              _fraction-type,
-              _length-type,
-              _rel-len-type,
-              _ratio-type,
-            )
-      )
+    (not is-infinite-len(col_row)) and (
+      col_row == auto or type(col_row)
+        in (_fraction-type, _length-type, _rel-len-type, _ratio-type)
+    )
   )
 
   if not columns.all(col_row_is_valid) {
@@ -406,19 +372,11 @@ input_file: tests/fixtures/packages/tablex.typ
   let max_x = x + colspan
   let max_y = y + rowspan
 
-  if x_limit != none {
-    max_x = calc.min(x_limit, max_x)
-  }
+  if x_limit != none { max_x = calc.min(x_limit, max_x) }
 
-  if y_limit != none {
-    max_y = calc.min(y_limit, max_y)
-  }
+  if y_limit != none { max_y = calc.min(y_limit, max_y) }
 
-  for x in range(x, max_x) {
-    for y in range(y, max_y) {
-      result.push((x, y))
-    }
-  }
+  for x in range(x, max_x) { for y in range(y, max_y) { result.push((x, y)) } }
 
   result
 }
@@ -427,9 +385,7 @@ input_file: tests/fixtures/packages/tablex.typ
 #let init-array(amount, element: none, init_function: none) = {
   let nones = ()
 
-  if init_function == none {
-    init_function = () => element
-  }
+  if init_function == none { init_function = () => element }
 
   range(amount).map(i => init_function())
 }
@@ -437,11 +393,7 @@ input_file: tests/fixtures/packages/tablex.typ
 // Default 'x' to a certain value if it is equal to the forbidden value
 // ('none' by default)
 #let default-if-not(x, default, if_isnt: none) = {
-  if x == if_isnt {
-    default
-  } else {
-    x
-  }
+  if x == if_isnt { default } else { x }
 }
 
 // Default 'x' to a certain value if it is none
@@ -451,11 +403,10 @@ input_file: tests/fixtures/packages/tablex.typ
 #let default-if-auto(x, default) = default-if-not(x, default, if_isnt: auto)
 
 // Default 'x' to a certain value if it is auto or none
-#let default-if-auto-or-none(x, default) = if x in (auto, none) {
-  default
-} else {
-  x
-}
+#let default-if-auto-or-none(
+  x,
+  default,
+) = if x in (auto, none) { default } else { x }
 
 // The max between a, b, or the other one if either is 'none'.
 #let max-if-not-none(a, b) = if a in (none, auto) {
@@ -517,9 +468,7 @@ input_file: tests/fixtures/packages/tablex.typ
 
   // If the measured length is positive, `len` must have overall been positive.
   // There's nothing else to be done, so return the measured length.
-  if measured-pt > 0pt {
-    return measured-pt
-  }
+  if measured-pt > 0pt { return measured-pt }
 
   // If we've reached this point, the previously measured length must have been `0pt`
   // (drawing a line with a negative length will draw nothing, so measuring it will return `0pt`).
@@ -566,7 +515,9 @@ input_file: tests/fixtures/packages/tablex.typ
     return 0pt // page has 'auto' size => % should return 0
   }
 
-  ((len / 1%) / 100) * page-size + 0pt // e.g. 100% / 1% = 100; / 100 = 1; 1 * page-size
+  (
+    ((len / 1%) / 100) * page-size + 0pt
+  ) // e.g. 100% / 1% = 100; / 100 = 1; 1 * page-size
 }
 
 // Convert a fraction type length to pt
@@ -587,9 +538,7 @@ input_file: tests/fixtures/packages/tablex.typ
     panic("Cannot convert fraction to pt ('frac-total' not specified).")
   }
 
-  if frac-amount <= 0 or is-infinite-len(frac-total) {
-    return 0pt
-  }
+  if frac-amount <= 0 or is-infinite-len(frac-total) { return 0pt }
 
   let len-per-frac = frac-total / frac-amount
 
@@ -782,11 +731,7 @@ input_file: tests/fixtures/packages/tablex.typ
 #let grid-at(grid, x, y) = {
   let index = grid-index-at(x, y, width: grid.width)
 
-  if index < grid.items.len() {
-    grid.items.at(index)
-  } else {
-    none
-  }
+  if index < grid.items.len() { grid.items.at(index) } else { none }
 }
 
 // Returns 'true' if the cell at (x, y)
@@ -796,9 +741,7 @@ input_file: tests/fixtures/packages/tablex.typ
 )
 
 // How many rows are in this grid? (Given its width)
-#let grid-count-rows(grid) = (
-  calc.floor(grid.items.len() / grid.width)
-)
+#let grid-count-rows(grid) = (calc.floor(grid.items.len() / grid.width))
 
 // Converts a grid array index to (x, y)
 #let grid-index-to-pos(grid, index) = (
@@ -845,9 +788,7 @@ input_file: tests/fixtures/packages/tablex.typ
 
   let now = grid-index-to-pos(grid, grid.items.len() - 1)
   // now columns and/or last missing row
-  while not grid-has-pos(grid, x, y) {
-    grid.items.push(fill_with(grid))
-  }
+  while not grid-has-pos(grid, x, y) { grid.items.push(fill_with(grid)) }
   let new = grid-index-to-pos(grid, grid.items.len() - 1)
 
   grid
@@ -866,13 +807,7 @@ input_file: tests/fixtures/packages/tablex.typ
 }
 
 // Return the next position available on the grid
-#let next-available-position(
-  grid,
-  x: 0,
-  y: 0,
-  x_limit: 0,
-  y_limit: 0,
-) = {
+#let next-available-position(grid, x: 0, y: 0, x_limit: 0, y_limit: 0) = {
   let cell = (x, y)
   let there_is_next(cell_pos) = {
     let grid_cell = grid-at(grid, ..cell_pos)
@@ -956,11 +891,7 @@ input_file: tests/fixtures/packages/tablex.typ
     if is-some-tablex-line(item) {
       // detect lines' x, y
       if is-tablex-hline(item) {
-        let this_y = if first_cell_reached {
-          prev_y + 1
-        } else {
-          prev_y
-        }
+        let this_y = if first_cell_reached { prev_y + 1 } else { prev_y }
 
         item.y = default-if-auto(item.y, this_y)
 
@@ -1034,9 +965,7 @@ input_file: tests/fixtures/packages/tablex.typ
       message: "Tablex error: 'map-cells' returned something that isn't a valid cell.",
     )
 
-    if row_wrapped {
-      row_wrapped = false
-    }
+    if row_wrapped { row_wrapped = false }
 
     let content = cell.content
     let content = if type(content) == _function-type {
@@ -1085,19 +1014,19 @@ input_file: tests/fixtures/packages/tablex.typ
 
     if this_x >= x_limit {
       panic(
-        "Error: Cell at "
-          + repr((this_x, this_y))
-          + " is placed at an inexistent column.",
+        "Error: Cell at " + repr(
+          (this_x, this_y),
+        ) + " is placed at an inexistent column.",
       )
     }
 
     if max_x >= x_limit {
       panic(
-        "Error: Cell at "
-          + repr((this_x, this_y))
-          + " has a colspan of "
-          + repr(cell.colspan)
-          + ", which would exceed the available columns.",
+        "Error: Cell at " + repr(
+          (this_x, this_y),
+        ) + " has a colspan of " + repr(
+          cell.colspan,
+        ) + ", which would exceed the available columns.",
       )
     }
 
@@ -1325,20 +1254,16 @@ input_file: tests/fixtures/packages/tablex.typ
 // (auto, 1fr, ...) is ignored.
 #let sum-fixed-size-tracks(tracks) = {
   tracks.fold(0pt, (acc, el) => {
-    if type(el) == _length-type {
-      acc + el
-    } else {
-      acc
-    }
+    if type(el) == _length-type { acc + el } else { acc }
   })
 }
 
 // Calculate the size of fraction tracks (cols/rows) (1fr, 2fr, ...),
 // based on the remaining sizes (after fixed-size and auto columns)
 #let determine-frac-tracks(tracks, remaining: 0pt, gutter: none) = {
-  let frac-tracks = tracks
-    .enumerate()
-    .filter(t => type(t.at(1)) == _fraction-type)
+  let frac-tracks = tracks.enumerate().filter(
+    t => type(t.at(1)) == _fraction-type,
+  )
 
   let amount-frac = frac-tracks.fold(0, (acc, el) => acc + (el.at(1) / 1fr))
 
@@ -1352,13 +1277,9 @@ input_file: tests/fixtures/packages/tablex.typ
     0pt
   }
 
-  if type(gutter) == _fraction-type {
-    gutter = frac-width * (gutter / 1fr)
-  }
+  if type(gutter) == _fraction-type { gutter = frac-width * (gutter / 1fr) }
 
-  for (i, size) in frac-tracks {
-    tracks.at(i) = frac-width * (size / 1fr)
-  }
+  for (i, size) in frac-tracks { tracks.at(i) = frac-width * (size / 1fr) }
 
   (tracks: tracks, gutter: gutter)
 }
@@ -1402,9 +1323,7 @@ input_file: tests/fixtures/packages/tablex.typ
   let size = 0pt
 
   for (i, col) in columns.enumerate() {
-    if i in cell-cols and type(col) == _length-type {
-      size += col
-    }
+    if i in cell-cols and type(col) == _length-type { size += col }
   }
   size
 }
@@ -1418,9 +1337,7 @@ input_file: tests/fixtures/packages/tablex.typ
   let size = 0pt
 
   for (i, row) in rows.enumerate() {
-    if i in cell-rows and type(row) == _length-type {
-      size += row
-    }
+    if i in cell-rows and type(row) == _length-type { size += row }
   }
   size
 }
@@ -1440,10 +1357,9 @@ input_file: tests/fixtures/packages/tablex.typ
   let auto_sizes = ()
   let new_columns = columns
 
-  let all-frac-columns = columns
-    .enumerate()
-    .filter(i-col => type(i-col.at(1)) == _fraction-type)
-    .map(i-col => i-col.at(0))
+  let all-frac-columns = columns.enumerate().filter(
+    i-col => type(i-col.at(1)) == _fraction-type,
+  ).map(i-col => i-col.at(0))
   for (i, col) in columns.enumerate() {
     if col == auto {
       // max cell width
@@ -1454,7 +1370,10 @@ input_file: tests/fixtures/packages/tablex.typ
           )
         }
 
-        let pcell = get-parent-cell(cell, grid: grid) // in case this is a colspan
+        let pcell = get-parent-cell(
+          cell,
+          grid: grid,
+        ) // in case this is a colspan
         let last-auto-col = get-colspan-last-auto-col(pcell, columns: columns)
 
         let fit-this-span = if (
@@ -1476,16 +1395,14 @@ input_file: tests/fixtures/packages/tablex.typ
         // columns).
         if last-auto-col == i and this-cell-can-expand-columns {
           let cell-spans-all-frac-columns = (
-            pcell.colspan > 1
-              and all-frac-columns.len() > 0
-              and all-frac-columns.all(i => (
-                pcell.x <= i and i < (pcell.x + pcell.colspan)
-              ))
+            pcell.colspan > 1 and all-frac-columns.len()
+              > 0 and all-frac-columns.all(
+              i => pcell.x <= i and i < (pcell.x + pcell.colspan),
+            )
           )
           if (
-            cell-spans-all-frac-columns
-              and page-width != 0pt
-              and not is-infinite-len(page-width)
+            cell-spans-all-frac-columns and page-width
+              != 0pt and not is-infinite-len(page-width)
           ) {
             // HEURISTIC (only effective when the page width isn't 'auto' / infinite):
             // If this cell can expand auto cols, but it already
@@ -1516,7 +1433,10 @@ input_file: tests/fixtures/packages/tablex.typ
             align_default: auto,
           )
 
-          let width = measure(cell-box, styles).width // + 2*cell_inset // the box already considers inset
+          let width = measure(
+            cell-box,
+            styles,
+          ).width // + 2*cell_inset // the box already considers inset
 
           // here, we are excluding from the width of this cell
           // at this column all width that was already covered by
@@ -1561,9 +1481,7 @@ input_file: tests/fixtures/packages/tablex.typ
   let remaining = available
   let auto-cols-to-resize = auto-cols.len()
 
-  if auto-cols-to-resize <= 0 {
-    return columns
-  }
+  if auto-cols-to-resize <= 0 { return columns }
 
   // The fair-share must be the largest possible (to ensure maximum fairness)
   // such that we can shrink the minimum amount of columns possible and, at the
@@ -1609,9 +1527,7 @@ input_file: tests/fixtures/packages/tablex.typ
 
   // 2. Resize any columns larger than the calculated fair share to the fair share.
   for (i, col) in auto-cols {
-    if col > fair-share {
-      columns.at(i) = fair-share
-    }
+    if col > fair-share { columns.at(i) = fair-share }
   }
 
   columns
@@ -1707,11 +1623,7 @@ input_file: tests/fixtures/packages/tablex.typ
 
   (
     columns: columns,
-    gutter: if col-gutter == none {
-      none
-    } else {
-      fixed-size-gutter
-    },
+    gutter: if col-gutter == none { none } else { fixed-size-gutter },
   )
 }
 
@@ -1740,7 +1652,10 @@ input_file: tests/fixtures/packages/tablex.typ
           )
         }
 
-        let pcell = get-parent-cell(cell, grid: grid) // in case this is a rowspan
+        let pcell = get-parent-cell(
+          cell,
+          grid: grid,
+        ) // in case this is a rowspan
         let last-auto-row = get-rowspan-last-auto-row(pcell, rows: rows)
 
         let fit-this-span = if (
@@ -1775,7 +1690,10 @@ input_file: tests/fixtures/packages/tablex.typ
           // measure the cell's actual height,
           // with its calculated width
           // and with other constraints
-          let height = measure(cell-box, styles).height // + 2*cell_inset (box already considers inset)
+          let height = measure(
+            cell-box,
+            styles,
+          ).height // + 2*cell_inset (box already considers inset)
 
           // here, we are excluding from the height of this cell
           // at this row all height that was already covered by
@@ -1840,10 +1758,8 @@ input_file: tests/fixtures/packages/tablex.typ
   }
 
   let remaining = (
-    page_height
-      - sum-fixed-size-tracks(rows)
-      - auto_size
-      - fixed-size-gutter * (rows.len() - 1)
+    page_height - sum-fixed-size-tracks(rows) - auto_size - fixed-size-gutter
+      * (rows.len() - 1)
   )
 
   if remaining >= 0pt {
@@ -1853,10 +1769,7 @@ input_file: tests/fixtures/packages/tablex.typ
       remaining: remaining,
       gutter: row-gutter,
     )
-    (
-      rows: frac_res.tracks,
-      gutter: frac_res.gutter,
-    )
+    (rows: frac_res.tracks, gutter: frac_res.gutter)
   } else {
     (
       rows: rows.map(r => {
@@ -1867,11 +1780,7 @@ input_file: tests/fixtures/packages/tablex.typ
           r
         }
       }),
-      gutter: if row-gutter == none {
-        none
-      } else {
-        fixed-size-gutter
-      },
+      gutter: if row-gutter == none { none } else { fixed-size-gutter },
     )
   }
 }
@@ -1916,11 +1825,7 @@ input_file: tests/fixtures/packages/tablex.typ
   rows = rows_res.rows
   gutter.row = rows_res.gutter
 
-  (
-    columns: columns,
-    rows: rows,
-    gutter: gutter,
-  )
+  (columns: columns, rows: rows, gutter: gutter)
 }
 
 // -- end: col/row size functions --
@@ -1940,9 +1845,7 @@ input_file: tests/fixtures/packages/tablex.typ
   let col_range = range(start, calc.min(columns.len() + 1, end))
 
   let sum = 0pt
-  for i in col_range {
-    sum += columns.at(i) + col-gutter
-  }
+  for i in col_range { sum += columns.at(i) + col-gutter }
 
   // if the end is after all columns, there is
   // no gutter at the end.
@@ -1966,9 +1869,7 @@ input_file: tests/fixtures/packages/tablex.typ
   let row_range = range(start, calc.min(rows.len() + 1, end))
 
   let sum = 0pt
-  for i in row_range {
-    sum += rows.at(i) + row-gutter
-  }
+  for i in row_range { sum += rows.at(i) + row-gutter }
 
   // if the end is after all rows, there is
   // no gutter at the end.
@@ -2011,21 +1912,15 @@ input_file: tests/fixtures/packages/tablex.typ
 
 // check the subspan a hline or vline goes through inside a larger span
 #let get-included-span(l_start, l_end, start: 0, end: 0, limit: 0) = {
-  if l_start in (none, auto) {
-    l_start = 0
-  }
+  if l_start in (none, auto) { l_start = 0 }
 
-  if l_end in (none, auto) {
-    l_end = limit
-  }
+  if l_end in (none, auto) { l_end = limit }
 
   l_start = calc.max(0, l_start)
   l_end = calc.min(end, limit)
 
   // ---- ====     or ==== ----
-  if l_end < start or l_start > end {
-    return none
-  }
+  if l_end < start or l_start > end { return none }
 
   // --##==   ;   ==##-- ;  #### ; ... : intersection.
   (calc.max(l_start, start), calc.min(l_end, end))
@@ -2047,100 +1942,80 @@ input_file: tests/fixtures/packages/tablex.typ
   grid: (),
 ) = {
   // only draw lines from the parent cell
-  if is-tablex-occupied(cell) {
-    return (
-      hlines: (),
-      vlines: (),
+  if is-tablex-occupied(cell) { return (hlines: (), vlines: ()) }
+
+  let hlines = hlines.filter(h => {
+    let y = h.y
+
+    let in_top_or_bottom = y in (cell.y, cell.y + cell.rowspan)
+
+    let hline_hasnt_already_ended = (
+      h.end in (auto, none) // always goes towards the right
+        or h.end >= cell.x + cell.colspan // ends at or after this cell
     )
-  }
 
-  let hlines = hlines
-    .filter(h => {
-      let y = h.y
+    (in_top_or_bottom and hline_hasnt_already_ended)
+  }).map(h => {
+    // get the intersection between the hline and the cell's x-span.
+    let span = get-included-span(
+      h.start,
+      h.end,
+      start: cell.x,
+      end: cell.x + cell.colspan,
+      limit: x_limit,
+    )
 
-      let in_top_or_bottom = y in (cell.y, cell.y + cell.rowspan)
+    if span == none {
+      // no intersection!
+      none
+    } else {
+      v-or-hline-with-span(h, start: span.at(0), end: span.at(1))
+    }
+  }).filter(x => x != none)
 
-      let hline_hasnt_already_ended = (
-        h.end in (auto, none) // always goes towards the right
-          or h.end >= cell.x + cell.colspan // ends at or after this cell
-      )
+  let vlines = vlines.filter(v => {
+    let x = v.x
 
-      (in_top_or_bottom and hline_hasnt_already_ended)
-    })
-    .map(h => {
-      // get the intersection between the hline and the cell's x-span.
-      let span = get-included-span(
-        h.start,
-        h.end,
-        start: cell.x,
-        end: cell.x + cell.colspan,
-        limit: x_limit,
-      )
+    let at_left_or_right = x in (cell.x, cell.x + cell.colspan)
 
-      if span == none {
-        // no intersection!
-        none
-      } else {
-        v-or-hline-with-span(h, start: span.at(0), end: span.at(1))
-      }
-    })
-    .filter(x => x != none)
+    let vline_hasnt_already_ended = (
+      v.end in (auto, none) // always goes towards the bottom
+        or v.end >= cell.y + cell.rowspan // ends at or after this cell
+    )
 
-  let vlines = vlines
-    .filter(v => {
-      let x = v.x
+    (at_left_or_right and vline_hasnt_already_ended)
+  }).map(v => {
+    // get the intersection between the hline and the cell's x-span.
+    let span = get-included-span(
+      v.start,
+      v.end,
+      start: cell.y,
+      end: cell.y + cell.rowspan,
+      limit: y_limit,
+    )
 
-      let at_left_or_right = x in (cell.x, cell.x + cell.colspan)
+    if span == none {
+      // no intersection!
+      none
+    } else {
+      v-or-hline-with-span(v, start: span.at(0), end: span.at(1))
+    }
+  }).filter(x => x != none)
 
-      let vline_hasnt_already_ended = (
-        v.end in (auto, none) // always goes towards the bottom
-          or v.end >= cell.y + cell.rowspan // ends at or after this cell
-      )
-
-      (at_left_or_right and vline_hasnt_already_ended)
-    })
-    .map(v => {
-      // get the intersection between the hline and the cell's x-span.
-      let span = get-included-span(
-        v.start,
-        v.end,
-        start: cell.y,
-        end: cell.y + cell.rowspan,
-        limit: y_limit,
-      )
-
-      if span == none {
-        // no intersection!
-        none
-      } else {
-        v-or-hline-with-span(v, start: span.at(0), end: span.at(1))
-      }
-    })
-    .filter(x => x != none)
-
-  (
-    hlines: hlines,
-    vlines: vlines,
-  )
+  (hlines: hlines, vlines: vlines)
 }
 
 // Are two hlines the same?
 // (Check to avoid double drawing)
 #let is-same-hline(a, b) = (
-  is-tablex-hline(a)
-    and is-tablex-hline(b)
-    and a.y == b.y
-    and a.start == b.start
-    and a.end == b.end
-    and a.gutter-restrict == b.gutter-restrict
+  is-tablex-hline(a) and is-tablex-hline(b) and a.y == b.y and a.start
+    == b.start and a.end == b.end and a.gutter-restrict == b.gutter-restrict
 )
 
 #let _largest-stroke-among-lines(lines, stroke-auto: 1pt, styles: none) = (
-  calc.max(0pt, ..lines.map(l => stroke-len(
-    l.stroke,
-    stroke-auto: stroke-auto,
-    styles: styles,
-  )))
+  calc.max(0pt, ..lines.map(
+    l => stroke-len(l.stroke, stroke-auto: stroke-auto, styles: styles),
+  ))
 )
 
 #let _largest-stroke-among-hlines-at-y(
@@ -2210,12 +2085,16 @@ input_file: tests/fixtures/packages/tablex.typ
 
   if start == parent-start {
     // starts where its parent starts
-    expansion.at(0) = default-if-auto(line.expand.at(0), 0pt) // => expand to the left
+    expansion.at(
+      0,
+    ) = default-if-auto(line.expand.at(0), 0pt) // => expand to the left
   }
 
   if end == parent-end {
     // ends where its parent ends
-    expansion.at(1) = default-if-auto(line.expand.at(1), 0pt) // => expand to the right
+    expansion.at(
+      1,
+    ) = default-if-auto(line.expand.at(1), 0pt) // => expand to the right
   }
 
   expansion
@@ -2247,15 +2126,11 @@ input_file: tests/fixtures/packages/tablex.typ
   ) { return }
 
   if (
-    gutter != none
-      and gutter.row != none
-      and (
-        (pre-gutter and hline.gutter-restrict == bottom)
-          or (not pre-gutter and hline.gutter-restrict == top)
-      )
-  ) {
-    return
-  }
+    gutter != none and gutter.row != none and (
+      (pre-gutter and hline.gutter-restrict == bottom)
+        or (not pre-gutter and hline.gutter-restrict == top)
+    )
+  ) { return }
 
   let expand = get-actual-expansion(hline, spanned-tracks-len: columns.len())
   let left-expand = default-if-auto-or-none(expand.at(0), 0pt)
@@ -2267,7 +2142,9 @@ input_file: tests/fixtures/packages/tablex.typ
       stroke-auto: stroke-auto,
       styles: styles,
     )
-    left-expand += largest-stroke(default-if-auto-or-none(start, 0)) / 2 // expand to the left to close stroke gap
+    left-expand += (
+      largest-stroke(default-if-auto-or-none(start, 0)) / 2
+    ) // expand to the left to close stroke gap
     right-expand += (
       largest-stroke(default-if-auto-or-none(end, columns.len())) / 2
     ) // close stroke gap to the right
@@ -2287,8 +2164,7 @@ input_file: tests/fixtures/packages/tablex.typ
       columns: columns,
       gutter: gutter,
       pre-gutter: false,
-    )
-      - left-expand
+    ) - left-expand
   )
   let end_x = (
     width-between(
@@ -2297,8 +2173,7 @@ input_file: tests/fixtures/packages/tablex.typ
       columns: columns,
       gutter: gutter,
       pre-gutter: hline.stop-pre-gutter == true,
-    )
-      + right-expand
+    ) + right-expand
   )
 
   if end_x - start_x < 0pt {
@@ -2311,19 +2186,11 @@ input_file: tests/fixtures/packages/tablex.typ
     end_x = rightmost_x - end_x
   }
 
-  let start = (
-    start_x,
-    y,
-  )
-  let end = (
-    end_x,
-    y,
-  )
+  let start = (start_x, y)
+  let end = (end_x, y)
 
   if stroke != auto {
-    if stroke != none {
-      line(start: start, end: end, stroke: stroke)
-    }
+    if stroke != none { line(start: start, end: end, stroke: stroke) }
   } else {
     line(start: start, end: end)
   }
@@ -2356,15 +2223,11 @@ input_file: tests/fixtures/packages/tablex.typ
   ) { return }
 
   if (
-    gutter != none
-      and gutter.col != none
-      and (
-        (pre-gutter and vline.gutter-restrict == right)
-          or (not pre-gutter and vline.gutter-restrict == left)
-      )
-  ) {
-    return
-  }
+    gutter != none and gutter.col != none and (
+      (pre-gutter and vline.gutter-restrict == right)
+        or (not pre-gutter and vline.gutter-restrict == left)
+    )
+  ) { return }
 
   let expand = get-actual-expansion(vline, spanned-tracks-len: rows.len())
   let top-expand = default-if-auto-or-none(expand.at(0), 0pt)
@@ -2376,7 +2239,9 @@ input_file: tests/fixtures/packages/tablex.typ
       stroke-auto: stroke-auto,
       styles: styles,
     )
-    top-expand += largest-stroke(default-if-auto-or-none(start, 0)) / 2 // close stroke gap to the top
+    top-expand += (
+      largest-stroke(default-if-auto-or-none(start, 0)) / 2
+    ) // close stroke gap to the top
     bottom-expand += (
       largest-stroke(default-if-auto-or-none(end, rows.len())) / 2
     ) // close stroke gap to the bottom
@@ -2400,8 +2265,7 @@ input_file: tests/fixtures/packages/tablex.typ
       rows: rows,
       gutter: gutter,
       pre-gutter: stop-before-row-gutter or vline.stop-pre-gutter == true,
-    )
-      + bottom-expand
+    ) + bottom-expand
   )
 
   if end_y - start_y < 0pt {
@@ -2413,19 +2277,11 @@ input_file: tests/fixtures/packages/tablex.typ
     x = rightmost_x - x
   }
 
-  let start = (
-    x,
-    start_y,
-  )
-  let end = (
-    x,
-    end_y,
-  )
+  let start = (x, start_y)
+  let end = (x, end_y)
 
   if stroke != auto {
-    if stroke != none {
-      line(start: start, end: end, stroke: stroke)
-    }
+    if stroke != none { line(start: start, end: end, stroke: stroke) }
   } else {
     line(start: start, end: end)
   }
@@ -2440,12 +2296,10 @@ input_file: tests/fixtures/packages/tablex.typ
 // Requires placing 'get-page-dim-writer(the_returned_state)' on the
 // document.
 // The id is to differentiate the state for each table.
-#let get-page-dim-state(id) = state("tablex_tablex_page_dims__" + repr(id), (
-  width: 0pt,
-  height: 0pt,
-  top_left: none,
-  bottom_right: none,
-))
+#let get-page-dim-state(id) = state(
+  "tablex_tablex_page_dims__" + repr(id),
+  (width: 0pt, height: 0pt, top_left: none, bottom_right: none),
+)
 
 // A little trick to get the page max width and max height.
 // Places a component on the page (or outer container)'s top left,
@@ -2554,262 +2408,236 @@ input_file: tests/fixtures/packages/tablex.typ
     let page_turned = page not in header_pages
 
     // draw row group
-    block(
-      breakable: false,
-      fill: none,
-      radius: 0pt,
-      stroke: none,
-      {
-        let added_header_height = 0pt // if we added a header, move down
+    block(breakable: false, fill: none, radius: 0pt, stroke: none, {
+      let added_header_height = 0pt // if we added a header, move down
 
-        // page turned => add header
-        if page_turned and at_top and not is-header {
-          if repeat-header != false {
-            header-pages-state.update(l => l + (page,))
-            if (
-              (repeat-header == true)
-                or (
-                  type(repeat-header) == _int-type and rel_page <= repeat-header
-                )
-                or (
-                  type(repeat-header) == _array-type
-                    and rel_page in repeat-header
-                )
-            ) {
-              let measures = measure(first-row-group.content, styles)
-              place(top + left, first-row-group.content) // add header
-              added_header_height = measures.height
-            }
-          }
-        }
-
-        let row_gutter_dy = default-if-none(gutter.row, 0pt)
-
-        let first_x = none
-        let first_y = none
-        let rightmost_x = none
-
-        let row_heights = array-sum(rows.slice(start-y, end-y + 1), zero: 0pt)
-
-        let first_row = true
-        for row in group-rows {
-          for cell_box in row {
-            let x = cell_box.cell.x
-            let y = cell_box.cell.y
-            first_x = default-if-none(first_x, x)
-            first_y = default-if-none(first_y, y)
-            rightmost_x = default-if-none(rightmost_x, width-between(
-              start: first_x,
-              end: none,
-            ))
-
-            // where to place the cell (horizontally)
-            let dx = width-between(start: first_x, end: x)
-
-            // TODO: consider implementing RTL before the rendering
-            // stage (perhaps by inverting 'x' positions on cells
-            // and lines beforehand).
-            if rtl {
-              // invert cell's x position (start from the right)
-              dx = rightmost_x - dx
-              // assume the cell doesn't start at the very end
-              // (that would be weird)
-              // Here we have to move dx back a bit as, after
-              // inverting it, it'd be the right edge of the cell;
-              // we need to keep it as the left edge's x position,
-              // as #place works with the cell's left edge.
-              // To do that, we subtract the cell's width from dx.
-              dx -= width-between(start: x, end: x + cell_box.cell.colspan)
-            }
-
-            // place the cell!
-            place(
-              top + left,
-              dx: dx,
-              dy: height-between(start: first_y, end: y) + added_header_height,
-              cell_box.box,
+      // page turned => add header
+      if page_turned and at_top and not is-header {
+        if repeat-header != false {
+          header-pages-state.update(l => l + (page,))
+          if (
+            (repeat-header == true) or (
+              type(repeat-header) == _int-type and rel_page <= repeat-header
+            ) or (
+              type(repeat-header) == _array-type and rel_page in repeat-header
             )
-
-            // let box_h = measure(cell_box.box, styles).height
-            // tallest_box_h = calc.max(tallest_box_h, box_h)
+          ) {
+            let measures = measure(first-row-group.content, styles)
+            place(top + left, first-row-group.content) // add header
+            added_header_height = measures.height
           }
-          first_row = false
         }
+      }
 
-        let row_group_height = (
-          row_heights + added_header_height + (row_gutter_dy * group-rows.len())
-        )
+      let row_gutter_dy = default-if-none(gutter.row, 0pt)
 
-        let is_last_row = (
-          not is-infinite-len(max-pos.y)
-            and pos.y + row_group_height + row_gutter_dy >= max-pos.y
-        )
+      let first_x = none
+      let first_y = none
+      let rightmost_x = none
 
-        if is_last_row {
-          row_group_height -= row_gutter_dy
-          // one less gutter at the end
-        }
+      let row_heights = array-sum(rows.slice(start-y, end-y + 1), zero: 0pt)
 
-        hide(rect(width: total-width, height: row_group_height))
-
-        let draw-hline = draw-hline.with(
-          initial_x: first_x,
-          initial_y: first_y,
-          rightmost_x: rightmost_x,
-          rtl: rtl,
-        )
-        let draw-vline = draw-vline.with(
-          initial_x: first_x,
-          initial_y: first_y,
-          rightmost_x: rightmost_x,
-          rtl: rtl,
-        )
-
-        // ensure the lines are drawn absolutely, after the header
-        let draw-hline = (..args) => place(
-          top + left,
-          dy: added_header_height,
-          draw-hline(..args),
-        )
-        let draw-vline = (..args) => place(
-          top + left,
-          dy: added_header_height,
-          draw-vline(..args),
-        )
-
-        let header_last_y = if first-row-group != none {
-          first-row-group.row_group.y_span.at(1)
-        } else {
-          none
-        }
-        // if this is the second row, and the header's hlines
-        // do not have priority (thus are not drawn by them,
-        // otherwise they'd repeat on every page), then
-        // we draw its hlines for the header, below it.
-        let hlines = if (
-          not header-hlines-have-priority
-            and not is-header
-            and start-y == header_last_y + 1
-        ) {
-          let hlines_below_header = first-row-group.row_group.hlines.filter(
-            h => h.y == header_last_y + 1,
+      let first_row = true
+      for row in group-rows {
+        for cell_box in row {
+          let x = cell_box.cell.x
+          let y = cell_box.cell.y
+          first_x = default-if-none(first_x, x)
+          first_y = default-if-none(first_y, y)
+          rightmost_x = default-if-none(
+            rightmost_x,
+            width-between(start: first_x, end: none),
           )
 
-          hlines + hlines_below_header
-        } else {
-          hlines
-        }
+          // where to place the cell (horizontally)
+          let dx = width-between(start: first_x, end: x)
 
-        for hline in hlines {
-          // only draw the top hline
-          // if header's wasn't already drawn
-          if hline.y == start-y {
-            let header_last_y = if first-row-group != none {
-              first-row-group.row_group.y_span.at(1)
-            } else {
-              none
-            }
-            // pre-gutter is always false here, as we assume
-            // hlines at the top of this row are handled
-            // at pre-gutter by the preceding row,
-            // and at post-gutter by this (the following) row.
-            // these if's are to check if we should indeed
-            // draw this hline, or if the previous row /
-            // the header should take care of it.
-            if (
-              not header-hlines-have-priority
-                and not is-header
-                and start-y == header_last_y + 1
-            ) {
-              // second row (after header, and it has no hline priority).
-              draw-hline(hline, pre-gutter: false)
-            } else if hline.y == 0 {
-              // hline at the very top of the table.
-              draw-hline(hline, pre-gutter: false)
-            } else if (
-              not page_turned
-                and gutter.row != none
-                and hline.gutter-restrict != top
-            ) {
-              // this hline, at the top of this row group,
-              // isn't restricted to a pre-gutter position,
-              // so let's draw it right above us.
-              // The page turn check is important:
-              // the hline should not be drawn if the header
-              // was repeated and its own hlines have
-              // priority.
-              draw-hline(hline, pre-gutter: false)
-            } else if (
-              page_turned
-                and (
-                  added_header_height == 0pt or not header-hlines-have-priority
-                )
-            ) {
-              draw-hline(hline, pre-gutter: false)
-              // no header repeated, but still at the top of the current page
-            }
-          } else {
-            if (
-              hline.y == end-y + 1
-                and (
-                  (is-header and not header-hlines-have-priority)
-                    or (gutter.row != none and hline.gutter-restrict == bottom)
-                )
-            ) {
-              // this hline is after all cells
-              // in the row group, and either
-              // this is the header and its hlines
-              // don't have priority (=> the row
-              // groups below it - if repeated -
-              // should draw the hlines above them),
-              // or the hline is restricted to
-              // post-gutter => let the next
-              // row group draw it.
-              continue
-            }
-
-            // normally, only draw the bottom hlines
-            // (and both their pre-gutter and
-            // post-gutter variations)
-            draw-hline(hline, pre-gutter: true)
-
-            // don't draw the post-row gutter hline
-            // if this is the last row in the page,
-            // the last row in the row group
-            // (=> the next row group will
-            // place the hline above it, so that
-            // lines break properly between pages),
-            // or the last row in the whole table.
-            if (
-              gutter.row != none
-                and hline.y < rows.len()
-                and hline.y < end-y + 1
-                and not is_last_row
-            ) {
-              draw-hline(hline, pre-gutter: false)
-            }
+          // TODO: consider implementing RTL before the rendering
+          // stage (perhaps by inverting 'x' positions on cells
+          // and lines beforehand).
+          if rtl {
+            // invert cell's x position (start from the right)
+            dx = rightmost_x - dx
+            // assume the cell doesn't start at the very end
+            // (that would be weird)
+            // Here we have to move dx back a bit as, after
+            // inverting it, it'd be the right edge of the cell;
+            // we need to keep it as the left edge's x position,
+            // as #place works with the cell's left edge.
+            // To do that, we subtract the cell's width from dx.
+            dx -= width-between(start: x, end: x + cell_box.cell.colspan)
           }
-        }
 
-        for vline in vlines {
+          // place the cell!
+          place(
+            top + left,
+            dx: dx,
+            dy: height-between(start: first_y, end: y) + added_header_height,
+            cell_box.box,
+          )
+
+          // let box_h = measure(cell_box.box, styles).height
+          // tallest_box_h = calc.max(tallest_box_h, box_h)
+        }
+        first_row = false
+      }
+
+      let row_group_height = (
+        row_heights + added_header_height + (row_gutter_dy * group-rows.len())
+      )
+
+      let is_last_row = (
+        not is-infinite-len(max-pos.y)
+          and pos.y + row_group_height + row_gutter_dy >= max-pos.y
+      )
+
+      if is_last_row {
+        row_group_height -= row_gutter_dy
+        // one less gutter at the end
+      }
+
+      hide(rect(width: total-width, height: row_group_height))
+
+      let draw-hline = draw-hline.with(
+        initial_x: first_x,
+        initial_y: first_y,
+        rightmost_x: rightmost_x,
+        rtl: rtl,
+      )
+      let draw-vline = draw-vline.with(
+        initial_x: first_x,
+        initial_y: first_y,
+        rightmost_x: rightmost_x,
+        rtl: rtl,
+      )
+
+      // ensure the lines are drawn absolutely, after the header
+      let draw-hline = (
+        ..args,
+      ) => place(top + left, dy: added_header_height, draw-hline(..args))
+      let draw-vline = (
+        ..args,
+      ) => place(top + left, dy: added_header_height, draw-vline(..args))
+
+      let header_last_y = if first-row-group != none {
+        first-row-group.row_group.y_span.at(1)
+      } else {
+        none
+      }
+      // if this is the second row, and the header's hlines
+      // do not have priority (thus are not drawn by them,
+      // otherwise they'd repeat on every page), then
+      // we draw its hlines for the header, below it.
+      let hlines = if (
+        not header-hlines-have-priority and not is-header and start-y
+          == header_last_y + 1
+      ) {
+        let hlines_below_header = first-row-group.row_group.hlines.filter(
+          h => h.y == header_last_y + 1,
+        )
+
+        hlines + hlines_below_header
+      } else {
+        hlines
+      }
+
+      for hline in hlines {
+        // only draw the top hline
+        // if header's wasn't already drawn
+        if hline.y == start-y {
+          let header_last_y = if first-row-group != none {
+            first-row-group.row_group.y_span.at(1)
+          } else {
+            none
+          }
+          // pre-gutter is always false here, as we assume
+          // hlines at the top of this row are handled
+          // at pre-gutter by the preceding row,
+          // and at post-gutter by this (the following) row.
+          // these if's are to check if we should indeed
+          // draw this hline, or if the previous row /
+          // the header should take care of it.
+          if (
+            not header-hlines-have-priority and not is-header and start-y
+              == header_last_y + 1
+          ) {
+            // second row (after header, and it has no hline priority).
+            draw-hline(hline, pre-gutter: false)
+          } else if hline.y == 0 {
+            // hline at the very top of the table.
+            draw-hline(hline, pre-gutter: false)
+          } else if (
+            not page_turned and gutter.row != none and hline.gutter-restrict
+              != top
+          ) {
+            // this hline, at the top of this row group,
+            // isn't restricted to a pre-gutter position,
+            // so let's draw it right above us.
+            // The page turn check is important:
+            // the hline should not be drawn if the header
+            // was repeated and its own hlines have
+            // priority.
+            draw-hline(hline, pre-gutter: false)
+          } else if (
+            page_turned and (
+              added_header_height == 0pt or not header-hlines-have-priority
+            )
+          ) {
+            draw-hline(hline, pre-gutter: false)
+            // no header repeated, but still at the top of the current page
+          }
+        } else {
+          if (
+            hline.y == end-y + 1 and (
+              (is-header and not header-hlines-have-priority)
+                or (gutter.row != none and hline.gutter-restrict == bottom)
+            )
+          ) {
+            // this hline is after all cells
+            // in the row group, and either
+            // this is the header and its hlines
+            // don't have priority (=> the row
+            // groups below it - if repeated -
+            // should draw the hlines above them),
+            // or the hline is restricted to
+            // post-gutter => let the next
+            // row group draw it.
+            continue
+          }
+
+          // normally, only draw the bottom hlines
+          // (and both their pre-gutter and
+          // post-gutter variations)
+          draw-hline(hline, pre-gutter: true)
+
+          // don't draw the post-row gutter hline
+          // if this is the last row in the page,
+          // the last row in the row group
+          // (=> the next row group will
+          // place the hline above it, so that
+          // lines break properly between pages),
+          // or the last row in the whole table.
+          if (
+            gutter.row != none and hline.y < rows.len() and hline.y < end-y
+              + 1 and not is_last_row
+          ) { draw-hline(hline, pre-gutter: false) }
+        }
+      }
+
+      for vline in vlines {
+        draw-vline(vline, pre-gutter: true, stop-before-row-gutter: is_last_row)
+
+        // don't draw the post-col gutter vline
+        // if this is the last vline
+        if gutter.col != none and vline.x < columns.len() {
           draw-vline(
             vline,
-            pre-gutter: true,
+            pre-gutter: false,
             stop-before-row-gutter: is_last_row,
           )
-
-          // don't draw the post-col gutter vline
-          // if this is the last vline
-          if gutter.col != none and vline.x < columns.len() {
-            draw-vline(
-              vline,
-              pre-gutter: false,
-              stop-before-row-gutter: is_last_row,
-            )
-          }
         }
-      },
-    )
+      }
+    })
   })
 }
 
@@ -2896,9 +2724,9 @@ input_file: tests/fixtures/packages/tablex.typ
 
         this_row_group.rows.last().push((cell: cell, box: cell_box))
 
-        let hlines = hlines.filter(h => (
-          this_row_group.hlines.filter(is-same-hline.with(h)).len() == 0
-        ))
+        let hlines = hlines.filter(
+          h => this_row_group.hlines.filter(is-same-hline.with(h)).len() == 0,
+        )
 
         let vlines = vlines.filter(v => v not in this_row_group.vlines)
 
@@ -2908,8 +2736,14 @@ input_file: tests/fixtures/packages/tablex.typ
     }
 
     current_row += 1
-    row_group_add_counter = calc.max(0, row_group_add_counter - 1) // one row added
-    header_rows_count = calc.max(0, header_rows_count - 1) // ensure at least the amount of requested header rows was added
+    row_group_add_counter = calc.max(
+      0,
+      row_group_add_counter - 1,
+    ) // one row added
+    header_rows_count = calc.max(
+      0,
+      header_rows_count - 1,
+    ) // ensure at least the amount of requested header rows was added
 
     // added all pertaining rows to the group
     // now we can draw it
@@ -2954,7 +2788,10 @@ input_file: tests/fixtures/packages/tablex.typ
 
       if is_header {
         // this is now the header group.
-        first_row_group = (row_group: row-group, content: content) // 'content' to repeat later
+        first_row_group = (
+          row_group: row-group,
+          content: content,
+        ) // 'content' to repeat later
       }
 
       (content,)
@@ -2985,23 +2822,18 @@ input_file: tests/fixtures/packages/tablex.typ
     line.expand = if line.expand == none {
       none
     } else {
-      line
-        .expand
-        .slice(0, 2)
-        .map(e => {
-          if e == none {
-            e
-          } else {
-            e = default-if-auto(e, 0pt)
-            if type(e) not in (_length-type, _rel-len-type, _ratio-type) {
-              panic(
-                "'expand' argument to lines must be a pair (length, length).",
-              )
-            }
-
-            convert-length-to-pt(e, styles: styles, page-size: page-size)
+      line.expand.slice(0, 2).map(e => {
+        if e == none {
+          e
+        } else {
+          e = default-if-auto(e, 0pt)
+          if type(e) not in (_length-type, _rel-len-type, _ratio-type) {
+            panic("'expand' argument to lines must be a pair (length, length).")
           }
-        })
+
+          convert-length-to-pt(e, styles: styles, page-size: page-size)
+        }
+      })
     }
 
     line
@@ -3030,15 +2862,15 @@ input_file: tests/fixtures/packages/tablex.typ
   let new_vlines = ()
 
   if auto-hlines {
-    new_hlines = range(0, row_len + 1)
-      .filter(y => hlines.filter(h => h.y == y).len() == 0)
-      .map(y => hlinex(y: y))
+    new_hlines = range(0, row_len + 1).filter(
+      y => hlines.filter(h => h.y == y).len() == 0,
+    ).map(y => hlinex(y: y))
   }
 
   if auto-vlines {
-    new_vlines = range(0, col_len + 1)
-      .filter(x => vlines.filter(v => v.x == x).len() == 0)
-      .map(x => vlinex(x: x))
+    new_vlines = range(0, col_len + 1).filter(
+      x => vlines.filter(v => v.x == x).len() == 0,
+    ).map(x => vlinex(x: x))
   }
 
   (new_hlines: new_hlines, new_vlines: new_vlines)
@@ -3132,9 +2964,9 @@ input_file: tests/fixtures/packages/tablex.typ
       let original-cells = grid-get-row(grid, row)
 
       // occupied cells = none for the outer user
-      let cells = map-rows(row, original-cells.map(c => {
-        if is-tablex-occupied(c) { none } else { c }
-      }))
+      let cells = map-rows(row, original-cells.map(
+        c => { if is-tablex-occupied(c) { none } else { c } },
+      ))
 
       if type(cells) != _array-type {
         panic(
@@ -3144,11 +2976,11 @@ input_file: tests/fixtures/packages/tablex.typ
 
       if cells.len() != original-cells.len() {
         panic(
-          "Tablex error: 'map-rows' returned "
-            + str(cells.len())
-            + " cells, when it should have returned exactly "
-            + str(original-cells.len())
-            + ".",
+          "Tablex error: 'map-rows' returned " + str(
+            cells.len(),
+          ) + " cells, when it should have returned exactly " + str(
+            original-cells.len(),
+          ) + ".",
         )
       }
 
@@ -3167,12 +2999,8 @@ input_file: tests/fixtures/packages/tablex.typ
         let y = cell.y
 
         if (
-          type(x) != _int-type
-            or type(y) != _int-type
-            or x < 0
-            or y < 0
-            or x >= col-len
-            or y >= row-len
+          type(x) != _int-type or type(y) != _int-type or x < 0 or y < 0 or x
+            >= col-len or y >= row-len
         ) {
           panic(
             "Tablex error: 'map-rows' returned a cell with invalid coordinates.",
@@ -3204,9 +3032,9 @@ input_file: tests/fixtures/packages/tablex.typ
       let original-cells = grid-get-column(grid, column)
 
       // occupied cells = none for the outer user
-      let cells = map-cols(column, original-cells.map(c => {
-        if is-tablex-occupied(c) { none } else { c }
-      }))
+      let cells = map-cols(column, original-cells.map(
+        c => { if is-tablex-occupied(c) { none } else { c } },
+      ))
 
       if type(cells) != _array-type {
         panic(
@@ -3216,11 +3044,11 @@ input_file: tests/fixtures/packages/tablex.typ
 
       if cells.len() != original-cells.len() {
         panic(
-          "Tablex error: 'map-cols' returned "
-            + str(cells.len())
-            + " cells, when it should have returned exactly "
-            + str(original-cells.len())
-            + ".",
+          "Tablex error: 'map-cols' returned " + str(
+            cells.len(),
+          ) + " cells, when it should have returned exactly " + str(
+            original-cells.len(),
+          ) + ".",
         )
       }
 
@@ -3239,12 +3067,8 @@ input_file: tests/fixtures/packages/tablex.typ
         let y = cell.y
 
         if (
-          type(x) != _int-type
-            or type(y) != _int-type
-            or x < 0
-            or y < 0
-            or x >= col-len
-            or y >= row-len
+          type(x) != _int-type or type(y) != _int-type or x < 0 or y < 0 or x
+            >= col-len or y >= row-len
         ) {
           panic(
             "Tablex error: 'map-cols' returned a cell with invalid coordinates.",
@@ -3305,9 +3129,7 @@ input_file: tests/fixtures/packages/tablex.typ
   repeat-header
 }
 
-#let validate-header-hlines-priority(
-  header-hlines-have-priority,
-) = {
+#let validate-header-hlines-priority(header-hlines-have-priority) = {
   header-hlines-have-priority = default-if-auto(
     default-if-none(header-hlines-have-priority, true),
     true,
@@ -3489,10 +3311,10 @@ input_file: tests/fixtures/packages/tablex.typ
     let page_width = size.width
     let page_height = size.height
 
-    let max_pos = default-if-none(page_dim_at.bottom_right, (
-      x: t_pos.x + page_width,
-      y: t_pos.y + page_height,
-    ))
+    let max_pos = default-if-none(
+      page_dim_at.bottom_right,
+      (x: t_pos.x + page_width, y: t_pos.y + page_height),
+    )
     let min_pos = default-if-none(page_dim_at.top_left, t_pos)
 
     let items = items.pos().map(table-item-convert)
@@ -3636,6 +3458,4 @@ input_file: tests/fixtures/packages/tablex.typ
 }
 
 // Same as table but defaults to lines off
-#let gridx(..options) = {
-  tablex(auto-lines: false, ..options)
-}
+#let gridx(..options) = { tablex(auto-lines: false, ..options) }

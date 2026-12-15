@@ -1,7 +1,5 @@
 ---
-source: tests/src/unit.rs
+source: tests/runner/whole_file.rs
 input_file: tests/fixtures/unit/code/dict-flavor.typ
 ---
-#{
-  (key1: "123", key2: "456")
-}
+#{ (key1: "123", key2: "456") }

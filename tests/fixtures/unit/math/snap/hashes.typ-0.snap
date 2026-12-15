@@ -1,19 +1,11 @@
 ---
-source: tests/src/unit.rs
+source: tests/runner/whole_file.rs
 input_file: tests/fixtures/unit/math/hashes.typ
 ---
 // Test hash (#) usage in math expressions
 #let x = 5
 #let y = 10
-#let f(
-  x,
-) = (
-  x
-    * x
-    + 2
-      * x
-    + 1
-)
+#let f(x) = x * x + 2 * x + 1
 
 // 1. Basic arithmetic with hashes
 $#x + #y$
@@ -49,9 +41,7 @@ $2^8 = #calc.pow(2, 8)$
 $
   sum_(i=1)^#x i^2 = #{
     let sum = 0
-    for i in range(1, x + 1) {
-      sum += i * i
-    }
+    for i in range(1, x + 1) { sum += i * i }
     sum
   }
 $
@@ -93,6 +83,4 @@ $
   }
 $
 $#(i => i * 2)(5)$
-$
-  #(i => i * 2)(5)
-$
+$ #(i => i * 2)(5) $

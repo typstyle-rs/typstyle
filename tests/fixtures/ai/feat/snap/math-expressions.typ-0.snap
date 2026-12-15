@@ -1,12 +1,10 @@
 ---
-source: tests/src/unit.rs
+source: tests/runner/whole_file.rs
 input_file: tests/fixtures/ai/feat/math-expressions.typ
 ---
 // DUMMY
 
-#set math.equation(
-  numbering: "(1)",
-)
+#set math.equation(numbering: "(1)")
 
 = Mathematical Formatting Disasters
 
@@ -17,19 +15,13 @@ Math with bad spacing: $x+y=z$ and $f(x)=x^2$
 == Equations with Numbering
 
 The quadratic formula:
-$
-  x = frac(-b plus.minus sqrt(b^2 - 4 a c), 2a)
-$ <quadratic>
+$ x = frac(-b plus.minus sqrt(b^2 - 4 a c), 2a) $ <quadratic>
 
 == Fractions and Complex Expressions
 
-$
-  f(x) = frac(1, sigma sqrt(2 pi)) e^(-frac((x - mu)^2, 2 sigma^2))
-$
+$ f(x) = frac(1, sigma sqrt(2 pi)) e^(-frac((x - mu)^2, 2 sigma^2)) $
 
-$
-  integral_0^infinity x^2 e^(-x) dif x = Gamma(3) = 2!
-$
+$ integral_0^infinity x^2 e^(-x) dif x = Gamma(3) = 2! $
 
 == Matrix Notation
 
@@ -45,14 +37,10 @@ $
 == Series and Summations
 
 Taylor series expansion:
-$
-  f(x) = sum_(n=0)^infinity frac(f^((n))(a), n!) (x - a)^n
-$
+$ f(x) = sum_(n=0)^infinity frac(f^((n))(a), n!) (x - a)^n $
 
 Common series:
-$
-  e^x = sum_(n=0)^infinity frac(x^n, n!) = 1 + x + frac(x^2, 2!) + frac(x^3, 3!) + ...
-$
+$ e^x = sum_(n=0)^infinity frac(x^n, n!) = 1 + x + frac(x^2, 2!) + frac(x^3, 3!) + ... $
 
 == Cases and Piecewise Functions
 
@@ -72,46 +60,30 @@ $
 
 == Limits and Derivatives
 
-$
-  lim_(x -> 0) frac(sin(x), x) = 1
-$
+$ lim_(x -> 0) frac(sin(x), x) = 1 $
 
-$
-  frac(d, d x) [f(x) g(x)] = f'(x) g(x) + f(x) g'(x)
-$
+$ frac(d, d x) [f(x) g(x)] = f'(x) g(x) + f(x) g'(x) $
 
 == Vector Notation
 
-$
-  bold(v) = vec(v_1, v_2, v_3)
-$
+$ bold(v) = vec(v_1, v_2, v_3) $
 
-$
-  bold(A) dot bold(B) = sum_(i=1)^n A_i B_i
-$
+$ bold(A) dot bold(B) = sum_(i=1)^n A_i B_i $
 
 == Probability and Statistics
 
 Normal distribution:
-$
-  phi(x) = frac(1, sqrt(2 pi)) e^(-x^2/2)
-$
+$ phi(x) = frac(1, sqrt(2 pi)) e^(-x^2/2) $
 
 Binomial coefficient:
-$
-  binom(n, k) = frac(n!, k!(n-k)!)
-$
+$ binom(n, k) = frac(n!, k!(n-k)!) $
 
 == Complex Numbers
 
 Euler's formula:
-$
-  e^(i theta) = cos(theta) + i sin(theta)
-$
+$ e^(i theta) = cos(theta) + i sin(theta) $
 
 == Advanced Formatting
 
 Multiple integrals:
-$
-  integral integral_D f(x,y) dif A = integral_a^b integral_(g_1(x))^(g_2(x)) f(x,y) dif y dif x
-$
+$ integral integral_D f(x,y) dif A = integral_a^b integral_(g_1(x))^(g_2(x)) f(x,y) dif y dif x $

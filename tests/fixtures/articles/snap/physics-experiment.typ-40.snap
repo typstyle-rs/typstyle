@@ -1,5 +1,5 @@
 ---
-source: tests/src/unit.rs
+source: tests/runner/whole_file.rs
 input_file: tests/fixtures/articles/physics-experiment.typ
 ---
 #set text(lang: "zh")
@@ -17,13 +17,13 @@ input_file: tests/fixtures/articles/physics-experiment.typ
       colspan: 2,
     )),
     [谱线 / 衍射角 $theta$],
-    ..range(10).map(x => if (
-      calc.odd(x)
-    ) {
-      "右"
-    } else {
-      "左"
-    }),
+    ..range(10).map(
+      x => if (calc.odd(x)) {
+        "右"
+      } else {
+        "左"
+      },
+    ),
     ..("紫光", "绿光", "黄光1", "黄光2")
       .map(x => {
         let blank = [#h(2em)]
@@ -35,8 +35,7 @@ input_file: tests/fixtures/articles/physics-experiment.typ
                 rowspan: 4,
                 blank,
               ),
-            )
-              * 2
+            ) * 2
           )
         }
         res += (blank,) * 4
@@ -59,8 +58,7 @@ input_file: tests/fixtures/articles/physics-experiment.typ
     ..(
       [衍射角 $phi$],
       [波长 $lambda ("nm")$],
-    )
-      * 3,
+    ) * 3,
     $-2$,
     $20degree 9'$,
     $577.48$,
@@ -117,12 +115,9 @@ input_file: tests/fixtures/articles/physics-experiment.typ
     col2[共振频率 $("MHz")$],
     col2[],
     [级次],
-    ..("黄", "绿", "蓝")
-      .map(x => (
-        [#x $- 1$],
-        [#x $+ 1$],
-      ))
-      .flatten(),
+    ..("黄", "绿", "蓝").map(
+      x => ([#x $- 1$], [#x $+ 1$]),
+    ).flatten(),
     [位置 $("mm")$], ..([],) * 6,
     $I_k ("mm")$, ..(col2[],) * 3,
     [超声波的波长 $(upright(m))$],
@@ -160,8 +155,7 @@ input_file: tests/fixtures/articles/physics-experiment.typ
       $v_1$,
       $Delta f (#unit("Hz"))$,
       ..([],) * 10,
-    )
-      * 3,
+    ) * 3,
   ),
   caption: "测量物体速度",
 ) <record-objv>
@@ -187,9 +181,9 @@ input_file: tests/fixtures/articles/physics-experiment.typ
     columns: (4em,) + (1fr,) * 7,
     rows: 4em,
     [功率 \ (#unit("mA"))],
-    ..range(1, 8)
-      .map(x => x * 10)
-      .map(str),
+    ..range(1, 8).map(x => x * 10).map(
+      str,
+    ),
     [波形数], ..([],) * 7,
     [振幅], ..([],) * 7,
   ),
@@ -204,8 +198,7 @@ input_file: tests/fixtures/articles/physics-experiment.typ
     ..(
       [振幅 $theta$ (°)],
       [固有周期\ $T_0$ (s)],
-    )
-      * 4,
+    ) * 4,
     ..([],) * 88
   ),
   caption: [摆轮振幅与系统固有周期数据记录],
@@ -218,15 +211,13 @@ input_file: tests/fixtures/articles/physics-experiment.typ
     align: center + horizon,
     ..([序号], [振幅 $theta$ (°)]) * 2,
     $ln theta_i / (theta_(i +5))$,
-    ..range(1, 6)
-      .map(x => (
-        $theta_#x$,
-        [],
-        $theta_#(x + 5)$,
-        [],
-        [],
-      ))
-      .flatten(),
+    ..range(1, 6).map(x => (
+      $theta_#x$,
+      [],
+      $theta_#(x + 5)$,
+      [],
+      [],
+    )).flatten(),
     table.cell(
       colspan: 4,
     )[$ln theta_i / (theta_(i +5))$ 平均值],

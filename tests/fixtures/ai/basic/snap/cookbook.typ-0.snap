@@ -1,40 +1,23 @@
 ---
-source: tests/src/unit.rs
+source: tests/runner/whole_file.rs
 input_file: tests/fixtures/ai/basic/cookbook.typ
 ---
-#set page(
-  margin: 1.5cm,
-)
-#set text(
-  font: "Georgia",
-  size: 11pt,
-)
+#set page(margin: 1.5cm)
+#set text(font: "Georgia", size: 11pt)
 
-#align(
-  center,
-)[
-  #text(
-    size: 28pt,
-    weight: "bold",
-  )[
+#align(center)[
+  #text(size: 28pt, weight: "bold")[
     Family Recipe Collection
   ]
 
-  #v(
-    0.5cm,
-  )
+  #v(0.5cm)
 
-  #text(
-    size: 16pt,
-    style: "italic",
-  )[
+  #text(size: 16pt, style: "italic")[
     Traditional dishes passed down through generations
   ]
 ]
 
-#v(
-  1cm,
-)
+#v(1cm)
 
 = Appetizers
 
@@ -53,10 +36,7 @@ _Serves 6-8 • Prep time: 15 minutes_
 
 === Instructions
 
-#set enum(
-  numbering: "1.",
-  tight: false,
-)
+#set enum(numbering: "1.", tight: false)
 
 + Preheat oven to 400°F (200°C).
 
@@ -70,14 +50,7 @@ _Serves 6-8 • Prep time: 15 minutes_
 
 + Add fresh mozzarella if desired and serve immediately.
 
-#rect(
-  width: 100%,
-  fill: rgb(
-    "#f0f8ff",
-  ),
-  inset: 10pt,
-  radius: 5pt,
-)[
+#rect(width: 100%, fill: rgb("#f0f8ff"), inset: 10pt, radius: 5pt)[
   *Chef's Tip:* For best results, use ripe, in-season tomatoes and let the mixture sit for 10 minutes before serving to allow flavors to meld.
 ]
 
@@ -113,17 +86,7 @@ _Serves 4 • Prep time: 10 minutes • Cook time: 15 minutes_
 
 + Serve immediately with extra cheese and black pepper.
 
-#figure(
-  rect(
-    width: 100%,
-    height: 80pt,
-    fill: gray.lighten(
-      80%,
-    ),
-    stroke: 1pt,
-  ),
-  caption: [Traditional Carbonara - perfectly creamy without cream!],
-)
+#figure(rect(width: 100%, height: 80pt, fill: gray.lighten(80%), stroke: 1pt), caption: [Traditional Carbonara - perfectly creamy without cream!])
 
 = Desserts
 
@@ -165,13 +128,8 @@ The secret to perfect tiramisu is patience - let it chill overnight for best res
 + Repeat layers and refrigerate for at least 4 hours.
 + Dust with cocoa powder before serving.
 
-#align(
-  center,
-)[
-  #text(
-    size: 14pt,
-    style: "italic",
-  )[
+#align(center)[
+  #text(size: 14pt, style: "italic")[
     "The best recipes are made with love and shared with family."
   ]
 ]

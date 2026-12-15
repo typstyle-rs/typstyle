@@ -1,5 +1,5 @@
 ---
-source: tests/src/unit.rs
+source: tests/runner/whole_file.rs
 input_file: tests/fixtures/articles/physics-experiment.typ
 ---
 #set text(lang: "zh")
@@ -13,22 +13,14 @@ input_file: tests/fixtures/articles/physics-experiment.typ
     columns: (auto,) + (auto,) * 10,
     [级次 $k$], ..range(-2, 3).map(x => table.cell(str(x), colspan: 2)),
     [谱线 / 衍射角 $theta$],
-    ..range(10).map(x => if (calc.odd(x)) {
-      "右"
-    } else {
-      "左"
-    }),
-    ..("紫光", "绿光", "黄光1", "黄光2")
-      .map(x => {
-        let blank = [#h(2em)]
-        let res = (x,) + (blank,) * 4
-        if (x == "紫光") {
-          res += (table.cell(rowspan: 4, blank),) * 2
-        }
-        res += (blank,) * 4
-        res
-      })
-      .flatten(),
+    ..range(10).map(x => if (calc.odd(x)) { "右" } else { "左" }),
+    ..("紫光", "绿光", "黄光1", "黄光2").map(x => {
+      let blank = [#h(2em)]
+      let res = (x,) + (blank,) * 4
+      if (x == "紫光") { res += (table.cell(rowspan: 4, blank),) * 2 }
+      res += (blank,) * 4
+      res
+    }).flatten(),
   ),
   caption: "测量记录",
 ) <record>
@@ -157,9 +149,9 @@ input_file: tests/fixtures/articles/physics-experiment.typ
     rows: 2.5em,
     align: center + horizon,
     ..([序号], [振幅 $theta$ (°)]) * 2, $ln theta_i / (theta_(i +5))$,
-    ..range(1, 6)
-      .map(x => ($theta_#x$, [], $theta_#(x + 5)$, [], []))
-      .flatten(),
+    ..range(1, 6).map(
+      x => ($theta_#x$, [], $theta_#(x + 5)$, [], []),
+    ).flatten(),
     table.cell(colspan: 4)[$ln theta_i / (theta_(i +5))$ 平均值],
   ),
   caption: [阻尼系数 $beta$ 数据记录],

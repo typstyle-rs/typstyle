@@ -1,5 +1,5 @@
 ---
-source: tests/src/partial.rs
+source: tests/runner/partial.rs
 info:
   range:
     start: 200
@@ -8,19 +8,12 @@ info:
     start: 110
     end: 299
 input_file: tests/fixtures/partial/indenta.typ
-snapshot_kind: text
 ---
 fn==heading or (fn==math.equation and e.block) or (fn==raw and e.has("block") and e.block) or fn==figure or fn==block or fn==list.item or fn==enum.item or fn==table or fn==grid or fn==align
 ---
 (
-    fn == heading
-      or (fn == math.equation and e.block)
-      or (fn == raw and e.has("block") and e.block)
-      or fn == figure
-      or fn == block
-      or fn == list.item
-      or fn == enum.item
-      or fn == table
-      or fn == grid
-      or fn == align
+    fn == heading or (fn == math.equation and e.block) or (
+      fn == raw and e.has("block") and e.block
+    ) or fn == figure or fn == block or fn == list.item or fn == enum.item or fn
+      == table or fn == grid or fn == align
   )

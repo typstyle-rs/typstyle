@@ -1,5 +1,5 @@
 ---
-source: tests/src/unit.rs
+source: tests/runner/whole_file.rs
 input_file: tests/fixtures/ai/basic/technical.typ
 ---
 /// typstyle: wrap_text
@@ -42,12 +42,9 @@ Authorization: Bearer YOUR_API_KEY
 - *Premium users:* 1000 requests per minute
 - *Enterprise users:* 10000 requests per minute
 
-#rect(
-  width: 100%,
-  fill: rgb("#fff3cd"),
-  inset: 10pt,
-  stroke: (left: 4pt + rgb("#856404")),
-)[
+#rect(width: 100%, fill: rgb("#fff3cd"), inset: 10pt, stroke: (
+  left: 4pt + rgb("#856404"),
+))[
   *Note:* Rate limits are enforced per API key. Exceeding limits returns
   HTTP 429.
 ]
@@ -185,12 +182,9 @@ Official SDKs are available for popular programming languages:
 - *PHP:* `composer require company/api-client`
 - *Go:* `go get github.com/company/api-client-go`
 
-#rect(
-  width: 100%,
-  fill: rgb("#d1ecf1"),
-  inset: 10pt,
-  stroke: (left: 4pt + rgb("#0c5460")),
-)[
+#rect(width: 100%, fill: rgb("#d1ecf1"), inset: 10pt, stroke: (
+  left: 4pt + rgb("#0c5460"),
+))[
   *Need Help?* Contact our developer support team at dev-support or visit our
   community forum at forum.example.com.
 ]

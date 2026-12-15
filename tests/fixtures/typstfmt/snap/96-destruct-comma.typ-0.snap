@@ -1,12 +1,5 @@
 ---
-source: tests/src/unit.rs
+source: tests/runner/whole_file.rs
 input_file: tests/fixtures/typstfmt/96-destruct-comma.typ
-snapshot_kind: text
 ---
-#let (
-  a,
-  b,
-) = (
-  1,
-  2,
-)
+#let (a, b) = (1, 2)

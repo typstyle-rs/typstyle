@@ -1,5 +1,5 @@
 ---
-source: tests/src/unit.rs
+source: tests/runner/whole_file.rs
 input_file: tests/fixtures/unit/markup/spaces.typ
 ---
 // Basic multiple spaces and formatting
@@ -52,11 +52,8 @@ across   multiple   lines.
 
 #table(
   columns: 2,
-  [     Cell  with  spaces],
-  [Another   cell   with   spaces    ],
-
-  [More    content],
-  [    Even     more     spaced     content     ],
+  [     Cell  with  spaces], [Another   cell   with   spaces    ],
+  [More    content], [    Even     more     spaced     content     ],
 )
 
 Here's `inline  code  with  spaces` and code blocks:

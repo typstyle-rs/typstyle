@@ -1,5 +1,5 @@
 ---
-source: tests/src/unit.rs
+source: tests/runner/whole_file.rs
 input_file: tests/fixtures/articles/undergraduate-math.typ
 ---
 // Meta data
@@ -12,26 +12,23 @@ input_file: tests/fixtures/articles/undergraduate-math.typ
 #let headcolor = rgb("004225")
 
 // Margin and footer
-#set page(
-  margin: 0.5in,
-  footer: context {
-    if counter(page).display() == "2" {
-      grid(
-        columns: (1fr, 1fr),
-        [],
-        block(
-          inset: 4pt,
-          stroke: (top: headcolor),
-          text(
-            headcolor,
-          )[johanvx (https://github.com/johanvx) #h(1fr) #datetime.today().display()],
-        ),
-      )
-    } else {
-      []
-    }
-  },
-)
+#set page(margin: 0.5in, footer: context {
+  if counter(page).display() == "2" {
+    grid(
+      columns: (1fr, 1fr),
+      [],
+      block(
+        inset: 4pt,
+        stroke: (top: headcolor),
+        text(
+          headcolor,
+        )[johanvx (https://github.com/johanvx) #h(1fr) #datetime.today().display()],
+      ),
+    )
+  } else {
+    []
+  }
+})
 
 // Font size
 #let scriptsize = 7pt
@@ -40,10 +37,9 @@ input_file: tests/fixtures/articles/undergraduate-math.typ
 #set text(size: normalsize, lang: "en")
 
 // Some horizontal spacing
-#let kern(length) = h(
+#let kern(
   length,
-  weak: true,
-)
+) = h(length, weak: true)
 #let enspace = kern(0.5em)
 
 // For table/grid, something like "lhs \enspace rhs"
@@ -74,11 +70,9 @@ input_file: tests/fixtures/articles/undergraduate-math.typ
   )
   let X = "X"
   box(
-    T
-      + kern(-0.1667em)
-      + E
-      + kern(-0.125em)
-      + X,
+    T + kern(-0.1667em) + E + kern(
+      -0.125em,
+    ) + X,
   )
 })
 #let LaTeX = style(styles => {
@@ -97,11 +91,9 @@ input_file: tests/fixtures/articles/undergraduate-math.typ
     "A",
   )
   box(
-    L
-      + kern(-0.36em)
-      + A
-      + kern(-0.15em)
-      + TeX,
+    L + kern(-0.36em) + A + kern(
+      -0.15em,
+    ) + TeX,
   )
 })
 
@@ -168,13 +160,11 @@ The original version is available at #link("https://gitlab.com/jim.hefferon/unde
 //    [??], [Unavailable until typst #sys.version.],
 //  )
 // ) <unavailable>
-#figure(
-  table(
-    columns: (1fr, 2fr),
-    [!!],
-    [Tricky. A simpler method is needed.],
-  ),
-) <tricky>
+#figure(table(
+  columns: (1fr, 2fr),
+  [!!],
+  [Tricky. A simpler method is needed.],
+)) <tricky>
 // #figure(
 //   table(
 //     columns: (1fr, 2fr),
@@ -823,18 +813,21 @@ These do the same.
 
 Fix the size with the `lr` function.
 
-#align(center, table(
-  columns: 2,
-  column-gutter: 1em,
-  [$
-    lr([sum_(k = 0)^n e^(k^2)], size: #50%)
-  $],
-  [
-    ```
-    lr([sum_(k = 0)^n e^(k^2)], size: #50%)
-    ```
-  ],
-))
+#align(
+  center,
+  table(
+    columns: 2,
+    column-gutter: 1em,
+    [$
+      lr([sum_(k = 0)^n e^(k^2)], size: #50%)
+    $],
+    [
+      ```
+      lr([sum_(k = 0)^n e^(k^2)], size: #50%)
+      ```
+    ],
+  ),
+)
 
 To have them grow with the enclosed formula, also use the `lr` function.
 

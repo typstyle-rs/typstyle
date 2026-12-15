@@ -1,5 +1,5 @@
 ---
-source: tests/src/unit.rs
+source: tests/runner/whole_file.rs
 input_file: tests/fixtures/packages/touying/utils.typ
 ---
 /*
@@ -37,9 +37,7 @@ input_file: tests/fixtures/packages/touying/utils.typ
 #let merge-dicts(init-dict, ..dicts) = {
   assert(dicts.named().len() == 0, message: "You must provide dictionaries as positional arguments")
   let res = init-dict
-  for dict in dicts.pos() {
-    res = add-dicts(res, dict)
-  }
+  for dict in dicts.pos() { res = add-dicts(res, dict) }
   return res
 }
 
@@ -86,12 +84,8 @@ input_file: tests/fixtures/packages/touying/utils.typ
 #let trim(arr, empty-contents: ([], [ ], parbreak(), linebreak())) = {
   let i = 0
   let j = arr.len() - 1
-  while i != arr.len() and arr.at(i) in empty-contents {
-    i += 1
-  }
-  while j != i - 1 and arr.at(j) in empty-contents {
-    j -= 1
-  }
+  while i != arr.len() and arr.at(i) in empty-contents { i += 1 }
+  while j != i - 1 and arr.at(j) in empty-contents { j -= 1 }
   arr.slice(i, j + 1)
 }
 
@@ -160,9 +154,7 @@ input_file: tests/fixtures/packages/touying/utils.typ
 /// Determine if a content is a sequence
 ///
 /// Example: `is-sequence([a])` returns `true`
-#let is-sequence(it) = {
-  type(it) == content and it.func() == typst-builtin-sequence
-}
+#let is-sequence(it) = { type(it) == content and it.func() == typst-builtin-sequence }
 
 
 #let typst-builtin-styled = [#set text(fill: red)].func()
@@ -170,9 +162,7 @@ input_file: tests/fixtures/packages/touying/utils.typ
 /// Determine if a content is styled
 ///
 /// Example: `is-styled(text(fill: red)[Red])` returns `true`
-#let is-styled(it) = {
-  type(it) == content and it.func() == typst-builtin-styled
-}
+#let is-styled(it) = { type(it) == content and it.func() == typst-builtin-styled }
 
 
 /// Reconstruct a styled content with a new body
@@ -180,17 +170,13 @@ input_file: tests/fixtures/packages/touying/utils.typ
 /// - `it` is the content to reconstruct
 ///
 /// - `new-child` is the new child you want to replace the old body with
-#let reconstruct-styled(it, new-child) = {
-  typst-builtin-styled(new-child, it.styles)
-}
+#let reconstruct-styled(it, new-child) = { typst-builtin-styled(new-child, it.styles) }
 
 
 /// Determine if a content is a metadata
 ///
 /// Example: `is-metadata(metadata((a: 1)))` returns `true`
-#let is-metadata(it) = {
-  type(it) == content and it.func() == metadata
-}
+#let is-metadata(it) = { type(it) == content and it.func() == metadata }
 
 
 /// Determine if a content is a metadata with a specific kind
@@ -200,16 +186,12 @@ input_file: tests/fixtures/packages/touying/utils.typ
 
 
 /// Determine if a content is a heading in a specific depth
-#let is-heading(it, depth: 9999) = {
-  type(it) == content and it.func() == heading and it.depth <= depth
-}
+#let is-heading(it, depth: 9999) = { type(it) == content and it.func() == heading and it.depth <= depth }
 
 
 /// Call a `self => {..}` function and return the result, or just return the content
 #let call-or-display(self, it) = {
-  if type(it) == function {
-    it = it(self)
-  }
+  if type(it) == function { it = it(self) }
   return [#it]
 }
 
@@ -245,9 +227,7 @@ input_file: tests/fixtures/packages/touying/utils.typ
 /// Capitalize a string
 #let capitalize(s) = {
   assert(type(s) == str, message: "s must be a string")
-  if s.len() == 0 {
-    return s
-  }
+  if s.len() == 0 { return s }
   let lowercase = lower(s)
   upper(lowercase.at(0)) + lowercase.slice(1)
 }
@@ -256,9 +236,7 @@ input_file: tests/fixtures/packages/touying/utils.typ
 /// Convert a string into title case
 #let titlecase(s) = {
   assert(type(s) == str, message: "s must be a string")
-  if s.len() == 0 {
-    return s
-  }
+  if s.len() == 0 { return s }
   s.split(" ").map(capitalize).join(" ")
 }
 
@@ -267,9 +245,7 @@ input_file: tests/fixtures/packages/touying/utils.typ
 ///
 /// - `it` is the heading
 #let short-heading(self: none, it) = {
-  if it == none {
-    return
-  }
+  if it == none { return }
   let convert-label-to-short-heading = if (
     type(self) == dictionary and "methods" in self and "convert-label-to-short-heading" in self.methods
   ) {
@@ -279,9 +255,7 @@ input_file: tests/fixtures/packages/touying/utils.typ
   }
   convert-label-to-short-heading = convert-label-to-short-heading.with(self: self)
   assert(type(it) == content and it.func() == heading, message: "it must be a heading")
-  if not it.has("label") {
-    return it.body
-  }
+  if not it.has("label") { return it.body }
   let lbl = str(it.label)
   return convert-label-to-short-heading(lbl)
 }
@@ -297,27 +271,21 @@ input_file: tests/fixtures/packages/touying/utils.typ
 #let current-heading(level: auto, hierachical: true, depth: 9999) = {
   let current-page = here().page()
   if not hierachical and level != auto {
-    let headings = query(heading).filter(h => (
-      h.location().page() <= current-page and h.level <= depth and h.level == level
-    ))
+    let headings = query(heading).filter(
+      h => (h.location().page() <= current-page and h.level <= depth and h.level == level),
+    )
     return headings.at(-1, default: none)
   }
   let headings = query(heading).filter(h => h.location().page() <= current-page and h.level <= depth)
-  if headings == () {
-    return
-  }
-  if level == auto {
-    return headings.last()
-  }
+  if headings == () { return }
+  if level == auto { return headings.last() }
   let current-level = headings.last().level
   let current-heading = headings.pop()
   while headings.len() > 0 and level < current-level {
     current-level = headings.last().level
     current-heading = headings.pop()
   }
-  if level == current-level {
-    return current-heading
-  }
+  if level == current-level { return current-heading }
 }
 
 
@@ -342,13 +310,7 @@ input_file: tests/fixtures/packages/touying/utils.typ
   depth: 9999,
   style: (setting: body => body, numbered: true, current-heading) => setting({
     if numbered and current-heading.numbering != none {
-      (
-        _typst-builtin-numbering(
-          current-heading.numbering,
-          ..counter(heading).at(current-heading.location()),
-        )
-          + h(.3em)
-      )
+      _typst-builtin-numbering(current-heading.numbering, ..counter(heading).at(current-heading.location())) + h(.3em)
     }
     current-heading.body
   }),
@@ -356,13 +318,7 @@ input_file: tests/fixtures/packages/touying/utils.typ
 ) = (
   context {
     let current-heading = current-heading(level: level, hierachical: hierachical, depth: depth)
-    if current-heading != none {
-      if style == none {
-        current-heading
-      } else {
-        style(..setting-args, current-heading)
-      }
-    }
+    if current-heading != none { if style == none { current-heading } else { style(..setting-args, current-heading) } }
   }
 )
 
@@ -409,14 +365,10 @@ input_file: tests/fixtures/packages/touying/utils.typ
     let sty = if sty.pos().len() > 1 {
       sty.pos().at(0)
     } else {
-      current-heading => {
-        short-heading(self: self, current-heading)
-      }
+      current-heading => { short-heading(self: self, current-heading) }
     }
     let current-heading = current-heading(level: level, hierachical: hierachical, depth: depth)
-    if current-heading != none {
-      setting(sty(current-heading))
-    }
+    if current-heading != none { setting(sty(current-heading)) }
   }
 )
 
@@ -450,14 +402,9 @@ input_file: tests/fixtures/packages/touying/utils.typ
     if it.func() == raw {
       if it.block {
         (
-          "\n"
-            + indent * " "
-            + "```"
-            + it.lang
-            + it.text.split("\n").map(l => "\n" + indent * " " + l).sum(default: "")
-            + "\n"
-            + indent * " "
-            + "```"
+          "\n" + indent * " " + "```" + it.lang + it.text.split("\n").map(l => "\n" + indent * " " + l).sum(
+            default: "",
+          ) + "\n" + indent * " " + "```"
         )
       } else {
         "`" + it.text + "`"
@@ -475,17 +422,9 @@ input_file: tests/fixtures/packages/touying/utils.typ
     } else if it.func() == parbreak {
       "\n\n" + indent * " "
     } else if it.func() == strong {
-      if mode == "md" {
-        "**" + markup-text(it.body) + "**"
-      } else {
-        "*" + markup-text(it.body) + "*"
-      }
+      if mode == "md" { "**" + markup-text(it.body) + "**" } else { "*" + markup-text(it.body) + "*" }
     } else if it.func() == emph {
-      if mode == "md" {
-        "*" + markup-text(it.body) + "*"
-      } else {
-        "_" + markup-text(it.body) + "_"
-      }
+      if mode == "md" { "*" + markup-text(it.body) + "*" } else { "_" + markup-text(it.body) + "_" }
     } else if it.func() == link and type(it.dest) == str {
       if mode == "md" {
         "[" + markup-text(it.body) + "](" + it.dest + ")"
@@ -503,17 +442,9 @@ input_file: tests/fixtures/packages/touying/utils.typ
     } else if it.has("body") {
       markup-text(it.body)
     } else if it.has("text") {
-      if type(it.text) == str {
-        it.text
-      } else {
-        markup-text(it.text)
-      }
+      if type(it.text) == str { it.text } else { markup-text(it.text) }
     } else if it.func() == smartquote {
-      if it.double {
-        "\""
-      } else {
-        "'"
-      }
+      if it.double { "\"" } else { "'" }
     } else {
       ""
     }
@@ -528,9 +459,7 @@ input_file: tests/fixtures/packages/touying/utils.typ
 
 #let _size-to-pt(size, container-dimension) = {
   let to-convert = size
-  if type(size) == ratio {
-    to-convert = container-dimension * size
-  }
+  if type(size) == ratio { to-convert = container-dimension * size }
   measure(v(to-convert)).height
 }
 
@@ -560,14 +489,7 @@ input_file: tests/fixtures/packages/touying/utils.typ
 /// - `height` is the height to fit the content to.
 ///
 /// - `body` is the content to fit.
-#let fit-to-height(
-  width: none,
-  prescale-width: none,
-  grow: true,
-  shrink: true,
-  height,
-  body,
-) = {
+#let fit-to-height(width: none, prescale-width: none, grow: true, shrink: true, height, body) = {
   // Place two labels with the requested vertical separation to be able to
   // measure their vertical distance in pt.
   // Using this approach instead of using `measure` allows us to accept fractions
@@ -596,34 +518,22 @@ input_file: tests/fixtures/packages/touying/utils.typ
     layout(container-size => {
       // Helper function to more easily grab absolute units
       let get-pts(body, w-or-h) = {
-        let dim = if w-or-h == "w" {
-          container-size.width
-        } else {
-          container-size.height
-        }
+        let dim = if w-or-h == "w" { container-size.width } else { container-size.height }
         _size-to-pt(body, dim)
       }
 
       // Provide a sensible initial width, which will define initial scale parameters.
       // Note this is different from the post-scale width, which is a limiting factor
       // on the allowable scaling ratio
-      let boxed-content = _limit-content-width(
-        width: prescale-width,
-        body,
-        container-size,
-      )
+      let boxed-content = _limit-content-width(width: prescale-width, body, container-size)
 
       // post-scaling width
       let mutable-width = width
-      if width == none {
-        mutable-width = container-size.width
-      }
+      if width == none { mutable-width = container-size.width }
       mutable-width = get-pts(mutable-width, "w")
 
       let size = measure(boxed-content)
-      if size.height == 0pt or size.width == 0pt {
-        return body
-      }
+      if size.height == 0pt or size.width == 0pt { return body }
       let h-ratio = available-height / size.height
       let w-ratio = mutable-width / size.width
       let ratio = calc.min(h-ratio, w-ratio) * 100%
@@ -635,11 +545,7 @@ input_file: tests/fixtures/packages/touying/utils.typ
         // fit. This is because scale doesn't update the layout information.
         // Boxing in a container without clipping will inform typst that content
         // will indeed fit in the remaining space
-        box(
-          width: new-width,
-          height: available-height,
-          scale(x: ratio, y: ratio, origin: top + left, boxed-content),
-        )
+        box(width: new-width, height: available-height, scale(x: ratio, y: ratio, origin: top + left, boxed-content))
       } else {
         body
       }
@@ -667,12 +573,7 @@ input_file: tests/fixtures/packages/touying/utils.typ
     if (content-width != 0pt and ((shrink and (width < content-width)) or (grow and (width > content-width)))) {
       let ratio = width / content-width * 100%
       // The first box keeps content from prematurely wrapping
-      let scaled = scale(
-        box(content, width: content-width),
-        origin: top + left,
-        x: ratio,
-        y: ratio,
-      )
+      let scaled = scale(box(content, width: content-width), origin: top + left, x: ratio, y: ratio)
       // The second box lets typst know the post-scaled dimensions, since `scale`
       // doesn't update layout information
       box(scaled, width: width, height: content-size.height * ratio)
@@ -700,9 +601,7 @@ input_file: tests/fixtures/packages/touying/utils.typ
       "`auto` fill value is not supported until typst provides utilities to" + " retrieve the current page background",
     )
   }
-  if type(fill) == str {
-    fill = rgb(fill)
-  }
+  if type(fill) == str { fill = rgb(fill) }
 
   let to-display = layout(layout-size => {
     context {
@@ -710,12 +609,8 @@ input_file: tests/fixtures/packages/touying/utils.typ
       let bounding-width = calc.min(body-size.width, layout-size.width)
       let wrapped-body-size = measure(box(body, width: bounding-width))
       let named = cover-args.named()
-      if "width" not in named {
-        named.insert("width", wrapped-body-size.width)
-      }
-      if "height" not in named {
-        named.insert("height", wrapped-body-size.height)
-      }
+      if "width" not in named { named.insert("width", wrapped-body-size.width) }
+      if "height" not in named { named.insert("height", wrapped-body-size.height) }
       if "outset" not in named {
         // This outset covers the tops of tall letters and the bottoms of letters with
         // descenders. Alternatively, we could use
@@ -726,18 +621,10 @@ input_file: tests/fixtures/packages/touying/utils.typ
         // of a color change.
         named.insert("outset", (top: 0.15em, bottom: 0.25em))
       }
-      stack(
-        spacing: -wrapped-body-size.height,
-        body,
-        rect(fill: fill, ..named, ..cover-args.pos()),
-      )
+      stack(spacing: -wrapped-body-size.height, body, rect(fill: fill, ..named, ..cover-args.pos()))
     }
   })
-  if inline {
-    box(to-display)
-  } else {
-    to-display
-  }
+  if inline { box(to-display) } else { to-display }
 }
 
 /// Update the alpha channel of a color.
@@ -756,14 +643,7 @@ input_file: tests/fixtures/packages/touying/utils.typ
 ///
 /// Example: `config-methods(cover: utils.semi-transparent-cover)`
 #let semi-transparent-cover(self: none, constructor: rgb, alpha: 85%, body) = {
-  cover-with-rect(
-    fill: update-alpha(
-      constructor: constructor,
-      self.page.fill,
-      alpha,
-    ),
-    body,
-  )
+  cover-with-rect(fill: update-alpha(constructor: constructor, self.page.fill, alpha), body)
 }
 
 
@@ -843,17 +723,9 @@ input_file: tests/fixtures/packages/touying/utils.typ
     let parts = _parse-subslide-indices(visible-subslides.text)
     check-visible(idx, parts)
   } else if type(visible-subslides) == dictionary {
-    let lower-okay = if "beginning" in visible-subslides {
-      visible-subslides.beginning <= idx
-    } else {
-      true
-    }
+    let lower-okay = if "beginning" in visible-subslides { visible-subslides.beginning <= idx } else { true }
 
-    let upper-okay = if "until" in visible-subslides {
-      visible-subslides.until >= idx
-    } else {
-      true
-    }
+    let upper-okay = if "until" in visible-subslides { visible-subslides.until >= idx } else { true }
 
     lower-okay and upper-okay
   } else {
@@ -872,12 +744,8 @@ input_file: tests/fixtures/packages/touying/utils.typ
     last-required-subslide(parts)
   } else if type(visible-subslides) == dictionary {
     let last = 0
-    if "beginning" in visible-subslides {
-      last = calc.max(last, visible-subslides.beginning)
-    }
-    if "until" in visible-subslides {
-      last = calc.max(last, visible-subslides.until)
-    }
+    if "beginning" in visible-subslides { last = calc.max(last, visible-subslides.beginning) }
+    if "until" in visible-subslides { last = calc.max(last, visible-subslides.until) }
     last
   } else {
     panic("you may only provide a single integer, an array of integers, or a string")
@@ -903,11 +771,7 @@ input_file: tests/fixtures/packages/touying/utils.typ
 /// - `uncover-cont` is the content to display when the content is visible in the subslide.
 #let uncover(self: none, visible-subslides, uncover-cont) = {
   let cover = self.methods.cover.with(self: self)
-  if check-visible(self.subslide, visible-subslides) {
-    uncover-cont
-  } else {
-    cover(uncover-cont)
-  }
+  if check-visible(self.subslide, visible-subslides) { uncover-cont } else { cover(uncover-cont) }
 }
 
 
@@ -928,9 +792,7 @@ input_file: tests/fixtures/packages/touying/utils.typ
 ///
 /// - `only-cont` is the content to display when the content is visible in the subslide.
 #let only(self: none, visible-subslides, only-cont) = {
-  if check-visible(self.subslide, visible-subslides) {
-    only-cont
-  }
+  if check-visible(self.subslide, visible-subslides) { only-cont }
 }
 
 
@@ -965,21 +827,11 @@ input_file: tests/fixtures/packages/touying/utils.typ
       let max-width = calc.max(..sizes.map(sz => sz.width))
       let max-height = calc.max(..sizes.map(sz => sz.height))
       for (subslides, content) in subslides-contents {
-        only(
-          self: self,
-          subslides,
-          box(
-            width: max-width,
-            height: max-height,
-            align(position, content),
-          ),
-        )
+        only(self: self, subslides, box(width: max-width, height: max-height, align(position, content)))
       }
     }
   } else {
-    for (subslides, content) in subslides-contents {
-      only(self: self, subslides, content)
-    }
+    for (subslides, content) in subslides-contents { only(self: self, subslides, content) }
   }
 }
 
@@ -997,18 +849,11 @@ input_file: tests/fixtures/packages/touying/utils.typ
 /// - `stretch` is a boolean indicating whether the content should be stretched to the maximum width and height. Default is `true`.
 ///
 ///   Important: If you use a zero-length content like context expression, you should set `stretch: false`.
-#let alternatives(
-  self: none,
-  start: 1,
-  repeat-last: true,
-  ..args,
-) = {
+#let alternatives(self: none, start: 1, repeat-last: true, ..args) = {
   let contents = args.pos()
   let kwargs = args.named()
   let subslides = range(start, start + contents.len())
-  if repeat-last {
-    subslides.last() = (beginning: subslides.last())
-  }
+  if repeat-last { subslides.last() = (beginning: subslides.last()) }
   alternatives-match(self: self, subslides.zip(contents), ..kwargs)
 }
 
@@ -1028,20 +873,9 @@ input_file: tests/fixtures/packages/touying/utils.typ
 /// - `stretch` is a boolean indicating whether the content should be stretched to the maximum width and height. Default is `true`.
 ///
 ///   Important: If you use a zero-length content like context expression, you should set `stretch: false`.
-#let alternatives-fn(
-  self: none,
-  start: 1,
-  end: none,
-  count: none,
-  ..kwargs,
-  fn,
-) = {
+#let alternatives-fn(self: none, start: 1, end: none, count: none, ..kwargs, fn) = {
   let end = if end == none {
-    if count == none {
-      panic("You must specify either end or count.")
-    } else {
-      start + count
-    }
+    if count == none { panic("You must specify either end or count.") } else { start + count }
   } else {
     end
   }
@@ -1102,9 +936,7 @@ input_file: tests/fixtures/packages/touying/utils.typ
     show-notes-on-second-screen in (none, bottom, right),
     message: "`show-notes-on-second-screen` should be `none`, `bottom` or `right`",
   )
-  if show-notes-on-second-screen != none {
-    slide-note-state.update(setting(note))
-  }
+  if show-notes-on-second-screen != none { slide-note-state.update(setting(note)) }
 }
 
 

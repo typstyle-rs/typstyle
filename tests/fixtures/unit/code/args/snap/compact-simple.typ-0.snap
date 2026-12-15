@@ -1,39 +1,17 @@
 ---
-source: tests/src/unit.rs
+source: tests/runner/whole_file.rs
 input_file: tests/fixtures/unit/code/args/compact-simple.typ
 ---
 #{
-  let f(
-    ..,
-  ) = {
-    none
-  }
+  let f(..) = none
 
-  f(
-    if true {
-      let x = 3
-    },
-  )
-  f(
-    if true {
-      let x = 3
-    },
-  )
-  f(
-    1111,
-    22222,
-    if true {
-      let x = 3
-      let y = 4
-    },
-  )
-  f(
-    1111,
-    if true {
-      let x = 3
-    },
-    22222,
-  )
+  f(if true { let x = 3 })
+  f(if true { let x = 3 })
+  f(1111, 22222, if true {
+    let x = 3
+    let y = 4
+  })
+  f(1111, if true { let x = 3 }, 22222)
   f(
     1111,
     if true {
@@ -44,93 +22,20 @@ input_file: tests/fixtures/unit/code/args/compact-simple.typ
   )
 
   let base-weight = none
-  assert(
-    base-weight
-      in (
-        auto,
-        none,
-      )
-      or type(
-        base-weight,
-      )
-        in (
-          str,
-          int,
-        ),
-    message: "`base-weight` should be `auto`, `none`, `int` or `str` type.",
-  )
+  assert(base-weight in (auto, none) or type(base-weight) in (str, int), message: "`base-weight` should be `auto`, `none`, `int` or `str` type.")
 
-  f(
-    111111
-      + 2222222,
-  )
-  f(
-    000,
-    111111
-      + 2222222,
-  )
+  f(111111 + 2222222)
+  f(000, 111111 + 2222222)
   f({})
   f({})
-  f(
-    context {
-      1
-    },
-  )
-  f(
-    context {
-      1
-    },
-  )
+  f(context { 1 })
+  f(context { 1 })
 }
 
 
-#{
-  let c = (
-    1
-      + 2
-        * 3
-      == 4
-        + 5
-      and 6
-        < 7
-  )
-}
-#let c = (
-  1
-    + 2
-      * 3
-    == 4
-      + 5
-    and 6
-      < 7
-)
+#{ let c = 1 + 2 * 3 == 4 + 5 and 6 < 7 }
+#let c = 1 + 2 * 3 == 4 + 5 and 6 < 7
 
-#str(
-  "Unsupported content type "
-    + str(
-      type(
-        content,
-      ),
-    )
-    + "! "
-    + "Provide your own `draw-node` implementation.",
-)
+#str("Unsupported content type " + str(type(content)) + "! " + "Provide your own `draw-node` implementation.")
 
-#(
-  (
-    (
-      1,
-      2,
-    ),
-    2,
-    3,
-  )
-    .rev()
-    .rev()
-    .at(
-      0,
-    )
-    .rev()
-    .rev()
-    .rev()
-)
+#((1, 2), 2, 3).rev().rev().at(0).rev().rev().rev()

@@ -1,5 +1,5 @@
 ---
-source: tests/src/unit.rs
+source: tests/runner/whole_file.rs
 input_file: tests/fixtures/unit/code/args/compact-complex.typ
 ---
 #let f(..args) = {
@@ -33,14 +33,10 @@ input_file: tests/fixtures/unit/code/args/compact-complex.typ
 #f("pos1", name1: [named1], "pos2", name2: [named2], "pos3")
 
 // Function calls with only named arguments
-#f(
-  last: "z",
-  first: "a",
-  middle: {
-    let x = 1
-    x + 1
-  },
-)
+#f(last: "z", first: "a", middle: {
+  let x = 1
+  x + 1
+})
 
 // Nested function calls with named arguments
 #f(
@@ -158,12 +154,9 @@ input_file: tests/fixtures/unit/code/args/compact-complex.typ
 )
 
 // Similar markup structures
-#f(
-  text(red)[colored],
-  text(blue)[colored],
-  text(green)[colored],
-  text(purple)[colored],
-)
+#f(text(red)[colored], text(blue)[colored], text(green)[colored], text(
+  purple,
+)[colored])
 
 // Similar nested function patterns
 #f(
@@ -210,10 +203,7 @@ input_file: tests/fixtures/unit/code/args/compact-complex.typ
   (shallow: 3),
   (
     complex: (
-      nested: (
-        dict: "value",
-        array: (1, 2, 3),
-      ),
+      nested: (dict: "value", array: (1, 2, 3)),
       blocks: [
         Multiple line
         content here
@@ -382,13 +372,8 @@ input_file: tests/fixtures/unit/code/args/compact-complex.typ
 ])
 
 // Nested function calls
-#f(1, f(2, 3), f(4, 5), f(
-  "nested",
-  "function",
-  "calls",
-  [with multiple
-    lines of content],
-))
+#f(1, f(2, 3), f(4, 5), f("nested", "function", "calls", [with multiple
+  lines of content]))
 
 // Mixed code and content structures
 #f(
@@ -402,17 +387,10 @@ input_file: tests/fixtures/unit/code/args/compact-complex.typ
   }),
   f((ax: 1), [text]),
   {
-    let nested = f(
-      data: [Content],
-      style: (
-        size: 12pt,
-        color: blue,
-      ),
-      block: [
-        Formatted #emph[text]
-        with #strong[markup]
-      ],
-    )
+    let nested = f(data: [Content], style: (size: 12pt, color: blue), block: [
+      Formatted #emph[text]
+      with #strong[markup]
+    ])
     nested
   },
 )
@@ -438,9 +416,7 @@ input_file: tests/fixtures/unit/code/args/compact-complex.typ
 // Code blocks with loops
 #f([inline], emph[markup], text(red)[colored], {
   let result = ""
-  for i in range(5) {
-    result += str(i)
-  }
+  for i in range(5) { result += str(i) }
   result
 })
 
@@ -521,23 +497,7 @@ input_file: tests/fixtures/unit/code/args/compact-complex.typ
 )
 
 // Nested structures with inconsistent parentheses
-#f(
-  ("A", "B"),
-  ("C",),
-  ("D", "E"),
-)
+#f(("A", "B"), ("C",), ("D", "E"))
 
 // Dictionary with extra parentheses and similar last argument
-#f(
-  (
-    (
-      key1: "value1",
-      key2: "value2",
-    )
-  ),
-  "middle",
-  (
-    key3: "value3",
-    key4: "value4",
-  ),
-)
+#f((key1: "value1", key2: "value2"), "middle", (key3: "value3", key4: "value4"))

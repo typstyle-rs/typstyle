@@ -1,5 +1,5 @@
 ---
-source: tests/src/unit.rs
+source: tests/runner/whole_file.rs
 input_file: tests/fixtures/unit/off/content-func-call.typ
 ---
 // DUMMY
@@ -11,17 +11,13 @@ auto, auto),
   [*Area*],
   [*Parameters*],
   [Some image],
-  $
-    pi h (D^2 - d^2) / 4
-  $,
+  $ pi h (D^2 - d^2) / 4 $,
   /* @typstyle off */ [
       $h$: height \
     $D$: outer radius \
          $d$: inner radius
   ],
   [Another Image],
-  $
-    sqrt(2) / 12 a^3
-  $,
+  $ sqrt(2) / 12 a^3 $,
   [$a$: edge length]
 )

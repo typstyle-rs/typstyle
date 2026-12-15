@@ -93,8 +93,7 @@ The following code block demonstrates *inline statistical calculations* embedded
   let mean = (
     y-values.fold(0, (sum, val) => (
       sum + val
-    ))
-      / y-values.len()
+    )) / y-values.len()
   )
   let variance = (
     y-values.fold(0, (
@@ -212,20 +211,17 @@ Here we compare multiple datasets generated under different conditions:
       stats: (
         mean: values.fold(0, (s, v) => (
           s + v
-        ))
-          / values.len(),
+        )) / values.len(),
         std: {
           let mean = (
             values.fold(0, (s, v) => (
               s + v
-            ))
-              / values.len()
+            )) / values.len()
           )
           let variance = (
             values.fold(0, (s, v) => (
               s + calc.pow(v - mean, 2)
-            ))
-              / values.len()
+            )) / values.len()
           )
           calc.sqrt(variance)
         },
@@ -270,9 +266,9 @@ Here we compare multiple datasets generated under different conditions:
     condition,
   )
   let samples = range(20).map(i => (
-    params.effect
-      + (random(seed: i) - 0.5)
-        * params.variance
+    params.effect + (
+      random(seed: i) - 0.5
+    ) * params.variance
   ))
 
   (
@@ -280,8 +276,7 @@ Here we compare multiple datasets generated under different conditions:
     samples: samples,
     mean: samples.fold(0, (s, v) => (
       s + v
-    ))
-      / samples.len(),
+    )) / samples.len(),
     effect-size: params.effect,
   )
 }

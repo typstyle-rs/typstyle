@@ -1,5 +1,5 @@
 ---
-source: tests/src/unit.rs
+source: tests/runner/whole_file.rs
 input_file: tests/fixtures/unit/markup/spaces2-reflow.typ
 ---
 /// typstyle: wrap-text
@@ -10,15 +10,10 @@ are
 trimmed
 
 = In Heading
-- In
-  list
-  item
-+ In
-  enum
-  item
+- In list item
++ In enum item
 
-/ spaces in terms: are
-  trimmed
+/ spaces in terms: are trimmed
 
 
 spaces
@@ -40,16 +35,8 @@ the
 following
 cases:
 
-#[
-  in
-  content
-  block
-]
-#[but
-  not
-  in
-  this
-  one
+#[ in content block ]
+#[but not in this one
 ]
 
 *
@@ -70,13 +57,6 @@ syntax
 _
 
 
-#[
-  - with
-    blocky
-    content
-    inside
-]
-#[$
-  "equation is also blocky"
-$]
+#[- with blocky content inside]
+#[$ "equation is also blocky" $]
 #[= But heading is ok]

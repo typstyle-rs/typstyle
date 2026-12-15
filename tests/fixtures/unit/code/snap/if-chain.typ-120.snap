@@ -7,13 +7,9 @@ input_file: tests/fixtures/unit/code/if-chain.typ
 #if a < b { true } else if c < d [  false ] else if 1 + 2 == 3 [*strong*] else { none }
 
 #if a < b { true } else if c < d [
-  false ] else if 1 + 2 == 3 [*strong*] else {
-  none
-}
+  false ] else if 1 + 2 == 3 [*strong*] else { none }
 
-#if a < b {
-  true
-} else if c < d [  false ] else if 1 + 2 == 3 [
+#if a < b { true } else if c < d [  false ] else if 1 + 2 == 3 [
   *strong*] else { none }
 
 #{
@@ -22,13 +18,9 @@ input_file: tests/fixtures/unit/code/if-chain.typ
   if a < b { true } else if c < d [  false ] else if 1 + 2 == 3 [*strong*] else { none }
 
   if a < b { true } else if c < d [
-    false ] else if 1 + 2 == 3 [*strong*] else {
-    none
-  }
+    false ] else if 1 + 2 == 3 [*strong*] else { none }
 
-  if a < b {
-    true
-  } else if c < d [  false ] else if 1 + 2 == 3 [
+  if a < b { true } else if c < d [  false ] else if 1 + 2 == 3 [
     *strong*] else { none }
 }
 
@@ -87,13 +79,7 @@ input_file: tests/fixtures/unit/code/if-chain.typ
 }
 
 #{
-  if a {
-    x
-  } else if b {
-    y
-  } else {
-    z
-  }
+  if a { x } else if b { y } else { z }
   if a {} else if b { x } else {}
   if a [content] else if b { suffix } else { z }
   if { ok } { x } else { y }

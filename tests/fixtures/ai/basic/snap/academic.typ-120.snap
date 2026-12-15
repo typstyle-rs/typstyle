@@ -1,5 +1,5 @@
 ---
-source: tests/src/unit.rs
+source: tests/runner/whole_file.rs
 input_file: tests/fixtures/ai/basic/academic.typ
 ---
 /// typstyle: wrap_text
@@ -45,10 +45,8 @@ $ sum_(i=1)^n x_i = integral_0^infinity f(x) dif x $
 
 = Results
 
-#figure(
-  rect(width: 100%, height: 100pt, fill: gray.lighten(80%)),
-  caption: [Placeholder for performance visualization chart.],
-)
+#figure(rect(width: 100%, height: 100pt, fill: gray.lighten(80%)), caption: [Placeholder for performance visualization
+  chart.])
 
 Performance improved significantly with larger document sizes, suggesting efficient memory management and processing
 optimization.

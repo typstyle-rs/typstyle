@@ -1,36 +1,8 @@
 ---
-source: tests/src/unit.rs
+source: tests/runner/whole_file.rs
 input_file: tests/fixtures/unit/code/dot-chain.typ
-snapshot_kind: text
 ---
 #{
-  let a = (
-    1,
-    (
-      2,
-      (
-        3,
-        (
-          4,
-        ),
-      ),
-    ),
-  )
-  a
-    .at(
-      1,
-      default: 0,
-    )
-    .at(
-      1,
-      default: 0,
-    )
-    .at(
-      1,
-      default: 0,
-    )
-    .at(
-      4,
-      default: 0,
-    )
+  let a = (1, (2, (3, (4,))))
+  a.at(1, default: 0).at(1, default: 0).at(1, default: 0).at(4, default: 0)
 }

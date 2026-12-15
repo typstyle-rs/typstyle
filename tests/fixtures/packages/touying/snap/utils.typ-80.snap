@@ -1,5 +1,5 @@
 ---
-source: tests/src/unit.rs
+source: tests/runner/whole_file.rs
 input_file: tests/fixtures/packages/touying/utils.typ
 ---
 /*
@@ -22,9 +22,8 @@ input_file: tests/fixtures/packages/touying/utils.typ
   let res = dict-a
   for key in dict-b.keys() {
     if (
-      key in res
-        and type(res.at(key)) == dictionary
-        and type(dict-b.at(key)) == dictionary
+      key in res and type(res.at(key)) == dictionary and type(dict-b.at(key))
+        == dictionary
     ) {
       res.insert(key, add-dicts(res.at(key), dict-b.at(key)))
     } else {
@@ -44,9 +43,7 @@ input_file: tests/fixtures/packages/touying/utils.typ
     message: "You must provide dictionaries as positional arguments",
   )
   let res = init-dict
-  for dict in dicts.pos() {
-    res = add-dicts(res, dict)
-  }
+  for dict in dicts.pos() { res = add-dicts(res, dict) }
   return res
 }
 
@@ -102,12 +99,8 @@ input_file: tests/fixtures/packages/touying/utils.typ
 #let trim(arr, empty-contents: ([], [ ], parbreak(), linebreak())) = {
   let i = 0
   let j = arr.len() - 1
-  while i != arr.len() and arr.at(i) in empty-contents {
-    i += 1
-  }
-  while j != i - 1 and arr.at(j) in empty-contents {
-    j -= 1
-  }
+  while i != arr.len() and arr.at(i) in empty-contents { i += 1 }
+  while j != i - 1 and arr.at(j) in empty-contents { j -= 1 }
   arr.slice(i, j + 1)
 }
 
@@ -216,17 +209,14 @@ input_file: tests/fixtures/packages/touying/utils.typ
 /// Determine if a content is a metadata
 ///
 /// Example: `is-metadata(metadata((a: 1)))` returns `true`
-#let is-metadata(it) = {
-  type(it) == content and it.func() == metadata
-}
+#let is-metadata(it) = { type(it) == content and it.func() == metadata }
 
 
 /// Determine if a content is a metadata with a specific kind
 #let is-kind(it, kind) = {
   (
-    is-metadata(it)
-      and type(it.value) == dictionary
-      and it.value.at("kind", default: none) == kind
+    is-metadata(it) and type(it.value)
+      == dictionary and it.value.at("kind", default: none) == kind
   )
 }
 
@@ -239,9 +229,7 @@ input_file: tests/fixtures/packages/touying/utils.typ
 
 /// Call a `self => {..}` function and return the result, or just return the content
 #let call-or-display(self, it) = {
-  if type(it) == function {
-    it = it(self)
-  }
+  if type(it) == function { it = it(self) }
   return [#it]
 }
 
@@ -280,9 +268,7 @@ input_file: tests/fixtures/packages/touying/utils.typ
 /// Capitalize a string
 #let capitalize(s) = {
   assert(type(s) == str, message: "s must be a string")
-  if s.len() == 0 {
-    return s
-  }
+  if s.len() == 0 { return s }
   let lowercase = lower(s)
   upper(lowercase.at(0)) + lowercase.slice(1)
 }
@@ -291,9 +277,7 @@ input_file: tests/fixtures/packages/touying/utils.typ
 /// Convert a string into title case
 #let titlecase(s) = {
   assert(type(s) == str, message: "s must be a string")
-  if s.len() == 0 {
-    return s
-  }
+  if s.len() == 0 { return s }
   s.split(" ").map(capitalize).join(" ")
 }
 
@@ -302,13 +286,10 @@ input_file: tests/fixtures/packages/touying/utils.typ
 ///
 /// - `it` is the heading
 #let short-heading(self: none, it) = {
-  if it == none {
-    return
-  }
+  if it == none { return }
   let convert-label-to-short-heading = if (
-    type(self) == dictionary
-      and "methods" in self
-      and "convert-label-to-short-heading" in self.methods
+    type(self) == dictionary and "methods"
+      in self and "convert-label-to-short-heading" in self.methods
   ) {
     self.methods.convert-label-to-short-heading
   } else {
@@ -323,9 +304,7 @@ input_file: tests/fixtures/packages/touying/utils.typ
     type(it) == content and it.func() == heading,
     message: "it must be a heading",
   )
-  if not it.has("label") {
-    return it.body
-  }
+  if not it.has("label") { return it.body }
   let lbl = str(it.label)
   return convert-label-to-short-heading(lbl)
 }
@@ -342,30 +321,23 @@ input_file: tests/fixtures/packages/touying/utils.typ
   let current-page = here().page()
   if not hierachical and level != auto {
     let headings = query(heading).filter(h => (
-      h.location().page() <= current-page
-        and h.level <= depth
-        and h.level == level
+      h.location().page() <= current-page and h.level <= depth and h.level
+        == level
     ))
     return headings.at(-1, default: none)
   }
-  let headings = query(heading).filter(h => (
-    h.location().page() <= current-page and h.level <= depth
-  ))
-  if headings == () {
-    return
-  }
-  if level == auto {
-    return headings.last()
-  }
+  let headings = query(heading).filter(
+    h => h.location().page() <= current-page and h.level <= depth,
+  )
+  if headings == () { return }
+  if level == auto { return headings.last() }
   let current-level = headings.last().level
   let current-heading = headings.pop()
   while headings.len() > 0 and level < current-level {
     current-level = headings.last().level
     current-heading = headings.pop()
   }
-  if level == current-level {
-    return current-heading
-  }
+  if level == current-level { return current-heading }
 }
 
 
@@ -394,8 +366,7 @@ input_file: tests/fixtures/packages/touying/utils.typ
         _typst-builtin-numbering(
           current-heading.numbering,
           ..counter(heading).at(current-heading.location()),
-        )
-          + h(.3em)
+        ) + h(.3em)
       )
     }
     current-heading.body
@@ -441,9 +412,8 @@ input_file: tests/fixtures/packages/touying/utils.typ
       depth: depth,
     )
     if (
-      current-heading != none
-        and numbering == auto
-        and current-heading.numbering != none
+      current-heading != none and numbering
+        == auto and current-heading.numbering != none
     ) {
       _typst-builtin-numbering(
         current-heading.numbering,
@@ -480,18 +450,14 @@ input_file: tests/fixtures/packages/touying/utils.typ
     let sty = if sty.pos().len() > 1 {
       sty.pos().at(0)
     } else {
-      current-heading => {
-        short-heading(self: self, current-heading)
-      }
+      current-heading => { short-heading(self: self, current-heading) }
     }
     let current-heading = current-heading(
       level: level,
       hierachical: hierachical,
       depth: depth,
     )
-    if current-heading != none {
-      setting(sty(current-heading))
-    }
+    if current-heading != none { setting(sty(current-heading)) }
   }
 )
 
@@ -525,18 +491,9 @@ input_file: tests/fixtures/packages/touying/utils.typ
     if it.func() == raw {
       if it.block {
         (
-          "\n"
-            + indent * " "
-            + "```"
-            + it.lang
-            + it
-              .text
-              .split("\n")
-              .map(l => "\n" + indent * " " + l)
-              .sum(default: "")
-            + "\n"
-            + indent * " "
-            + "```"
+          "\n" + indent * " " + "```" + it.lang + it.text.split("\n").map(
+            l => "\n" + indent * " " + l,
+          ).sum(default: "") + "\n" + indent * " " + "```"
         )
       } else {
         "`" + it.text + "`"
@@ -549,12 +506,9 @@ input_file: tests/fixtures/packages/touying/utils.typ
       "\n" + indent * " " + "- " + indent-markup-text(it.body)
     } else if it.func() == terms.item {
       (
-        "\n"
-          + indent * " "
-          + "/ "
-          + markup-text(it.term)
-          + ": "
-          + indent-markup-text(it.description)
+        "\n" + indent * " " + "/ " + markup-text(
+          it.term,
+        ) + ": " + indent-markup-text(it.description)
       )
     } else if it.func() == linebreak {
       "\n" + indent * " "
@@ -589,17 +543,9 @@ input_file: tests/fixtures/packages/touying/utils.typ
     } else if it.has("body") {
       markup-text(it.body)
     } else if it.has("text") {
-      if type(it.text) == str {
-        it.text
-      } else {
-        markup-text(it.text)
-      }
+      if type(it.text) == str { it.text } else { markup-text(it.text) }
     } else if it.func() == smartquote {
-      if it.double {
-        "\""
-      } else {
-        "'"
-      }
+      if it.double { "\"" } else { "'" }
     } else {
       ""
     }
@@ -614,9 +560,7 @@ input_file: tests/fixtures/packages/touying/utils.typ
 
 #let _size-to-pt(size, container-dimension) = {
   let to-convert = size
-  if type(size) == ratio {
-    to-convert = container-dimension * size
-  }
+  if type(size) == ratio { to-convert = container-dimension * size }
   measure(v(to-convert)).height
 }
 
@@ -701,15 +645,11 @@ input_file: tests/fixtures/packages/touying/utils.typ
 
       // post-scaling width
       let mutable-width = width
-      if width == none {
-        mutable-width = container-size.width
-      }
+      if width == none { mutable-width = container-size.width }
       mutable-width = get-pts(mutable-width, "w")
 
       let size = measure(boxed-content)
-      if size.height == 0pt or size.width == 0pt {
-        return body
-      }
+      if size.height == 0pt or size.width == 0pt { return body }
       let h-ratio = available-height / size.height
       let w-ratio = mutable-width / size.width
       let ratio = calc.min(h-ratio, w-ratio) * 100%
@@ -751,11 +691,10 @@ input_file: tests/fixtures/packages/touying/utils.typ
     let content-width = content-size.width
     let width = _size-to-pt(width, layout-size.width)
     if (
-      content-width != 0pt
-        and (
-          (shrink and (width < content-width))
-            or (grow and (width > content-width))
-        )
+      content-width != 0pt and (
+        (shrink and (width < content-width))
+          or (grow and (width > content-width))
+      )
     ) {
       let ratio = width / content-width * 100%
       // The first box keeps content from prematurely wrapping
@@ -793,9 +732,7 @@ input_file: tests/fixtures/packages/touying/utils.typ
         + " retrieve the current page background",
     )
   }
-  if type(fill) == str {
-    fill = rgb(fill)
-  }
+  if type(fill) == str { fill = rgb(fill) }
 
   let to-display = layout(layout-size => {
     context {
@@ -803,9 +740,7 @@ input_file: tests/fixtures/packages/touying/utils.typ
       let bounding-width = calc.min(body-size.width, layout-size.width)
       let wrapped-body-size = measure(box(body, width: bounding-width))
       let named = cover-args.named()
-      if "width" not in named {
-        named.insert("width", wrapped-body-size.width)
-      }
+      if "width" not in named { named.insert("width", wrapped-body-size.width) }
       if "height" not in named {
         named.insert("height", wrapped-body-size.height)
       }
@@ -826,11 +761,7 @@ input_file: tests/fixtures/packages/touying/utils.typ
       )
     }
   })
-  if inline {
-    box(to-display)
-  } else {
-    to-display
-  }
+  if inline { box(to-display) } else { to-display }
 }
 
 /// Update the alpha channel of a color.
@@ -853,11 +784,7 @@ input_file: tests/fixtures/packages/touying/utils.typ
 /// Example: `config-methods(cover: utils.semi-transparent-cover)`
 #let semi-transparent-cover(self: none, constructor: rgb, alpha: 85%, body) = {
   cover-with-rect(
-    fill: update-alpha(
-      constructor: constructor,
-      self.page.fill,
-      alpha,
-    ),
+    fill: update-alpha(constructor: constructor, self.page.fill, alpha),
     body,
   )
 }
@@ -1033,9 +960,7 @@ input_file: tests/fixtures/packages/touying/utils.typ
 ///
 /// - `only-cont` is the content to display when the content is visible in the subslide.
 #let only(self: none, visible-subslides, only-cont) = {
-  if check-visible(self.subslide, visible-subslides) {
-    only-cont
-  }
+  if check-visible(self.subslide, visible-subslides) { only-cont }
 }
 
 
@@ -1078,11 +1003,7 @@ input_file: tests/fixtures/packages/touying/utils.typ
         only(
           self: self,
           subslides,
-          box(
-            width: max-width,
-            height: max-height,
-            align(position, content),
-          ),
+          box(width: max-width, height: max-height, align(position, content)),
         )
       }
     }
@@ -1107,18 +1028,11 @@ input_file: tests/fixtures/packages/touying/utils.typ
 /// - `stretch` is a boolean indicating whether the content should be stretched to the maximum width and height. Default is `true`.
 ///
 ///   Important: If you use a zero-length content like context expression, you should set `stretch: false`.
-#let alternatives(
-  self: none,
-  start: 1,
-  repeat-last: true,
-  ..args,
-) = {
+#let alternatives(self: none, start: 1, repeat-last: true, ..args) = {
   let contents = args.pos()
   let kwargs = args.named()
   let subslides = range(start, start + contents.len())
-  if repeat-last {
-    subslides.last() = (beginning: subslides.last())
-  }
+  if repeat-last { subslides.last() = (beginning: subslides.last()) }
   alternatives-match(self: self, subslides.zip(contents), ..kwargs)
 }
 

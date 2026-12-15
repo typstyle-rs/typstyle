@@ -1,5 +1,5 @@
 ---
-source: tests/src/unit.rs
+source: tests/runner/whole_file.rs
 input_file: tests/fixtures/packages/tidy-new-parser.typ
 ---
 /*
@@ -48,8 +48,8 @@ input_file: tests/fixtures/packages/tidy-new-parser.typ
   for c in text {
     let ignore-char = false
     if (
-      c == "\""
-        and previous-char != "\\"
+      c == "\"" and previous-char
+        != "\\"
     ) {
       if literal-mode == none {
         literal-mode = "\""
@@ -176,14 +176,13 @@ input_file: tests/fixtures/packages/tidy-new-parser.typ
   label-prefix: "",
   first-line-number: 0,
 ) = {
-  let description = lines
-    .enumerate(start: first-line-number)
-    .map(
-      eval-doc-comment-test.with(
-        label-prefix: label-prefix,
-      ),
-    )
-    .join("\n")
+  let description = lines.enumerate(
+    start: first-line-number,
+  ).map(
+    eval-doc-comment-test.with(
+      label-prefix: label-prefix,
+    ),
+  ).join("\n")
 
   if description == none {
     description = ""
@@ -192,11 +191,10 @@ input_file: tests/fixtures/packages/tidy-new-parser.typ
   let types = none
   if description.contains("->") {
     let parts = description.split("->")
-    types = parts
-      .last()
-      .replace(",", "|")
-      .split("|")
-      .map(str.trim)
+    types = parts.last().replace(
+      ",",
+      "|",
+    ).split("|").map(str.trim)
     description = parts
       .slice(0, -1)
       .join("->")
@@ -213,31 +211,30 @@ input_file: tests/fixtures/packages/tidy-new-parser.typ
   (description: "asd", types: none),
 )
 #assert.eq(
-  parse-description-and-types((
-    "->int",
-  )),
+  parse-description-and-types(
+    ("->int",),
+  ),
   (description: "", types: ("int",)),
 )
 #assert.eq(
-  parse-description-and-types((
-    " -> int",
-  )),
+  parse-description-and-types(
+    (" -> int",),
+  ),
   (description: "", types: ("int",)),
 )
 #assert.eq(
-  parse-description-and-types((
-    "abcdefg -> int",
-  )),
+  parse-description-and-types(
+    ("abcdefg -> int",),
+  ),
   (
     description: "abcdefg",
     types: ("int",),
   ),
 )
 #assert.eq(
-  parse-description-and-types((
-    "abcdefg",
-    "-> int",
-  )),
+  parse-description-and-types(
+    ("abcdefg", "-> int"),
+  ),
   (
     description: "abcdefg",
     types: ("int",),
@@ -289,9 +286,9 @@ input_file: tests/fixtures/packages/tidy-new-parser.typ
       // name: param-parts.first(),
       description: description,
     )
-    if param-parts.len() == 2 {
-      param-info.default = param-parts.last()
-    }
+    if (
+      param-parts.len() == 2
+    ) { param-info.default = param-parts.last() }
     if types != none {
       param-info.types = types
     }
@@ -338,9 +335,9 @@ input_file: tests/fixtures/packages/tidy-new-parser.typ
 
 #let parameter-parser(state, line) = {
   if line.starts-with("///") {
-    state
-      .unmatched-description
-      .push(line.slice(3))
+    state.unmatched-description.push(
+      line.slice(3),
+    )
   } else {
     state.unfinished-param += trim-trailing-comments(
       line,
@@ -373,25 +370,24 @@ input_file: tests/fixtures/packages/tidy-new-parser.typ
       }
     }
     if (
-      args.len() > 0
-        and (
-          state
-            .unfinished-param
-            .ends-with(",")
-            or state.state == "finished"
-        )
+      args.len() > 0 and (
+        state
+          .unfinished-param
+          .ends-with(",") or state.state
+          == "finished"
+      )
     ) {
       state.params.push((
         name: args.first(),
         desc-lines: state.unmatched-description,
       ))
       state.unmatched-description = ()
-      state.params += args
-        .slice(1)
-        .map(arg => (
+      state.params += args.slice(1).map(
+        arg => (
           name: arg,
           desc-lines: (),
-        ))
+        ),
+      )
       state.unfinished-param = ""
     }
   }
@@ -509,9 +505,9 @@ input_file: tests/fixtures/packages/tidy-new-parser.typ
           args: args,
         ))
         if curry-info != none {
-          definitions
-            .at(-1)
-            .curry-info = curry-info
+          definitions.at(
+            -1,
+          ).curry-info = curry-info
           curry-info = none
         }
       }
@@ -573,12 +569,12 @@ input_file: tests/fixtures/packages/tidy-new-parser.typ
   )
   (
     description: module-description,
-    functions: definitions.filter(x => (
-      "args" in x
-    )),
-    variables: definitions.filter(x => (
-      "args" not in x
-    )),
+    functions: definitions.filter(
+      x => "args" in x,
+    ),
+    variables: definitions.filter(
+      x => "args" not in x,
+    ),
   )
 }
 #{
@@ -591,21 +587,18 @@ input_file: tests/fixtures/packages/tidy-new-parser.typ
   )
   ```.text
 
-  assert.eq(
-    parse(src).functions,
+  assert.eq(parse(src).functions, (
     (
-      (
-        name: "func",
-        description: "Description",
-        args: (
-          pos: (description: ""),
-          named: (
-            description: "",
-            default: "2",
-          ),
+      name: "func",
+      description: "Description",
+      args: (
+        pos: (description: ""),
+        named: (
+          description: "",
+          default: "2",
         ),
-        return-types: none,
       ),
+      return-types: none,
     ),
-  )
+  ))
 }

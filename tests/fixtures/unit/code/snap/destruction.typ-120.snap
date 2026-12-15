@@ -1,5 +1,5 @@
 ---
-source: tests/src/unit.rs
+source: tests/runner/whole_file.rs
 input_file: tests/fixtures/unit/code/destruction.typ
 ---
 #let (n, ..) = layout-node(node, 0, ctx)
@@ -10,11 +10,7 @@ input_file: tests/fixtures/unit/code/destruction.typ
   ..authors.map(author => align(center, text(font: author-font, author))),
 )
 
-#let books = (
-  Shakespeare: "Hamlet",
-  Homer: ("The Odyssey", "The Iliad"),
-  Austen: "Persuasion",
-)
+#let books = (Shakespeare: "Hamlet", Homer: ("The Odyssey", "The Iliad"), Austen: "Persuasion")
 
 #let (Austen,) = books
 Austen wrote #Austen.

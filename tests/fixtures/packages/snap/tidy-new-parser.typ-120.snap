@@ -30,11 +30,7 @@ input_file: tests/fixtures/packages/tidy-new-parser.typ
   let count-processed-chars = 1
 
   let maybe-split-argument(arg, is-named) = {
-    if is-named {
-      return split-once(arg, ":").map(str.trim)
-    } else {
-      return (arg.trim(),)
-    }
+    if is-named { return split-once(arg, ":").map(str.trim) } else { return (arg.trim(),) }
   }
 
   for c in text {
@@ -81,41 +77,21 @@ input_file: tests/fixtures/packages/tidy-new-parser.typ
   }
   // arg = arg.trim()
   // if arg != "" { args.push(arg) }
-  return (
-    args: args,
-    brace-level: brace-level - 1,
-    processed-chars: count-processed-chars - 1,
-  )
+  return (args: args, brace-level: brace-level - 1, processed-chars: count-processed-chars - 1)
 }
 
-#assert.eq(
-  parse-argument-list("text)"),
-  (args: (("text",),), brace-level: -1, processed-chars: 5),
-)
-#assert.eq(
-  parse-argument-list("pos,"),
-  (args: (("pos",),), brace-level: 0, processed-chars: 4),
-)
-#assert.eq(
-  parse-argument-list("12, 13, a)"),
-  (args: (("12",), ("13",), ("a",)), brace-level: -1, processed-chars: 10),
-)
-#assert.eq(
-  parse-argument-list("a: 2, b: 3)"),
-  (args: (("a", "2"), ("b", "3")), brace-level: -1, processed-chars: 11),
-)
+#assert.eq(parse-argument-list("text)"), (args: (("text",),), brace-level: -1, processed-chars: 5))
+#assert.eq(parse-argument-list("pos,"), (args: (("pos",),), brace-level: 0, processed-chars: 4))
+#assert.eq(parse-argument-list("12, 13, a)"), (args: (("12",), ("13",), ("a",)), brace-level: -1, processed-chars: 10))
+#assert.eq(parse-argument-list("a: 2, b: 3)"), (args: (("a", "2"), ("b", "3")), brace-level: -1, processed-chars: 11))
 
 
 #let eval-doc-comment-test((line-number, line), label-prefix: "") = {
   if line.starts-with(" >>> ") {
     return (
-      " #test(`"
-        + line.slice(8)
-        + "`, source-location: (module: \""
-        + parse-info.label-prefix
-        + "\", line: "
-        + str(line-number)
-        + "))"
+      " #test(`" + line.slice(8) + "`, source-location: (module: \"" + parse-info.label-prefix + "\", line: " + str(
+        line-number,
+      ) + "))"
     )
   }
   line
@@ -123,10 +99,9 @@ input_file: tests/fixtures/packages/tidy-new-parser.typ
 
 
 #let parse-description-and-types(lines, label-prefix: "", first-line-number: 0) = {
-  let description = lines
-    .enumerate(start: first-line-number)
-    .map(eval-doc-comment-test.with(label-prefix: label-prefix))
-    .join("\n")
+  let description = lines.enumerate(start: first-line-number).map(
+    eval-doc-comment-test.with(label-prefix: label-prefix),
+  ).join("\n")
 
   if description == none { description = "" }
 
@@ -137,32 +112,14 @@ input_file: tests/fixtures/packages/tidy-new-parser.typ
     description = parts.slice(0, -1).join("->")
   }
 
-  return (
-    description: description.trim(),
-    types: types,
-  )
+  return (description: description.trim(), types: types)
 }
 
-#assert.eq(
-  parse-description-and-types(("asd",)),
-  (description: "asd", types: none),
-)
-#assert.eq(
-  parse-description-and-types(("->int",)),
-  (description: "", types: ("int",)),
-)
-#assert.eq(
-  parse-description-and-types((" -> int",)),
-  (description: "", types: ("int",)),
-)
-#assert.eq(
-  parse-description-and-types(("abcdefg -> int",)),
-  (description: "abcdefg", types: ("int",)),
-)
-#assert.eq(
-  parse-description-and-types(("abcdefg", "-> int")),
-  (description: "abcdefg", types: ("int",)),
-)
+#assert.eq(parse-description-and-types(("asd",)), (description: "asd", types: none))
+#assert.eq(parse-description-and-types(("->int",)), (description: "", types: ("int",)))
+#assert.eq(parse-description-and-types((" -> int",)), (description: "", types: ("int",)))
+#assert.eq(parse-description-and-types(("abcdefg -> int",)), (description: "abcdefg", types: ("int",)))
+#assert.eq(parse-description-and-types(("abcdefg", "-> int")), (description: "abcdefg", types: ("int",)))
 
 
 
@@ -191,12 +148,8 @@ input_file: tests/fixtures/packages/tidy-new-parser.typ
       // name: param-parts.first(),
       description: description,
     )
-    if param-parts.len() == 2 {
-      param-info.default = param-parts.last()
-    }
-    if types != none {
-      param-info.types = types
-    }
+    if param-parts.len() == 2 { param-info.default = param-parts.last() }
+    if types != none { param-info.types = types }
     processed-params.insert(param-parts.first(), param-info)
   }
   processed-params
@@ -212,9 +165,7 @@ input_file: tests/fixtures/packages/tidy-new-parser.typ
 
   if definition.args == none {
     definition.remove("args")
-    if types != none {
-      definition.type = types.first()
-    }
+    if types != none { definition.type = types.first() }
   } else {
     definition.return-types = types
     definition.args = process-parameters(definition.args)
@@ -251,17 +202,10 @@ input_file: tests/fixtures/packages/tidy-new-parser.typ
 }
 
 #{
-  let state = (
-    state: "running",
-    params: (),
-    unmatched-description: (),
-    unfinished-param: "",
-  )
+  let state = (state: "running", params: (), unmatched-description: (), unfinished-param: "")
   let lines = ("/// asd", "named: 3,", "/// -> int", "pos", ") = asd.with()", "").rev()
   // let lines = ("/// asd", "named: (", "fill: white, ", "cap: \"butt\")", ")").rev()
-  while state.state == "running" and lines.len() > 0 {
-    state = parameter-parser(state, lines.pop())
-  }
+  while state.state == "running" and lines.len() > 0 { state = parameter-parser(state, lines.pop()) }
   let kstate = state
 }
 
@@ -280,12 +224,7 @@ input_file: tests/fixtures/packages/tidy-new-parser.typ
   let desc-lines = ()
   let curry-info = none
 
-  let param-parser-default = (
-    state: "idle",
-    params: (),
-    unmatched-description: (),
-    unfinished-param: "",
-  )
+  let param-parser-default = (state: "idle", params: (), unmatched-description: (), unfinished-param: "")
   let param-parser = param-parser-default
   let finished-definition = false
 
@@ -362,9 +301,7 @@ input_file: tests/fixtures/packages/tidy-new-parser.typ
           found-code = true
           module-description = desc-lines.join("\n")
         }
-        if name == none {
-          desc-lines = ()
-        }
+        if name == none { desc-lines = () }
       }
     }
   }
@@ -386,18 +323,12 @@ input_file: tests/fixtures/packages/tidy-new-parser.typ
   )
   ```.text
 
-  assert.eq(
-    parse(src).functions,
+  assert.eq(parse(src).functions, (
     (
-      (
-        name: "func",
-        description: "Description",
-        args: (
-          pos: (description: ""),
-          named: (description: "", default: "2"),
-        ),
-        return-types: none,
-      ),
+      name: "func",
+      description: "Description",
+      args: (pos: (description: ""), named: (description: "", default: "2")),
+      return-types: none,
     ),
-  )
+  ))
 }

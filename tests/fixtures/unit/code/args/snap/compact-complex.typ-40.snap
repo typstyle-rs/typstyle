@@ -1,5 +1,5 @@
 ---
-source: tests/src/unit.rs
+source: tests/runner/whole_file.rs
 input_file: tests/fixtures/unit/code/args/compact-complex.typ
 ---
 #let f(..args) = {
@@ -44,14 +44,10 @@ input_file: tests/fixtures/unit/code/args/compact-complex.typ
 )
 
 // Function calls with only named arguments
-#f(
-  last: "z",
-  first: "a",
-  middle: {
-    let x = 1
-    x + 1
-  },
-)
+#f(last: "z", first: "a", middle: {
+  let x = 1
+  x + 1
+})
 
 // Nested function calls with named arguments
 #f(
@@ -441,10 +437,7 @@ input_file: tests/fixtures/unit/code/args/compact-complex.typ
   {
     let nested = f(
       data: [Content],
-      style: (
-        size: 12pt,
-        color: blue,
-      ),
+      style: (size: 12pt, color: blue),
       block: [
         Formatted #emph[text]
         with #strong[markup]
@@ -586,23 +579,11 @@ input_file: tests/fixtures/unit/code/args/compact-complex.typ
 )
 
 // Nested structures with inconsistent parentheses
-#f(
-  ("A", "B"),
-  ("C",),
-  ("D", "E"),
-)
+#f(("A", "B"), ("C",), ("D", "E"))
 
 // Dictionary with extra parentheses and similar last argument
 #f(
-  (
-    (
-      key1: "value1",
-      key2: "value2",
-    )
-  ),
+  (key1: "value1", key2: "value2"),
   "middle",
-  (
-    key3: "value3",
-    key4: "value4",
-  ),
+  (key3: "value3", key4: "value4"),
 )

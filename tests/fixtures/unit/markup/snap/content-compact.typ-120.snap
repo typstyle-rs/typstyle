@@ -1,5 +1,5 @@
 ---
-source: tests/src/unit.rs
+source: tests/runner/whole_file.rs
 input_file: tests/fixtures/unit/markup/content-compact.typ
 ---
 #[- 111]
@@ -55,9 +55,7 @@ _ *]
 ]
 
 #[$ 111111111111111111111111111111111111 $]
-#[$
-  2222222222222222222222222222222222222
-$]
+#[$ 2222222222222222222222222222222222222 $]
 
 #[ $ a $
   \ ]

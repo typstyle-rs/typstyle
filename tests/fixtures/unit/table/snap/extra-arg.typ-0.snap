@@ -1,5 +1,5 @@
 ---
-source: tests/src/unit.rs
+source: tests/runner/whole_file.rs
 input_file: tests/fixtures/unit/table/extra-arg.typ
 ---
 #grid(
@@ -11,27 +11,12 @@ input_file: tests/fixtures/unit/table/extra-arg.typ
 ]
 
 #table(
-  columns: (
-    auto,
-    1fr,
-    auto,
-  ),
+  columns: (auto, 1fr, auto),
   gutter: 3pt,
-  [Name],
-  [Age],
-  [Strength],
-
-  [Hannes],
-  [36],
-  [Grace],
-
-  [Irma],
-  [50],
-  [Resourcefulness],
-
-  [Vikram],
-  [49],
-  [Perseverance],
+  [Name], [Age], [Strength],
+  [Hannes], [36], [Grace],
+  [Irma], [50], [Resourcefulness],
+  [Vikram], [49], [Perseverance],
 )[123][
   456
 ][789]

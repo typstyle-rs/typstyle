@@ -1,20 +1,7 @@
 ---
-source: tests/src/unit.rs
+source: tests/runner/whole_file.rs
 input_file: tests/fixtures/unit/code/array-flavor.typ
-snapshot_kind: text
 ---
-#{
-  (
-    111,
-    222,
-    333,
-  )
-}
+#{ (111, 222, 333) }
 
-#{
-  (
-    11,
-    22,
-    33,
-  )
-}
+#{ (11, 22, 33) }

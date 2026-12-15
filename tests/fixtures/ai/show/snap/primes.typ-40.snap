@@ -1,5 +1,5 @@
 ---
-source: tests/src/unit.rs
+source: tests/runner/whole_file.rs
 input_file: tests/fixtures/ai/show/primes.typ
 ---
 #set document(
@@ -51,9 +51,7 @@ input_file: tests/fixtures/ai/show/primes.typ
         i * i,
         n + 1,
         step: i,
-      ) {
-        is-prime-array.at(j) = false
-      }
+      ) { is-prime-array.at(j) = false }
     }
   }
 
@@ -145,12 +143,9 @@ input_file: tests/fixtures/ai/show/primes.typ
 // Statistics section
 #v(1em)
 
-#let prime-count = (
-  prime-flags
-    .slice(1)
-    .filter(x => x)
-    .len()
-)
+#let prime-count = prime-flags.slice(
+  1,
+).filter(x => x).len()
 #let prime-list = range(1, 101).filter(
   n => prime-flags.at(n),
 )
@@ -203,8 +198,8 @@ input_file: tests/fixtures/ai/show/primes.typ
   ) in prime-list.enumerate() {
     current-row.push(str(prime))
     if (
-      calc.rem(i + 1, 10) == 0
-        or i == prime-list.len() - 1
+      calc.rem(i + 1, 10) == 0 or i
+        == prime-list.len() - 1
     ) {
       prime-rows.push(
         current-row.join(", "),

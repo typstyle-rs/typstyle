@@ -179,11 +179,10 @@ input_file: tests/fixtures/ai/feat/data-structures.typ
 #let process-scores(data) = {
   data.map(student => {
     let avg = (
-      student.scores.fold(0, (
-        sum,
-        score,
-      ) => sum + score)
-        / student.scores.len()
+      student.scores.fold(
+        0,
+        (sum, score) => sum + score,
+      ) / student.scores.len()
     )
     let grade = if avg >= 90 {
       "A"
@@ -220,9 +219,8 @@ input_file: tests/fixtures/ai/feat/data-structures.typ
   criteria,
 ) = {
   let filtered = data.filter(
-    item => criteria
-      .keys()
-      .all(key => if key in item {
+    item => criteria.keys().all(
+      key => if key in item {
         item.at(key) == criteria.at(key)
       } else if key in item.metadata {
         (
@@ -231,7 +229,8 @@ input_file: tests/fixtures/ai/feat/data-structures.typ
         )
       } else {
         false
-      }),
+      },
+    ),
   )
 
   // Group by department
@@ -262,9 +261,8 @@ input_file: tests/fixtures/ai/feat/data-structures.typ
       auto,
     ),
     stroke: 0.5pt,
-    fill: (col, row) => if row == 0 {
-      rgb("#f0f0f0")
-    },
+    fill: (col, row) => if row
+      == 0 { rgb("#f0f0f0") },
 
     [*ID*],
     [*Name*],
@@ -273,16 +271,14 @@ input_file: tests/fixtures/ai/feat/data-structures.typ
     [*Department*],
     [*Status*],
 
-    ..processed-data
-      .map(student => (
-        str(student.id),
-        student.name,
-        str(student.average),
-        student.grade,
-        student.metadata.department,
-        student.status,
-      ))
-      .flatten(),
+    ..processed-data.map(student => (
+      str(student.id),
+      student.name,
+      str(student.average),
+      student.grade,
+      student.metadata.department,
+      student.status,
+    )).flatten(),
   )
 }
 
@@ -295,11 +291,10 @@ input_file: tests/fixtures/ai/feat/data-structures.typ
         .metadata
         .department
       let avg = (
-        student.scores.fold(0, (
-          sum,
-          score,
-        ) => sum + score)
-          / student.scores.len()
+        student.scores.fold(
+          0,
+          (sum, score) => sum + score,
+        ) / student.scores.len()
       )
 
       // Update department statistics
@@ -313,11 +308,9 @@ input_file: tests/fixtures/ai/feat/data-structures.typ
 
       acc.by-dept.at(dept).total += avg
       acc.by-dept.at(dept).count += 1
-      acc
-        .by-dept
-        .at(dept)
-        .students
-        .push(student.name)
+      acc.by-dept.at(
+        dept,
+      ).students.push(student.name)
 
       // Update overall statistics
       (
@@ -328,24 +321,19 @@ input_file: tests/fixtures/ai/feat/data-structures.typ
     },
   ),
 
-  rankings: dataset
-    .map(s => (
-      name: s.name,
-      avg: s.scores.fold(0, (
-        sum,
-        score,
-      ) => sum + score)
-        / s.scores.len(),
-    ))
-    .sorted(key: s => s.avg)
-    .rev(),
+  rankings: dataset.map(s => (
+    name: s.name,
+    avg: s.scores.fold(
+      0,
+      (sum, score) => sum + score,
+    ) / s.scores.len(),
+  )).sorted(key: s => s.avg).rev(),
 
-  active-projects: dataset
-    .filter(s => s.metadata.active)
-    .map(s => s.metadata.projects)
-    .flatten()
-    .dedup()
-    .sorted(),
+  active-projects: dataset.filter(
+    s => s.metadata.active,
+  ).map(
+    s => s.metadata.projects,
+  ).flatten().dedup().sorted(),
 )
 
 == Display Results
@@ -365,10 +353,7 @@ input_file: tests/fixtures/ai/feat/data-structures.typ
 ) [
   ==== #dept Department
   - Active students: #students.len()
-  - Average score: #calc.round(
-      students.fold(0, (sum, s) => sum + s.average) / students.len(),
-      digits: 2,
-    )
+  - Average score: #calc.round(students.fold(0, (sum, s) => sum + s.average) / students.len(), digits: 2)
   - Students: #students.map(s => s.name).join(", ")
 ]
 
@@ -382,12 +367,11 @@ Active projects across all departments:
 #table(
   columns: (1fr, auto),
   [*Student*], [*Average*],
-  ..statistical-analysis
-    .rankings
-    .slice(0, 3)
-    .map(r => (
-      r.name,
-      str(calc.round(r.avg, digits: 2)),
-    ))
-    .flatten(),
+  ..statistical-analysis.rankings.slice(
+    0,
+    3,
+  ).map(r => (
+    r.name,
+    str(calc.round(r.avg, digits: 2)),
+  )).flatten(),
 )
