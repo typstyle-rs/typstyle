@@ -5,7 +5,6 @@ pub(super) mod segmentation;
 mod wrapping;
 
 use Option::None;
-use prettyless::Doc;
 use segmentation::MarkupSegmentation;
 use smallvec::SmallVec;
 use typst_syntax::{SyntaxKind, SyntaxNode, ast::*};
@@ -356,8 +355,7 @@ impl<'a> PrettyPrinter<'a> {
         let close = get_delim(repr.end_bound, children.last());
         // Do not indent (compact), if the opening will not break.
         let needs_indent = matches!(scope, MarkupScope::ContentBlock)
-            && !(matches!(*open, Doc::Nil | Doc::Text(_))
-                && contains_exactly_one_primary_expr(markup));
+            && !(open.is_atomic() && contains_exactly_one_primary_expr(markup));
         let body_with_before = open + body;
         let body_with_before = if needs_indent {
             self.indent(body_with_before)

@@ -46,58 +46,21 @@ impl<'a> PrettyPrinter<'a> {
                 has_comment = true;
             }
         }
-        if dot_num > 1
-            && call_num == 1
-            && !has_comment
-            && let Some(res) = self.try_dot_chain_plain(ctx, chain)
-        {
-            return Some(res);
-        }
         if ctx.mode.is_markup() && dot_num > 1 && call_num > 0 {
-            return Some(self.parenthesize_if_necessary(ctx, |ctx| self.dot_chain(ctx, node)));
+            if has_comment {
+                return Some(
+                    self.parenthesize_if_necessary(ctx, |ctx| self.dot_chain(ctx, node)),
+                );
+            }
+            // The flat chain variant needs no parens; only the broken one is wrapped.
+            let arena = &self.arena;
+            return Some(self.dot_chain_wrapped(ctx, node, |doc| {
+                arena.text("(") + self.block_indent(doc) + arena.text(")")
+            }));
         } else if ctx.mode.is_code() {
             return Some(self.dot_chain(ctx, node));
         }
         None
-    }
-
-    /// Converts the special case `ident.ident(args)`, keeping the idents on one line.
-    ///
-    /// Returns [`None`] if the chain is not a [`FuncCall`] rooted at an [`Ident`], or if
-    /// the estimated chain width reaches [`crate::Config::chain_width`].
-    fn try_dot_chain_plain(
-        &'a self,
-        ctx: Context,
-        mut chain: Vec<&'a SyntaxNode>,
-    ) -> Option<ArenaDoc<'a>> {
-        chain.reverse();
-        let func_call = chain.last()?.cast::<FuncCall>()?;
-        let ident = chain[0].cast::<Ident>()?;
-
-        // If the chain idents are long enough, do not put them in one line.
-        let estimated_len = ident.get().len()
-            + chain
-                .iter()
-                .skip(1)
-                .map(|child| {
-                    child
-                        .cast::<FieldAccess>()
-                        .map(|field_access| field_access.field().get().len() + 1)
-                        .unwrap_or_default()
-                })
-                .sum::<usize>();
-        if estimated_len >= self.config.chain_width() {
-            return None;
-        }
-
-        let mut doc = self.trivia(ident.to_untyped());
-        for child in chain {
-            if let Some(field_access) = child.cast::<FieldAccess>() {
-                doc += self.arena.text(".") + self.trivia(field_access.field().to_untyped());
-            }
-        }
-        doc += self.func_args(ctx, func_call);
-        Some(doc)
     }
 
     /// Converts the node as a dot chain using [`ChainStylist`].
@@ -105,6 +68,15 @@ impl<'a> PrettyPrinter<'a> {
     /// A chain with a single field access and no comments is kept on one line
     /// ([`ChainStyle::no_break_single`]).
     fn dot_chain(&'a self, ctx: Context, node: &'a SyntaxNode) -> ArenaDoc<'a> {
+        self.dot_chain_wrapped(ctx, node, |doc| doc)
+    }
+
+    fn dot_chain_wrapped(
+        &'a self,
+        ctx: Context,
+        node: &'a SyntaxNode,
+        wrap_broken: impl FnOnce(ArenaDoc<'a>) -> ArenaDoc<'a>,
+    ) -> ArenaDoc<'a> {
         ChainStylist::new(self)
             .process_resolved(
                 ctx,
@@ -131,10 +103,13 @@ impl<'a> PrettyPrinter<'a> {
                     }
                 },
             )
-            .print_doc(ChainStyle {
-                no_break_single: true,
-                ..Default::default()
-            })
+            .print_doc_with(
+                ChainStyle {
+                    no_break_single: true,
+                    ..Default::default()
+                },
+                wrap_broken,
+            )
     }
 
     /// Converts a binary expression as a chain of its same-precedence operands.

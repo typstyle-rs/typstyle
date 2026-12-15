@@ -11,7 +11,7 @@ use super::{
         list::{ListStyle, ListStylist},
     },
     prelude::*,
-    style::{FoldStyle, is_multiline_flavored},
+    style::FoldStyle,
 };
 use crate::{ext::StrExt, kind::SyntaxKindExt};
 
@@ -66,8 +66,6 @@ impl<'a> Format<'a> for Equation<'a> {
 
         let fold_style = if !is_block || ctx.break_suppressed {
             FoldStyle::Always
-        } else if is_multiline_flavored(self.to_untyped()) {
-            FoldStyle::Never
         } else {
             FoldStyle::Fit
         };

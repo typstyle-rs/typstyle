@@ -30,8 +30,8 @@ mod util;
 pub use context::{Context, Mode};
 pub(crate) use markup::MarkupScope;
 use prelude::*;
-use prettyless::{IndentationPolicy, RenderOptions};
-use style::{FoldStyle, is_multiline_flavored};
+use crate::pep::{IndentationPolicy, RenderOptions};
+use style::FoldStyle;
 use typst_syntax::{SyntaxNode, ast::*};
 
 use crate::{AttrStore, Config, Error};
@@ -82,30 +82,22 @@ impl<'a> PrettyPrinter<'a> {
     pub(crate) fn render_options(&self) -> RenderOptions {
         RenderOptions::new(self.config.max_width)
             .with_line_ending(match self.config.line_ending {
-                crate::LineEnding::Lf | crate::LineEnding::Preserve => prettyless::LineEnding::Lf,
-                crate::LineEnding::Crlf => prettyless::LineEnding::Crlf,
+                crate::LineEnding::Lf | crate::LineEnding::Preserve => {
+                    crate::pep::LineEnding::Lf
+                }
+                crate::LineEnding::Crlf => crate::pep::LineEnding::Crlf,
             })
             .with_indentation_policy(IndentationPolicy::Deferred)
     }
 
     /// Determines how the items of a list-like node should be laid out.
     ///
-    /// A node with a line break before its first item ([`is_multiline_flavored`]) keeps
-    /// one item per line ([`FoldStyle::Never`]); otherwise, items are folded if they fit
-    /// on one line ([`FoldStyle::Fit`]). When line breaks are suppressed in the
-    /// [`Context`], folding is preferred: multiline nodes fall back to
-    /// [`FoldStyle::Fit`], and others are always folded ([`FoldStyle::Always`]).
-    pub(super) fn fold_style(&self, ctx: Context, node: &'a SyntaxNode) -> FoldStyle {
-        let is_multiline = is_multiline_flavored(node);
+    /// Layout is decided by the Pareto resolver, not by the shape of the input: items
+    /// are folded if they fit on one line ([`FoldStyle::Fit`]). When line breaks are
+    /// suppressed in the [`Context`], folding is always preferred.
+    pub(super) fn fold_style(&self, ctx: Context, _node: &'a SyntaxNode) -> FoldStyle {
         if ctx.break_suppressed {
-            return if is_multiline {
-                FoldStyle::Fit
-            } else {
-                FoldStyle::Always
-            };
-        }
-        if is_multiline {
-            FoldStyle::Never
+            FoldStyle::Always
         } else {
             FoldStyle::Fit
         }

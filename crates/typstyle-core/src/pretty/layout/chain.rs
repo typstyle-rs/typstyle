@@ -15,6 +15,7 @@ use crate::{
 };
 
 /// Intermediate representation in chain formatting.
+#[derive(Clone)]
 enum ChainItem<'a> {
     /// A converted operand, possibly extended by a fallback doc such as call arguments.
     Body(ArenaDoc<'a>),
@@ -39,7 +40,7 @@ pub struct ChainStylist<'a> {
 }
 
 /// Style options for printing chains.
-#[derive(Default)]
+#[derive(Default, Clone, Copy)]
 pub struct ChainStyle {
     /// Do not break line if the chain consists of only one operator.
     pub no_break_single: bool,
@@ -149,17 +150,41 @@ impl<'a> ChainStylist<'a> {
 
     /// Create a Doc from IR and given styles.
     pub fn print_doc(self, sty: ChainStyle) -> ArenaDoc<'a> {
-        let arena = &self.printer.arena;
+        self.print_doc_with(sty, |d| d)
+    }
 
-        let op_sep = if sty.space_around_op {
-            arena.line()
-        } else {
-            arena.line_()
-        };
+    /// Like `print_doc`, but transforms the wrapped variant (e.g. to put parens around a
+    /// multi-line layout where it is only valid inside delimiters).
+    pub fn print_doc_with(
+        self,
+        sty: ChainStyle,
+        wrap_broken: impl FnOnce(ArenaDoc<'a>) -> ArenaDoc<'a>,
+    ) -> ArenaDoc<'a> {
+        let arena = &self.printer.arena;
+        let broken_sep = if sty.space_around_op { arena.line() } else { arena.line_() };
+        let broken = self.build_doc(sty, broken_sep, true);
+        if self.has_comment {
+            return wrap_broken(broken);
+        }
+        let flat = self.build_doc(
+            sty,
+            if sty.space_around_op { arena.space() } else { arena.nil() },
+            false,
+        );
+        if self.chain_op_num == 0 {
+            return flat;
+        }
+        // The wrapped variant still lets the inner chain choose flat or broken.
+        let wrapped = wrap_broken(flat.partial_union(broken));
+        flat.partial_union(wrapped)
+    }
+
+    fn build_doc(&self, sty: ChainStyle, op_sep: ArenaDoc<'a>, indent_follow: bool) -> ArenaDoc<'a> {
+        let arena = &self.printer.arena;
 
         let use_simple_layout = self.chain_op_num == 1 && sty.no_break_single && !self.has_comment;
 
-        let mut iter = self.items.into_iter();
+        let mut iter = self.items.iter().cloned();
 
         let Some(ChainItem::Body(first_doc)) = iter.next() else {
             panic!("Chain must starts with a body");
@@ -206,12 +231,11 @@ impl<'a> ChainStylist<'a> {
             }
         }
 
-        if use_simple_layout {
+        if use_simple_layout || !indent_follow {
             first_doc + follow_docs
         } else {
             first_doc + self.printer.indent(follow_docs)
         }
-        .group()
     }
 }
 

@@ -8,6 +8,7 @@ pub mod attr;
 pub mod ext;
 pub mod liteval;
 pub mod partial;
+mod pep;
 pub mod pretty;
 
 mod config;
